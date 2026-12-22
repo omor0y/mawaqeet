@@ -31,16 +31,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest]
+        os: [macos-latest, macos-15]
         part: [first, widget]
-        include: [{ os: macos-26-intel, part: widget }]
     steps:
       - uses: actions/checkout@v5
       - run: curl -sSL "$XCODEGEN" -o /tmp/x.zip && unzip -q /tmp/x.zip -d /tmp && cd ios && /tmp/xcodegen/bin/xcodegen
+      - name: The newest Xcode here
+        run: |
+          xcodebuild -version | head -1 | grep -q "Xcode 1" && sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"; xcodebuild -version; xcrun simctl list runtimes | grep iOS
       - name: Test on an iPhone simulator
         run: |
           cd ios && set -o pipefail
-          D=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; r=[(k,x['udid']) for k in sorted(d) if 'iOS-26' in k for x in d[k] if x['name']=='iPhone 17']; print(r[-1][1])")
+          D=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; r=[(k,x['udid']) for k in sorted(d) if 'iOS-26' in k for x in d[k] if x['name'] in ('iPhone 17','iPhone 16')]; print(r[-1][1])")
           (xcrun simctl boot $D; xcrun simctl bootstatus $D -b) | tail -2
           U=MawaqeetUITests/Pictures
           case "${{ matrix.part }}" in first) T="-only-testing:MawaqeetTests -only-testing:$U/test1First";; pages) T="-only-testing:$U/test2Pages -only-testing:$U/test4More";; widget) T="-only-testing:$U/test3Widget";; esac
