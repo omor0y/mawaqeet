@@ -47,9 +47,12 @@ final class Pictures: XCTestCase {
         let put = home.buttons.matching(NSPredicate(format: "label CONTAINS 'Add Widget'")).firstMatch; if put.waitForExistence(timeout: 5) { put.tap(); sleep(3) }
         let done = home.buttons["Done"]; if done.waitForExistence(timeout: 5) { done.tap(); sleep(3) }; shot("widget_6"); tree("widget_6")
         // It counts, and starts again only at the second press
-        let whole = home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Tasbih'")).firstMatch; guard whole.waitForExistence(timeout: 5) else { return XCTFail("the widget is there") }
-        let at = { (x: Double, y: Double) in whole.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)) }; for _ in 0..<5 { at(0.4, 0.45).tap(); usleep(700_000) }; sleep(2); shot("tasbih_5")
-        at(0.85, 0.85).tap(); sleep(2); shot("tasbih_sure"); sleep(5); shot("tasbih_kept"); at(0.85, 0.85).tap(); usleep(900_000); at(0.85, 0.85).tap(); sleep(2); shot("tasbih_zero")
+        let zero = home.buttons["Reset the count"]; guard zero.waitForExistence(timeout: 5) else { return XCTFail("the widget is there") }
+        let z = zero.frame, press = { (x: CGFloat, y: CGFloat) in self.home.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y)).tap() }
+        let count = { (n: Int) in self.home.buttons["Tasbih, \(n)"].waitForExistence(timeout: 6) }
+        for _ in 0..<5 { press(z.minX - 40, z.minY - 40); usleep(700_000) }; sleep(2); shot("tasbih_5"); XCTAssertTrue(count(5), "five presses are five")
+        press(z.midX, z.midY); sleep(2); shot("tasbih_sure"); sleep(5); shot("tasbih_kept"); XCTAssertTrue(count(5), "one press on the small button keeps the count")
+        press(z.midX, z.midY); usleep(1_200_000); press(z.midX, z.midY); sleep(2); shot("tasbih_zero"); XCTAssertTrue(count(0), "two presses start again")
     }
     func test2Pages() {
         for (n, more, system) in [("ar", ["-lang", "0"], "ar"), ("en", ["-lang", "1", "-hue", "155"], "en"), ("ur", ["-lang", "2", "-style", "1", "-hue", "255"], "en"), ("hi", ["-lang", "3", "-style", "2", "-hue", "25"], "en"), ("fil", ["-lang", "4", "-hue", "-1"], "en"), ("arsys", ["-lang", "1"], "ar")] {

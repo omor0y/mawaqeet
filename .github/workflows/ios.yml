@@ -24,7 +24,7 @@ jobs:
           codesign -f -s - --entitlements Widget/Widget.entitlements $A/PlugIns/MawaqeetWidget.appex
           codesign -f -s - --entitlements App/App.entitlements $A
           mkdir -p Payload keep && cp -R $A Payload/ && zip -qry keep/Mawaqeet.ipa Payload && ls -la keep && du -sh $A && codesign -d --entitlements - $A 2>&1 | tail -8
-          cd keep && git init -q -b build && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Built from $GITHUB_SHA" && git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "build:build-ipa"
+          cd keep && git init -q -b build && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Built from $GITHUB_SHA" && for i in 1 2 3 4 5; do git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "build:build-ipa" && break; sleep 20; done
   check:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
@@ -60,4 +60,4 @@ jobs:
           cd ios; mkdir -p keep
           xcrun xcresulttool export attachments --path r.xcresult --output-path shots && cp shots/manifest.json keep/; cp shots/*.txt keep/ 2>/dev/null || true
           for f in shots/*.png; do sips -Z 1100 -s format jpeg -s formatOptions 70 "$f" --out "keep/$(basename "${f%.png}").jpg" >/dev/null; done
-          cd keep && git init -q -b build && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Seen at $GITHUB_SHA" && git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "build:build-${{ matrix.part }}-${{ matrix.os }}"
+          cd keep && git init -q -b build && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Seen at $GITHUB_SHA" && for i in 1 2 3 4 5; do git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "build:build-${{ matrix.part }}-${{ matrix.os }}" && break; sleep 20; done

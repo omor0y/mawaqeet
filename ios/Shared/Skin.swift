@@ -12,12 +12,16 @@ struct Tone: Equatable {
         self.init(r: Tone.gamma(v[0]), g: Tone.gamma(v[1]), b: Tone.gamma(v[2]), a: alpha)
     }
     private static func linear(_ l: Double, _ c: Double, _ h: Double) -> [Double] {
-        let a = c * cos(h * .pi / 180), b = c * sin(h * .pi / 180)
-        let x = pow(l + 0.3963377774 * a + 0.2158037573 * b, 3), y = pow(l - 0.1055613458 * a - 0.0638541728 * b, 3), z = pow(l - 0.0894841775 * a - 1.2914855480 * b, 3)
-        return [4.0767416621 * x - 3.3077115913 * y + 0.2309699292 * z, -1.2684380046 * x + 2.6097574011 * y - 0.3413193965 * z, -0.0041960863 * x - 0.7034186147 * y + 1.7076147010 * z]
+        let turn: Double = h * Double.pi / 180, a: Double = c * cos(turn), b: Double = c * sin(turn)
+        let x: Double = pow(l + 0.3963377774 * a + 0.2158037573 * b, 3), y: Double = pow(l - 0.1055613458 * a - 0.0638541728 * b, 3), z: Double = pow(l - 0.0894841775 * a - 1.2914855480 * b, 3)
+        let red: Double = 4.0767416621 * x - 3.3077115913 * y + 0.2309699292 * z
+        let green: Double = 2.6097574011 * y - 1.2684380046 * x - 0.3413193965 * z
+        let blue: Double = 1.7076147010 * z - 0.0041960863 * x - 0.7034186147 * y
+        return [red, green, blue]
     }
-    private static func gamma(_ v: Double) -> Double { let v = max(0, min(1, v)); return v <= 0.0031308 ? 12.92 * v : 1.055 * pow(v, 1 / 2.4) - 0.055 }
-    var light: Double { zip([r, g, b], [0.2126, 0.7152, 0.0722]).map { v, k in k * (v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4)) }.reduce(0, +) }
+    private static func gamma(_ v: Double) -> Double { let v = max(0, min(1, v)); if v <= 0.0031308 { return 12.92 * v }; let w: Double = pow(v, 1 / 2.4); return 1.055 * w - 0.055 }
+    private static func plain(_ v: Double) -> Double { if v <= 0.04045 { return v / 12.92 }; return pow((v + 0.055) / 1.055, 2.4) }
+    var light: Double { let x: Double = 0.2126 * Tone.plain(r), y: Double = 0.7152 * Tone.plain(g), z: Double = 0.0722 * Tone.plain(b); return x + y + z }
     static func contrast(_ a: Tone, _ b: Tone) -> Double { (max(a.light, b.light) + 0.05) / (min(a.light, b.light) + 0.05) }
     func alpha(_ a: Double) -> Tone { Tone(r: r, g: g, b: b, a: a) }
     /// The lightest tone of the hue that still holds white words well.
