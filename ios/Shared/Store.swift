@@ -106,6 +106,12 @@ final class Store {
     func sound(_ k: Alert.Kind, _ id: String) { set("sound\(k.rawValue)", id) }
     func ownName(_ k: Alert.Kind) -> String? { p.string(forKey: key("own\(k.rawValue)")) }
     func ownName(_ k: Alert.Kind, _ v: String) { set("own\(k.rawValue)", v) }
+    var opens: Int { get { int("opens", 0) } set { set("opens", newValue) } }
+    /// The opening at which the window last asked to turn the alerts on, and whether the person wants to hear no more of it.
+    var reminded: Int { get { int("reminded", 0) } set { set("reminded", newValue) } }
+    var silence: Bool { get { bool("silence", false) } set { set("silence", newValue) } }
+    /// Only at the second and the fifth opening, and never again after that.
+    func reminds() -> Bool { [2, 5].contains(opens) && reminded < opens && !silence }
     /// The adhan as an alarm, which sounds on a silent phone too. iOS 26 and later.
     var alarm: Bool { get { bool("alarm", false) } set { set("alarm", newValue) } }
 

@@ -187,3 +187,9 @@
 يوصلك الجديد قبل غيرك، وممكن تلقى فيه أخطاء | You get what is new before others, and may meet mistakes in it | نئی چیزیں آپ کو پہلے ملیں گی، ان میں غلطیاں ہو سکتی ہیں | नई चीज़ें आपको पहले मिलेंगी, उनमें ग़लतियाँ हो सकती हैं | Mauuna ka sa mga bago, pero baka may mga mali pa
 شغال | On | چالو | चालू | Naka-on
 مطفي | Off | بند | बंद | Naka-off
+التنبيهات مقفولة | Alerts are off | اطلاعات بند ہیں | सूचनाएँ बंद हैं | Naka-off ang mga alerto
+ما بيوصلك تنبيه الأذان ولا الإقامة | You will not be reminded of the adhan or the iqamah | آپ کو اذان یا اقامت کی اطلاع نہیں ملے گی | आपको अज़ान या इक़ामत की सूचना नहीं मिलेगी | Hindi ka mapapaalalahanan ng adhan o iqamah
+فعّلها | Turn on | چالو کریں | चालू करें | I-on
+لا تذكرني | Do not remind me | مجھے یاد نہ دلائیں | मुझे याद न दिलाएँ | Huwag nang ipaalala
+تبي التطبيق يذكرك بالصلاة؟ | Shall the app remind you of prayers? | کیا ایپ آپ کو نماز یاد دلائے؟ | क्या ऐप आपको नमाज़ याद दिलाए? | Gusto mo bang ipaalala ng app ang dasal?
+ينبهك قبل الأذان ووقته وقبل الإقامة، وهذي أهم فايدة فيه. | It alerts you before the adhan, at the adhan, and before the iqamah. That is what it is for. | یہ اذان سے پہلے، اذان کے وقت اور اقامت سے پہلے اطلاع دیتی ہے، اور یہی اس کا اصل فائدہ ہے۔ | यह अज़ान से पहले, अज़ान के वक़्त और इक़ामत से पहले बताता है, यही इसका असली काम है। | Nag-aalerto ito bago ang adhan, sa adhan, at bago ang iqamah. Iyon ang silbi nito.

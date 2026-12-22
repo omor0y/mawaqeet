@@ -69,6 +69,10 @@ final class MawaqeetTests: XCTestCase {
         let s = store(), now = Date(); s.count = 7; XCTAssertFalse(s.sure(now)); s.armed = now; XCTAssertTrue(s.sure(now.addingTimeInterval(3.9))); XCTAssertFalse(s.sure(now.addingTimeInterval(4.1))); XCTAssertEqual(s.count, 7)
         XCTAssertFalse(s.waits(2)); s.wait(2); XCTAssertTrue(s.waits(2)); XCTAssertFalse(s.waits(3))
     }
+    func testRemindsAtTheSecondAndFifthOpeningOnly() {
+        let s = store(); var at: [Int] = []; for i in 1...20 { s.opens = i; if s.reminds() { at.append(i); s.reminded = i } }; XCTAssertEqual(at, [2, 5])
+        let t = store(); t.silence = true; t.opens = 2; XCTAssertFalse(t.reminds())
+    }
     func testWordsOfAlerts() {
         let s = store(), t = s.times(), a = t.of(20811)[4]
         XCTAssertEqual(Alert(s, .before, a).title, "اقترب وقت صلاة العشاء"); XCTAssertEqual(Alert(s, .before, a).about(t), "باقي 10 دقائق على الأذان"); XCTAssertEqual(Alert(s, .near, a).title, "اقترب وقت إقامة العشاء"); XCTAssertEqual(Alert(s, .near, a).about(t), "باقي 5 دقائق على الإقامة"); XCTAssertEqual(Alert(s, .adhan, a).title, "حان وقت صلاة العشاء")

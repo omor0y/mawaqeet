@@ -132,6 +132,12 @@ import WidgetKit
         change { store.named(n) }
     }
 
+    // ALERTS THAT ARE OFF
+    @Published var asking = false
+    func remind() { if store.asked, allowed == .denied, !offered, store.reminds() { store.reminded = store.opens; asking = true } }
+    /// The phone asks only once. After a no, only its settings can turn the alerts on.
+    func turnOn() async { asking = false; if allowed == .notDetermined { await ask() } else if let u = URL(string: UIApplication.openNotificationSettingsURLString) { await UIApplication.shared.open(u) } }
+
     // UPDATES
     struct News: Equatable { let code: Int, name: String, url: URL, about: String }
     static let file = "https://raw.githubusercontent.com/omor0y/mawaqeet/main/version.json", trial = "https://raw.githubusercontent.com/omor0y/mawaqeet/main/beta.json", from = "https://github.com/omor0y/mawaqeet/"

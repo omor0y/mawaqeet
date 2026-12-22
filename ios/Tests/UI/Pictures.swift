@@ -24,7 +24,7 @@ final class Pictures: XCTestCase {
         let allow = home.alerts.buttons.element(boundBy: 1); if allow.waitForExistence(timeout: 5) { allow.tap() }; sleep(2); shot("alarm_on")
         find(a.buttons["جرّب التنبيه كامل"], a, down: true).tap(); XCUIDevice.shared.press(.home); sleep(8); shot("alarm_rings"); sleep(3); shot("alarm_rings2")
     }
-    func test4More() { for (n, more) in [("news", ["-news", "1", "-lang", "0"]), ("step1", ["-first", "1", "-lang", "1"]), ("step2", ["-first", "2", "-lang", "3"])] { _ = start(["-demo"] + more); sleep(3); shot(n) } }
+    func test4More() { for (n, more) in [("news", ["-news", "1", "-lang", "0"]), ("off1", ["-off", "1", "-lang", "1"]), ("off2", ["-off", "2", "-lang", "0"]), ("step1", ["-first", "1", "-lang", "1"]), ("step2", ["-first", "2", "-lang", "3"])] { _ = start(["-demo"] + more); sleep(3); shot(n) } }
     private func find(_ e: XCUIElement, _ a: XCUIApplication, down: Bool = false) -> XCUIElement {
         for i in 0..<14 where !e.exists || !e.isHittable || e.frame.maxY > a.frame.maxY - 100 || e.frame.minY < 90 { (i < 7) == down ? a.swipeDown(velocity: .slow) : a.swipeUp(velocity: .slow) }
         return e

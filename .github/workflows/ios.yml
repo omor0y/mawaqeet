@@ -5,16 +5,15 @@ on:
 permissions:
   contents: write
 concurrency: { group: ios, cancel-in-progress: true }
+env:
+  XCODEGEN: https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip
 jobs:
-  build:
-    runs-on: ${{ matrix.os }}
-    strategy: { fail-fast: false, matrix: { os: [macos-latest, macos-26-intel] } }
-    timeout-minutes: 45
+  pack:
+    runs-on: macos-26-intel
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
-      - run: |
-          brew install xcodegen; ls -d /Applications/Xcode_26*.app | sort -V | tail -1 | xargs sudo xcode-select -s; xcodebuild -version; xcrun simctl list devices available | grep -A3 iOS
-      - run: cd ios && xcodegen
+      - run: curl -sSL "$XCODEGEN" -o /tmp/x.zip && unzip -q /tmp/x.zip -d /tmp && cd ios && /tmp/xcodegen/bin/xcodegen
       - name: Build for the phone, without a signature
         run: |
           cd ios && set -o pipefail
@@ -24,16 +23,32 @@ jobs:
           cd ios && A=build/Build/Products/Release-iphoneos/Mawaqeet.app
           codesign -f -s - --entitlements Widget/Widget.entitlements $A/PlugIns/MawaqeetWidget.appex
           codesign -f -s - --entitlements App/App.entitlements $A
-          mkdir -p Payload out && cp -R $A Payload/ && zip -qry out/Mawaqeet.ipa Payload && ls -la out && du -sh $A && ls $A && plutil -p $A/Info.plist | head -60
+          mkdir -p Payload keep && cp -R $A Payload/ && zip -qry keep/Mawaqeet.ipa Payload && ls -la keep && du -sh $A && codesign -d --entitlements - $A 2>&1 | tail -8
+          cd keep && git init -q -b build && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Built from $GITHUB_SHA" && git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "build:build-ipa"
+  check:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26-intel]
+        part: [first, pages, widget]
+        include: [{ os: macos-latest, part: first }]
+    steps:
+      - uses: actions/checkout@v5
+      - run: curl -sSL "$XCODEGEN" -o /tmp/x.zip && unzip -q /tmp/x.zip -d /tmp && cd ios && /tmp/xcodegen/bin/xcodegen
       - name: Test on an iPhone simulator
         run: |
           cd ios && set -o pipefail
           D=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; r=[(k,x['udid']) for k in sorted(d) if 'iOS-26' in k for x in d[k] if x['name']=='iPhone 17']; print(r[-1][1])")
-          xcodebuild test -project Mawaqeet.xcodeproj -scheme Mawaqeet -destination "id=$D" -derivedDataPath sim -resultBundlePath r.xcresult CODE_SIGN_IDENTITY=- 2>&1 | grep -E "error:|Test Case.*(passed|failed)|Executed|TEST" | tail -60
-      - name: Keep the app and the pictures in a branch of their own
+          (xcrun simctl boot $D; xcrun simctl bootstatus $D -b) | tail -2
+          U=MawaqeetUITests/Pictures
+          case "${{ matrix.part }}" in first) T="-only-testing:MawaqeetTests -only-testing:$U/test1First";; pages) T="-only-testing:$U/test2Pages -only-testing:$U/test4More";; widget) T="-only-testing:$U/test3Widget";; esac
+          xcodebuild test -project Mawaqeet.xcodeproj -scheme Mawaqeet -destination "id=$D" -derivedDataPath sim -resultBundlePath r.xcresult CODE_SIGN_IDENTITY=- $T 2>&1 | grep -E "error:|Test Case.*(passed|failed)|Executed|TEST" | tail -60
+      - name: Keep the pictures in a branch of their own
         if: always()
         run: |
-          cd ios; mkdir -p keep; cp out/Mawaqeet.ipa keep/ || true
+          cd ios; mkdir -p keep
           xcrun xcresulttool export attachments --path r.xcresult --output-path shots && cp shots/manifest.json keep/
           for f in shots/*.png; do sips -Z 1100 -s format jpeg -s formatOptions 70 "$f" --out "keep/$(basename "${f%.png}").jpg" >/dev/null; done
-          cd keep && git init -q -b build && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Built from $GITHUB_SHA" && git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "build:build-${{ matrix.os }}"
+          cd keep && git init -q -b build && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Seen at $GITHUB_SHA" && git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "build:build-${{ matrix.part }}-${{ matrix.os }}"

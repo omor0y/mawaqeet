@@ -19,11 +19,25 @@ struct Root: View {
                 if let w = m.word { Text(verbatim: w).font(.subheadline.weight(.semibold)).foregroundColor(.white).multilineTextAlignment(.center).padding(.horizontal, 18).padding(.vertical, 12).background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Tone(0.30, 0.05 * skin.k, skin.hue).color)).transition(.opacity) }
             }.padding(.horizontal, 24).padding(.bottom, 84).animation(.easeOut(duration: 0.2), value: m.word)
             if m.offered, let n = m.news {
-                Color.black.opacity(0.55).ignoresSafeArea().onTapGesture { m.offered = false }
-                VStack(spacing: 14) { NewsWords(n: n, skin: skin); Chip(skin: skin, text: Words.t("نزّل التحديث"), on: true) { m.offered = false; UIApplication.shared.open(n.url) }; Chip(skin: skin, text: Words.t("بعدين")) { m.store.wait(n.code); m.offered = false } }.fixedSize(horizontal: false, vertical: true)
-                    .padding(22).background(RoundedRectangle(cornerRadius: 30, style: .continuous).fill(Tone(0.26, 0.05 * skin.k, skin.hue).color)).frame(maxWidth: 460).padding(.horizontal, 14).padding(.bottom, 14).transition(.move(edge: .bottom).combined(with: .opacity))
+                Sheet(skin: skin, away: { m.offered = false }) { NewsWords(n: n, skin: skin); Chip(skin: skin, text: Words.t("نزّل التحديث"), on: true) { m.offered = false; UIApplication.shared.open(n.url) }; Chip(skin: skin, text: Words.t("بعدين")) { m.store.wait(n.code); m.offered = false } }
+            } else if m.asking {
+                Sheet(skin: skin, away: { m.asking = false }) {
+                    VStack(alignment: .leading, spacing: 9) { Text(verbatim: Words.t("تبي التطبيق يذكرك بالصلاة؟")).font(.title3.bold()).foregroundColor(.white); Text(verbatim: Words.t("ينبهك قبل الأذان ووقته وقبل الإقامة، وهذي أهم فايدة فيه.")).font(.subheadline).foregroundColor(skin.soft.color).fixedSize(horizontal: false, vertical: true) }.frame(maxWidth: .infinity, alignment: .leading)
+                    Chip(skin: skin, text: Words.t("فعّلها"), on: true) { Task { await m.turnOn() } }; Chip(skin: skin, text: Words.t("لا تذكرني")) { m.store.silence = true; m.asking = false }
+                }
             }
-        }.animation(.easeOut(duration: 0.25), value: m.offered).environment(\.layoutDirection, Words.rtl ? .rightToLeft : .leftToRight).id(Words.lang.rawValue)
+        }.animation(.easeOut(duration: 0.25), value: m.offered || m.asking).environment(\.layoutDirection, Words.rtl ? .rightToLeft : .leftToRight).id(Words.lang.rawValue)
+    }
+}
+
+/// A window over the foot of the page.
+struct Sheet<C: View>: View {
+    let skin: Skin, away: () -> Void; @ViewBuilder let content: () -> C
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            Color.black.opacity(0.55).ignoresSafeArea().onTapGesture(perform: away)
+            VStack(spacing: 14) { content() }.fixedSize(horizontal: false, vertical: true).padding(22).background(RoundedRectangle(cornerRadius: 30, style: .continuous).fill(Tone(0.26, 0.05 * skin.k, skin.hue).color)).frame(maxWidth: 460).padding(.horizontal, 14).padding(.bottom, 14)
+        }.transition(.opacity)
     }
 }
 
@@ -88,6 +102,10 @@ struct Today: View {
         let t = m.store.times(), day = t.day(of: Demo.now)
         Page(skin: skin, title: m.store.place, about: [Times.hijriText(day, year: true) + "  ·  " + Times.gregorianText(day)]) {
             if let n = m.news { Card(skin: skin) { NewsWords(n: n, skin: skin); Chip(skin: skin, text: Words.t("نزّل التحديث"), on: true) { UIApplication.shared.open(n.url) } } }
+            if m.allowed == .denied { Card(skin: skin) { HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 5) { Text(verbatim: Words.t("التنبيهات مقفولة")).font(.headline).foregroundColor(.white); Text(verbatim: Words.t("ما بيوصلك تنبيه الأذان ولا الإقامة")).font(.footnote).foregroundColor(skin.soft.color).fixedSize(horizontal: false, vertical: true) }; Spacer(minLength: 0)
+                Chip(skin: skin, text: Words.t("فعّلها"), on: true, wide: false) { Task { await m.turnOn() } }
+            } } }
             TimelineView(.periodic(from: .now, by: 1)) { x in Hero(t: t, n: t.now(Demo.on ? Demo.now : x.date), skin: skin) }
             City(m: m, skin: skin); Language(m: m, skin: skin)
             Card(skin: skin, title: "تعديل المواقيت", about: "قدّم أو أخّر وقت الأذان نفسه عشان يطابق مسجدك") {
