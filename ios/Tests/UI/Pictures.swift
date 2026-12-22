@@ -42,7 +42,7 @@ final class Pictures: XCTestCase {
         let add = home.buttons["Add Widget"]; if add.waitForExistence(timeout: 5) { add.tap(); sleep(3) }; shot("widget_2")
         let look = home.searchFields.firstMatch, apps = home.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Prayer Times'"))
         if look.waitForExistence(timeout: 8) { look.tap(); for _ in 0..<6 { look.typeText("Prayer"); sleep(5); if !home.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'No Results'")).firstMatch.exists { break }; look.buttons.firstMatch.tap(); sleep(8) }; shot("widget_3") }
-        tree("widget_3"); for i in 0..<apps.count where apps.element(boundBy: i).isHittable { apps.element(boundBy: i).tap(); break }; sleep(3); shot("widget_4");; tree("widget_4")
+        tree("widget_3"); for i in 0..<apps.count where apps.element(boundBy: i).isHittable { apps.element(boundBy: i).tap(); break }; sleep(3); shot("widget_4"); tree("widget_4")
         for i in 0..<12 { sleep(7); shot("gallery_\(i)"); if home.staticTexts["Tasbih"].exists && home.staticTexts["Tasbih"].isHittable { break }; home.swipeLeft() }; shot("widget_5")
         let put = home.buttons.matching(NSPredicate(format: "label CONTAINS 'Add Widget'")).firstMatch; if put.waitForExistence(timeout: 5) { put.tap(); sleep(3) }
         let done = home.buttons["Done"]; if done.waitForExistence(timeout: 5) { done.tap(); sleep(3) }; shot("widget_6"); tree("widget_6")
