@@ -1,0 +1,13 @@
+{
+  "code": 6,
+  "name": "1.5 Beta 1",
+  "url": "https://github.com/omor0y/mawaqeet/raw/main/beta/Mawaqeet-1.5-beta1.apk",
+  "sha256": "a3f78d41867d79eb2b71606a1f4779607e7c9c56e3de83bd01750db117d1e6bc",
+  "about": {
+    "ar": "ودجت تسبيح، واسم مكانك بدل «موقعي»، وخطوات قصيرة أول مرة، ونافذة للتحديث.",
+    "en": "A tasbih widget, the name of your place, a short setup, and a window for updates.",
+    "ur": "تسبیح ویجیٹ، آپ کی جگہ کا نام، مختصر سیٹ اپ، اور اپ ڈیٹ کی ونڈو۔",
+    "hi": "तस्बीह विजेट, आपकी जगह का नाम, छोटा सेटअप, और अपडेट की विंडो।",
+    "fil": "Tasbih widget, pangalan ng lugar mo, maikling setup, at window para sa update."
+  }
+}
