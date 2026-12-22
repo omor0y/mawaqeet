@@ -56,6 +56,11 @@ final class MawaqeetTests: XCTestCase {
         let s = store(); for k in Alert.Kind.allCases { s.runs(k, false) }; XCTAssertTrue(Alert.plan(s, s.times(), Date()).isEmpty)
         s.runs(.iqama, true); s.on(.iqama, 0, false); let l = Alert.plan(s, s.times(), Date()); XCTAssertFalse(l.isEmpty); XCTAssertTrue(l.allSatisfy { $0.kind == .iqama && $0.adhan.index != 0 })
     }
+    /// An alarm keeps its name while it stays the same, so that it is not set again; another sound gives it a new one.
+    @MainActor func testAnAlarmKeepsItsName() {
+        let s = store(), t = s.times(), l = Alert.plan(s, t, Date()).filter { $0.kind == .adhan }, a = l.map { Alarms.name($0, s) }
+        XCTAssertEqual(Set(a).count, l.count); XCTAssertEqual(a, Alert.plan(s, t, Date()).filter { $0.kind == .adhan }.prefix(l.count).map { Alarms.name($0, s) }); s.sound(.adhan, "adhan_makkah"); XCTAssertNotEqual(a[0], Alarms.name(l[0], s))
+    }
     /// Nobody is put into a city that they did not choose.
     func testNoCityUntilOneIsChosen() {
         let n = "test2"; UserDefaults().removePersistentDomain(forName: n); let s = Store(UserDefaults(suiteName: n)!); s.lang = .ar

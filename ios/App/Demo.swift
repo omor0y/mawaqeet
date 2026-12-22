@@ -5,6 +5,7 @@ import UserNotifications
 enum Demo {
     static let on = CommandLine.arguments.contains("-demo")
     static var now: Date { on ? Date(timeIntervalSince1970: 1_798_096_800) : Date() }   // 24 December 2026, 10:20 in Riyadh
+    static let off = on && CommandLine.arguments.contains("-off")
     private static func value(_ k: String) -> String? { let a = CommandLine.arguments; return a.firstIndex(of: k).flatMap { $0 + 1 < a.count ? a[$0 + 1] : nil } }
     @MainActor static func run(_ m: Model) async {
         let s = m.store

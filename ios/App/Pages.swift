@@ -89,7 +89,7 @@ struct City: View {
             HStack { VStack(alignment: .leading, spacing: 6) { Text(verbatim: Words.t("المدينة")).font(.headline).foregroundColor(.white); Text(verbatim: m.store.placed ? m.store.place : Words.t("حدد موقعك، أو اختر مدينتك من القائمة")).font(.subheadline).foregroundColor(skin.soft.color).fixedSize(horizontal: false, vertical: true) }; Spacer(minLength: 8); if m.store.placed { Chip(skin: skin, text: Words.t(open ? "إغلاق" : "تغيير"), wide: false) { open.toggle() } } }
             if open || !m.store.placed {
                 Chip(skin: skin, text: Words.t("استخدم موقعي الحالي"), on: m.store.city == Store.here || !m.store.placed) { m.here() }
-                Cells { ForEach(Store.cities.indices, id: \.self) { i in Chip(skin: skin, text: m.store.name(i), on: m.store.city == i) { m.change { m.store.city = i }; open = false } } }
+                Cells { ForEach(Store.cities.indices, id: \.self) { i in Chip(skin: skin, text: m.store.name(i), on: m.store.city == i) { m.word = nil; m.change { m.store.city = i }; open = false } } }
             }
         }
     }

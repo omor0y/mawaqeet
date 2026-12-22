@@ -125,7 +125,7 @@ struct Page<C: View>: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     VStack(alignment: .leading, spacing: 5) {
-                        Text(verbatim: title).font(.largeTitle.bold()).foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.6)
+                        Text(verbatim: title).font(.largeTitle.bold()).foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.6).padding(.trailing, skin.style == .glass ? 72 : 0)
                         ForEach(about, id: \.self) { Text(verbatim: $0).font(.subheadline).foregroundColor(skin.soft.color) }
                     }.padding(.horizontal, 6).padding(.top, 14)
                     content()

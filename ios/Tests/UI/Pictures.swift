@@ -4,6 +4,7 @@ final class Pictures: XCTestCase {
     private let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
     override func setUp() { continueAfterFailure = true }
     private func shot(_ n: String) { let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); a.name = n; a.lifetime = .keepAlways; add(a) }
+    private func tree(_ n: String) { let a = XCTAttachment(string: home.debugDescription); a.name = "tree_" + n; a.lifetime = .keepAlways; add(a) }
     private func start(_ more: [String], _ system: String = "en") -> XCUIApplication { let a = XCUIApplication(); a.launchArguments = ["-AppleLanguages", "(\(system))", "-AppleLocale", system == "ar" ? "ar_SA" : "en_US"] + more; a.launch(); return a }
 
     /// A new phone in Arabic: the phone's own question comes at once, then the alerts are set, and one of them rings.
@@ -22,7 +23,8 @@ final class Pictures: XCTestCase {
         // The adhan as an alarm
         find(a.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'الأذان مثل المنبّه' AND value != nil")).firstMatch, a).tap(); sleep(2); shot("alarm_question")
         let allow = home.alerts.buttons.element(boundBy: 1); if allow.waitForExistence(timeout: 5) { allow.tap() }; sleep(2); shot("alarm_on")
-        find(a.buttons["جرّب التنبيه كامل"], a, down: true).tap(); XCUIDevice.shared.press(.home); sleep(8); shot("alarm_rings"); sleep(3); shot("alarm_rings2")
+        find(a.buttons["جرّب التنبيه كامل"], a, down: true).tap(); XCUIDevice.shared.press(.home)
+        for i in 0..<10 { sleep(2); shot("alarm_rings_\(i)") }
     }
     func test4More() { for (n, more) in [("news", ["-news", "1", "-lang", "0"]), ("off1", ["-off", "1", "-lang", "1"]), ("off2", ["-off", "2", "-lang", "0"]), ("step1", ["-first", "1", "-lang", "1"]), ("step2", ["-first", "2", "-lang", "3"])] { _ = start(["-demo"] + more); sleep(3); shot(n) } }
     private func find(_ e: XCUIElement, _ a: XCUIApplication, down: Bool = false) -> XCUIElement {
@@ -31,15 +33,17 @@ final class Pictures: XCTestCase {
     }
     /// The real widget on the Home Screen, added as a person does.
     func test3Widget() {
+        _ = start(["-demo", "-lang", "1", "-hue", "290"]); sleep(12)   // the gallery knows only widgets of apps that were opened
         XCUIDevice.shared.press(.home); sleep(1); XCUIDevice.shared.press(.home); sleep(1)
         home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.72)).press(forDuration: 2.5); sleep(1); shot("widget_1")
         let edit = home.buttons["Edit"]; if edit.waitForExistence(timeout: 5) { edit.tap(); sleep(1) }
         let add = home.buttons["Add Widget"]; if add.waitForExistence(timeout: 5) { add.tap(); sleep(3) }; shot("widget_2")
-        let look = home.searchFields.firstMatch; if look.waitForExistence(timeout: 8) { look.tap(); look.typeText("Prayer"); sleep(3); shot("widget_3") }
-        let apps = home.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Prayer Times'")); for i in 0..<apps.count where apps.element(boundBy: i).isHittable { apps.element(boundBy: i).tap(); break }; sleep(3); shot("widget_4")
+        let look = home.searchFields.firstMatch, apps = home.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Prayer Times'"))
+        if look.waitForExistence(timeout: 8) { look.tap(); for _ in 0..<6 { look.typeText("Prayer"); sleep(5); if !home.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'No Results'")).firstMatch.exists { break }; look.buttons.firstMatch.tap(); sleep(8) }; shot("widget_3") }
+        tree("widget_3"); for i in 0..<apps.count where apps.element(boundBy: i).isHittable { apps.element(boundBy: i).tap(); break }; sleep(3); shot("widget_4"); tree("widget_4")
         for _ in 0..<12 { if home.staticTexts["Tasbih"].exists && home.staticTexts["Tasbih"].isHittable { break }; home.swipeLeft(); sleep(1) }; shot("widget_5")
         let put = home.buttons.matching(NSPredicate(format: "label CONTAINS 'Add Widget'")).firstMatch; if put.waitForExistence(timeout: 5) { put.tap(); sleep(3) }
-        let done = home.buttons["Done"]; if done.waitForExistence(timeout: 5) { done.tap(); sleep(3) }; shot("widget_6")
+        let done = home.buttons["Done"]; if done.waitForExistence(timeout: 5) { done.tap(); sleep(3) }; shot("widget_6"); tree("widget_6")
         // It counts, and starts again only at the second press
         let whole = home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Tasbih'")).firstMatch; guard whole.waitForExistence(timeout: 5) else { return XCTFail("the widget is there") }
         let at = { (x: Double, y: Double) in whole.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)) }; for _ in 0..<5 { at(0.4, 0.45).tap(); usleep(700_000) }; sleep(2); shot("tasbih_5")

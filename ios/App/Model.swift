@@ -43,11 +43,12 @@ import WidgetKit
         planning = true; defer { planning = false }
         repeat {
             again = false
-            allowed = await center.notificationSettings().authorizationStatus
+            allowed = Demo.off ? .denied : await center.notificationSettings().authorizationStatus
             let now = Date(), t = store.times(), l = Alert.plan(store, t, now)
-            guard allowed == .authorized || allowed == .provisional || allowed == .ephemeral else { until = nil; center.removeAllPendingNotificationRequests(); await Alarms.set([], store, t); continue }
-            let alarms = store.alarm && Alarms.can ? Array(l.filter { $0.kind == .adhan }.prefix(20)) : []
-            var new = l.filter { a in !alarms.contains { $0.id == a.id } }.map { request($0, t) }
+            guard allowed == .authorized || allowed == .provisional || allowed == .ephemeral else { until = nil; center.removeAllPendingNotificationRequests(); _ = await Alarms.set([], store); continue }
+            // Beside an alarm its alert makes no sound. If the phone takes no alarm, the alert sounds as ever.
+            let alarms = await Alarms.set(store.alarm ? Array(l.filter { $0.kind == .adhan }.prefix(20)) : [], store)
+            var new = l.map { request($0, t, silent: alarms.contains($0.id)) }
             if let last = l.last?.at, last.timeIntervalSince(now) > 2 * 86400 {
                 let c = UNMutableNotificationContent(); c.title = Words.t("افتح التطبيق عشان تستمر التنبيهات"); c.body = Words.t("فتحة وحدة تكفي لكم يوم"); c.sound = .default
                 new.append(UNNotificationRequest(identifier: "open", content: c, trigger: Model.trigger(last.addingTimeInterval(-86400 + 2400))))
@@ -56,9 +57,8 @@ import WidgetKit
             let names = Set(new.map(\.identifier)), old = await center.pendingNotificationRequests().map(\.identifier)
             center.removePendingNotificationRequests(withIdentifiers: old.filter { $0 != "try" && !names.contains($0) })
             for r in new { try? await center.add(r) }
-            await Alarms.set(alarms, store, t)
             let set = await center.pendingNotificationRequests().filter { $0.identifier != "open" && $0.identifier != "try" }.compactMap { ($0.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate() }
-            until = (set + alarms.map(\.at)).max()
+            until = set.max()
         } while again
         Model.wake()
     }
@@ -67,18 +67,18 @@ import WidgetKit
         var p = c.dateComponents([.year, .month, .day, .hour, .minute, .second], from: d); p.timeZone = c.timeZone; p.calendar = c
         return UNCalendarNotificationTrigger(dateMatching: p, repeats: false)
     }
-    private func content(_ a: Alert, _ t: Times) -> UNMutableNotificationContent {
+    private func content(_ a: Alert, _ t: Times, silent: Bool = false) -> UNMutableNotificationContent {
         let c = UNMutableNotificationContent(), id = store.sound(a.kind)
-        c.title = a.title; c.body = a.about(t) + " · " + store.place; c.sound = Sounds.sound(id, a.kind, a.adhan); c.interruptionLevel = .timeSensitive; c.threadIdentifier = "prayer"
+        c.title = a.title; c.body = a.about(t) + " · " + store.place; c.sound = silent ? nil : Sounds.sound(id, a.kind, a.adhan); c.interruptionLevel = .timeSensitive; c.threadIdentifier = "prayer"
         if let f = Sounds.full(id, a.kind, a.adhan) { c.userInfo = ["full": f] }
         return c
     }
-    private func request(_ a: Alert, _ t: Times) -> UNNotificationRequest { UNNotificationRequest(identifier: a.id, content: content(a, t), trigger: Model.trigger(a.at)) }
+    private func request(_ a: Alert, _ t: Times, silent: Bool) -> UNNotificationRequest { UNNotificationRequest(identifier: a.id, content: content(a, t, silent: silent), trigger: Model.trigger(a.at)) }
     /// The next alert of this kind, in five seconds.
     func attempt(_ k: Alert.Kind) async {
         quiet(); let t = store.times(), a = Alert(store, k, t.now(Date()).next)
-        if k == .adhan, store.alarm, await Alarms.attempt(a, store) { say("بيطلع التنبيه بعد خمس ثواني، اقفل الشاشة إذا تبي"); return }
-        do { try await center.add(UNNotificationRequest(identifier: "try", content: content(a, t), trigger: UNTimeIntervalNotificationTrigger(timeInterval: 5, repeats: false))); say("بيطلع التنبيه بعد خمس ثواني، اقفل الشاشة إذا تبي") } catch { say("إشعارات التطبيق مقفولة من إعدادات الجهاز.") }
+        let silent = k == .adhan && store.alarm ? await Alarms.attempt(a, store) : false
+        do { try await center.add(UNNotificationRequest(identifier: "try", content: content(a, t, silent: silent), trigger: UNTimeIntervalNotificationTrigger(timeInterval: 5, repeats: false))); say("بيطلع التنبيه بعد خمس ثواني، اقفل الشاشة إذا تبي") } catch { say("إشعارات التطبيق مقفولة من إعدادات الجهاز.") }
     }
     /// Asks the phone to wake the app now and then, so that new days are added. It may come late or never: the plan holds for days without it.
     nonisolated static func wake() { let r = BGAppRefreshTaskRequest(identifier: refresh); r.earliestBeginDate = Date(timeIntervalSinceNow: 12 * 3600); try? BGTaskScheduler.shared.submit(r) }
