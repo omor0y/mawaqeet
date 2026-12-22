@@ -75,6 +75,7 @@ import WidgetKit
     /// The next alert of this kind, in five seconds.
     func attempt(_ k: Alert.Kind) async {
         quiet(); let t = store.times(), a = Alert(store, k, t.now(Date()).next)
+        if k == .adhan, store.alarm, await Alarms.attempt(a, store) { say("بيطلع التنبيه بعد خمس ثواني، اقفل الشاشة إذا تبي"); return }
         do { try await center.add(UNNotificationRequest(identifier: "try", content: content(a, t), trigger: UNTimeIntervalNotificationTrigger(timeInterval: 5, repeats: false))); say("بيطلع التنبيه بعد خمس ثواني، اقفل الشاشة إذا تبي") } catch { say("إشعارات التطبيق مقفولة من إعدادات الجهاز.") }
     }
     /// Asks the phone to wake the app now and then, so that new days are added. It may come late or never: the plan holds for days without it.

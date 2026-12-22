@@ -13,12 +13,34 @@ final class Pictures: XCTestCase {
         let go = a.buttons["ابدأ"]; for _ in 0..<4 where !go.isHittable { a.swipeUp() }; go.tap(); sleep(2); shot("first_today")
         a.tabBars.buttons["التنبيهات"].tap(); sleep(1); shot("first_alerts")
         let ready = a.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'التنبيهات جاهزة إلى'")).firstMatch; for _ in 0..<8 where !ready.exists || !ready.isHittable { a.swipeUp() }; XCTAssertTrue(ready.exists, "alerts are set"); shot("first_ready")
-        let attempt = a.buttons["جرّب التنبيه كامل"]; for _ in 0..<5 where !attempt.isHittable { a.swipeDown() }; attempt.tap()
-        let banner = home.otherElements["NotificationShortLookView"].firstMatch; let came = banner.waitForExistence(timeout: 14); shot("first_banner"); XCTAssertTrue(came, "the alert came")
+        find(a.buttons["جرّب التنبيه كامل"], a, down: true).tap()
+        let word = home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'وقت صلاة'")).firstMatch
+        let came = word.waitForExistence(timeout: 12); shot("first_banner"); if !came { print(home.debugDescription.prefix(6000)) }; XCTAssertTrue(came, "the alert came")
+        sleep(6); find(a.buttons["الحرم المكي"], a, down: true).tap(); sleep(1); shot("first_sound"); a.buttons.matching(NSPredicate(format: "label CONTAINS 'الحرم المكي'")).firstMatch.tap()
+        // The adhan as an alarm
+        let s = find(a.switches["الأذان مثل المنبّه"], a); s.switches.firstMatch.exists ? s.switches.firstMatch.tap() : s.tap(); sleep(2); shot("alarm_question")
+        let allow = home.alerts.buttons.element(boundBy: 1); if allow.waitForExistence(timeout: 5) { allow.tap() }; sleep(2); shot("alarm_on")
+        find(a.buttons["جرّب التنبيه كامل"], a, down: true).tap(); XCUIDevice.shared.press(.home); sleep(8); shot("alarm_rings"); sleep(3); shot("alarm_rings2")
+    }
+    private func find(_ e: XCUIElement, _ a: XCUIApplication, down: Bool = false) -> XCUIElement {
+        for i in 0..<14 where !e.exists || !e.isHittable || e.frame.maxY > a.frame.maxY - 100 || e.frame.minY < 90 { (i < 7) == down ? a.swipeDown(velocity: .slow) : a.swipeUp(velocity: .slow) }
+        return e
+    }
+    /// The real widget on the Home Screen, added as a person does.
+    func test3Widget() {
+        XCUIDevice.shared.press(.home); sleep(1); XCUIDevice.shared.press(.home); sleep(1)
+        home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.72)).press(forDuration: 2.5); sleep(1); shot("widget_1")
+        let edit = home.buttons["Edit"]; if edit.waitForExistence(timeout: 5) { edit.tap(); sleep(1) }
+        let add = home.buttons["Add Widget"]; if add.waitForExistence(timeout: 5) { add.tap(); sleep(3) }; shot("widget_2")
+        let look = home.searchFields.firstMatch; if look.waitForExistence(timeout: 8) { look.tap(); look.typeText("Prayer"); sleep(3); shot("widget_3") }
+        let app = home.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Prayer Times'")).element(boundBy: 0); if app.waitForExistence(timeout: 5) { app.tap(); sleep(3); shot("widget_4") }
+        home.swipeLeft(); sleep(2); shot("widget_5")
+        let put = home.buttons.matching(NSPredicate(format: "label CONTAINS 'Add Widget'")).firstMatch; if put.waitForExistence(timeout: 5) { put.tap(); sleep(3) }
+        let done = home.buttons["Done"]; if done.waitForExistence(timeout: 5) { done.tap(); sleep(3) }; shot("widget_6"); sleep(4); shot("widget_7")
     }
     func test2Pages() {
         for (n, more, system) in [("ar", ["-lang", "0"], "ar"), ("en", ["-lang", "1", "-hue", "155"], "en"), ("ur", ["-lang", "2", "-style", "1", "-hue", "255"], "en"), ("hi", ["-lang", "3", "-style", "2", "-hue", "25"], "en"), ("fil", ["-lang", "4", "-hue", "-1"], "en")] {
-            for tab in 0..<3 {
+            for tab in 0..<3 where tab < 2 || n != "fil" {
                 let a = start(["-demo", "-tab", "\(tab)"] + more, system); sleep(2); shot("\(n)_\(tab)_a"); a.swipeUp(); sleep(1); shot("\(n)_\(tab)_b"); a.swipeUp(); sleep(1); shot("\(n)_\(tab)_c")
             }
         }
