@@ -3,7 +3,7 @@ import XCTest
 @testable import Mawaqeet
 
 final class MawaqeetTests: XCTestCase {
-    private func store() -> Store { let n = "test"; UserDefaults().removePersistentDomain(forName: n); let s = Store(UserDefaults(suiteName: n)!); s.lang = .ar; return s }
+    private func store() -> Store { let n = "test"; UserDefaults().removePersistentDomain(forName: n); let s = Store(UserDefaults(suiteName: n)!); s.lang = .ar; s.city = 0; return s }
     private let riyadh = TimeZone(identifier: "Asia/Riyadh")!
 
     /// Minute for minute the times of the Android app, in eight cities over a year.
@@ -55,6 +55,19 @@ final class MawaqeetTests: XCTestCase {
         }
         let s = store(); for k in Alert.Kind.allCases { s.runs(k, false) }; XCTAssertTrue(Alert.plan(s, s.times(), Date()).isEmpty)
         s.runs(.iqama, true); s.on(.iqama, 0, false); let l = Alert.plan(s, s.times(), Date()); XCTAssertFalse(l.isEmpty); XCTAssertTrue(l.allSatisfy { $0.kind == .iqama && $0.adhan.index != 0 })
+    }
+    /// Nobody is put into a city that they did not choose.
+    func testNoCityUntilOneIsChosen() {
+        let n = "test2"; UserDefaults().removePersistentDomain(forName: n); let s = Store(UserDefaults(suiteName: n)!); s.lang = .ar
+        XCTAssertFalse(s.placed); XCTAssertTrue(Alert.plan(s, s.times(), Date()).isEmpty); s.city = 1; XCTAssertTrue(s.placed); XCTAssertEqual(s.place, "الرياض"); XCTAssertFalse(Alert.plan(s, s.times(), Date()).isEmpty)
+    }
+    func testThePlaceHasAName() {
+        let s = store(); s.here(23.52, 46.85); XCTAssertEqual(s.place, "حوطة بني تميم"); XCTAssertTrue(s.nameless); s.here(24.05, 47.10); XCTAssertEqual(s.place, "قرب الخرج"); s.here(48.85, 2.35); XCTAssertEqual(s.place, "موقعي")
+        s.named("الحلوة"); XCTAssertEqual(s.place, "الحلوة"); XCTAssertFalse(s.nameless); s.lang = .en; XCTAssertTrue(s.nameless); XCTAssertEqual(s.place, "My location"); s.lang = .ar; s.city = 4; XCTAssertEqual(s.place, "جدة"); XCTAssertEqual(s.times().lat, 21.5433)
+    }
+    func testZeroNeedsTwoPressesAndLaterIsADay() {
+        let s = store(), now = Date(); s.count = 7; XCTAssertFalse(s.sure(now)); s.armed = now; XCTAssertTrue(s.sure(now.addingTimeInterval(3.9))); XCTAssertFalse(s.sure(now.addingTimeInterval(4.1))); XCTAssertEqual(s.count, 7)
+        XCTAssertFalse(s.waits(2)); s.wait(2); XCTAssertTrue(s.waits(2)); XCTAssertFalse(s.waits(3))
     }
     func testWordsOfAlerts() {
         let s = store(), t = s.times(), a = t.of(20811)[4]

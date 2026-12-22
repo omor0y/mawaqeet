@@ -24,7 +24,7 @@ struct Night: View {
                     RadialGradient(colors: [Tone(0.42, 0.20 * skin.k, skin.hue).color, .clear], center: UnitPoint(x: Words.rtl ? 0.2 : 0.85, y: 0.05), startRadius: 0, endRadius: w * 0.95)
                     RadialGradient(colors: [Tone(0.36, 0.13 * skin.k, skin.hue - 38).color, .clear], center: UnitPoint(x: Words.rtl ? 1.05 : -0.05, y: 0.5), startRadius: 0, endRadius: h * 0.42)
                     RadialGradient(colors: [Tone(0.36, 0.15 * skin.k, skin.hue + 38).color, .clear], center: UnitPoint(x: 0.7, y: 1), startRadius: 0, endRadius: h * 0.45)
-                    Moon().fill(Tone(0.90, 0.04 * skin.k, skin.hue).color.opacity(0.9)).frame(width: 92, height: 92).position(x: Words.rtl ? 84 : w - 84, y: 118)
+                    Moon().fill(Tone(0.90, 0.04 * skin.k, skin.hue).color.opacity(0.85)).frame(width: 58, height: 58).position(x: Words.rtl ? 58 : w - 58, y: 96)
                 }
             }.ignoresSafeArea().environment(\.layoutDirection, .leftToRight)
         } else { skin.back.ignoresSafeArea() }
@@ -58,7 +58,7 @@ struct Chip: View {
     var body: some View {
         Button(action: tap) {
             Text(verbatim: text).font(.subheadline.weight(.semibold)).foregroundColor(on ? skin.onMain.color : .white).lineLimit(2).minimumScaleFactor(0.75).multilineTextAlignment(.center)
-                .padding(.horizontal, 12).padding(.vertical, 8).frame(maxWidth: wide ? .infinity : nil, minHeight: 44)
+                .padding(.horizontal, 12).padding(.vertical, 8).frame(maxWidth: wide ? .infinity : nil, minHeight: 44, maxHeight: wide ? .infinity : nil)
                 .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(on ? skin.main.color : skin.chip.color)).contentShape(Rectangle())
         }.buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
     }
@@ -91,9 +91,18 @@ extension View {
     /// Holding plus or minus goes on counting, where the phone can.
     @ViewBuilder func buttonRepeatBehavior17() -> some View { if #available(iOS 17.0, *) { buttonRepeatBehavior(.enabled) } else { self } }
 }
+extension View {
+    /// What scrolls up fades away under the clock of the phone.
+    @ViewBuilder func fades() -> some View {
+        if #available(iOS 26.0, *) { safeAreaBar(edge: .top, spacing: 0) { Color.clear.frame(height: 1) }.scrollEdgeEffectStyle(.soft, for: .top) } else { mask(Fade().ignoresSafeArea()) }
+    }
+}
+struct Fade: View {
+    var body: some View { GeometryReader { g in VStack(spacing: 0) { LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .clear, location: 0.45), .init(color: .black, location: 1)], startPoint: .top, endPoint: .bottom).frame(height: max(20, g.safeAreaInsets.top + 6)); Color.black } } }
+}
 /// A page of cards that keeps a readable width on an iPad.
 struct Page<C: View>: View {
-    let skin: Skin, title: String; var about: [String] = []; @ViewBuilder let content: () -> C
+    let skin: Skin, title: String; var about: [String] = [], low = CGFloat(28); @ViewBuilder let content: () -> C
     var body: some View {
         ZStack {
             Night(skin: skin)
@@ -104,8 +113,8 @@ struct Page<C: View>: View {
                         ForEach(about, id: \.self) { Text(verbatim: $0).font(.subheadline).foregroundColor(skin.soft.color) }
                     }.padding(.horizontal, 6).padding(.top, 14)
                     content()
-                }.padding(.horizontal, 16).padding(.bottom, 28).frame(maxWidth: 620).frame(maxWidth: .infinity)
-            }
+                }.padding(.horizontal, 16).padding(.bottom, low).frame(maxWidth: 620).frame(maxWidth: .infinity)
+            }.fades()
         }
     }
 }

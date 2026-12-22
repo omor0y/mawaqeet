@@ -1,3 +1,3 @@
 CFBundleDisplayName = "Oras ng Dasal";
-NSLocationWhenInUseUsageDescription = "Hinahanap ang lokasyon mo nang isang beses para sa oras ng dasal. Hindi ito lumalabas sa iPhone mo.";
+NSLocationWhenInUseUsageDescription = "Hinahanap ang lokasyon mo para sa oras ng dasal at pangalan ng lugar. Sa iPhone mo lang ito nakatago.";
 NSAlarmKitUsageDescription = "Para tumunog ang adhan sa oras, kahit naka-silent ang iPhone.";

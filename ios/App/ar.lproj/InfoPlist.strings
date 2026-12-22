@@ -1,3 +1,3 @@
 CFBundleDisplayName = "مواقيت الصلاة";
-NSLocationWhenInUseUsageDescription = "يحدد مدينتك مرة وحدة عشان يحسب المواقيت. ما يطلع من جوالك.";
+NSLocationWhenInUseUsageDescription = "يحدد مكانك عشان يحسب المواقيت ويعرف اسمه. ما ينحفظ إلا في جوالك.";
 NSAlarmKitUsageDescription = "عشان يطلع الأذان بوقته حتى لو الجوال صامت.";

@@ -171,6 +171,25 @@ struct Flower: View {
     }
 }
 
+// TASBIH
+struct Tally: View {
+    let count: Int, sure: Bool, skin: Skin; var flat = false
+    var body: some View {
+        VStack(spacing: 4) {
+            Line(Words.t(sure ? "اضغط مرة ثانية" : "التسبيح"), 13, sure ? (flat ? .white : skin.accent.color) : flat ? .white.opacity(0.75) : skin.soft.color, .semibold)
+            Text(verbatim: "\(count)").font(.system(size: 66, weight: .bold)).monospacedDigit().foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.3).frame(maxWidth: .infinity, maxHeight: .infinity).widgetAccentable()
+            GeometryReader { g in ZStack(alignment: .leading) { Capsule().fill(flat ? .white.opacity(0.25) : skin.track.color); Capsule().fill(flat ? .white : skin.accent.color).frame(width: count == 0 ? 0 : max(5, g.size.width * CGFloat((count - 1) % 33 + 1) / 33)) } }.frame(height: 5).padding(.trailing, 46).frame(height: 34)
+        }.padding(.horizontal, 15).padding(.top, 13).padding(.bottom, 9).frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+struct ZeroButton: View {
+    let sure: Bool, skin: Skin; var flat = false
+    var body: some View {
+        Image(systemName: sure ? "checkmark" : "arrow.counterclockwise").font(.system(size: 14, weight: .bold)).foregroundColor(sure ? (flat ? .white : skin.onMain.color) : flat ? .white : skin.soft.color)
+            .frame(width: 34, height: 34).background(Circle().fill(sure ? (flat ? .white.opacity(0.35) : skin.main.color) : flat ? .white.opacity(0.12) : skin.second.color)).padding(.trailing, 10).padding(.bottom, 9).padding(.leading, 8).padding(.top, 8).contentShape(Rectangle())
+    }
+}
+
 // LOCK SCREEN
 struct Lock: View {
     let f: Face, family: WidgetFamily

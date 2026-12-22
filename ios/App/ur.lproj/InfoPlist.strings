@@ -1,3 +1,3 @@
 CFBundleDisplayName = "اوقاتِ نماز";
-NSLocationWhenInUseUsageDescription = "نماز کے اوقات کے لیے ایک بار آپ کا مقام معلوم کرتا ہے۔ یہ آپ کے فون سے باہر نہیں جاتا۔";
+NSLocationWhenInUseUsageDescription = "نماز کے اوقات اور جگہ کے نام کے لیے آپ کا مقام معلوم کرتا ہے۔ یہ صرف آپ کے فون میں محفوظ رہتا ہے۔";
 NSAlarmKitUsageDescription = "تاکہ اذان وقت پر بجے، چاہے فون خاموش ہو۔";

@@ -20,9 +20,9 @@ final class Delegate: NSObject, UIApplicationDelegate {
     var body: some Scene {
         WindowGroup {
             Root(m: m).preferredColorScheme(.dark)
-                .task { m.known(); if Demo.on { await Demo.run(m) } else { await m.ask(); await m.look(false) } }
+                .task { m.known(); if Demo.on { await Demo.run(m) } else { await m.ask(); m.again(); await m.look(false); await m.name() } }
                 .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in Task { await m.plan() } }
         }
-        .onChange(of: phase) { p in if p == .active, !Demo.on { Task { await m.plan(); await m.look(false) } } else if p == .background { Model.wake() } }
+        .onChange(of: phase) { p in if p == .active, !Demo.on { Task { await m.plan(); m.again(); await m.look(false); await m.name() } } else if p == .background { Model.wake() } }
     }
 }

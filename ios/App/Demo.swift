@@ -8,7 +8,7 @@ enum Demo {
     private static func value(_ k: String) -> String? { let a = CommandLine.arguments; return a.firstIndex(of: k).flatMap { $0 + 1 < a.count ? a[$0 + 1] : nil } }
     @MainActor static func run(_ m: Model) async {
         let s = m.store
-        m.change { if let l = value("-lang").flatMap(Int.init), let x = Words.Lang(rawValue: l) { s.lang = x }; if let v = value("-style").flatMap(Int.init), let x = Skin.Style(rawValue: v) { s.style = x }; if let h = value("-hue").flatMap(Double.init) { s.hue = h }; s.asked = value("-first") == nil }
+        m.change { if let l = value("-lang").flatMap(Int.init), let x = Words.Lang(rawValue: l) { s.lang = x }; if let v = value("-style").flatMap(Int.init), let x = Skin.Style(rawValue: v) { s.style = x }; if let h = value("-hue").flatMap(Double.init) { s.hue = h }; s.asked = value("-first") == nil; if s.asked { s.city = 0 } else if (value("-first").flatMap(Int.init) ?? 0) < 2 { s.city = Store.none } }; m.step = value("-first").flatMap(Int.init) ?? 0; if value("-news") != nil { m.news = Model.News(code: 99, name: "1.1", url: URL(string: Model.from)!, about: ""); m.offered = true }
         m.tab = value("-tab").flatMap(Int.init) ?? 0
     }
 }

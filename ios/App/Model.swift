@@ -19,6 +19,8 @@ import WidgetKit
     @Published var news: News?
     @Published var looking = false
     @Published var tab = 0
+    /// Of the first day.
+    @Published var step = 0
 
     // CHANGES
     private var work: Task<Void, Never>?
@@ -122,9 +124,17 @@ import WidgetKit
         }
     }
 
+    /// What the phone's own maps call the place. Until they answer, or without a network, the nearest city of the list stands there.
+    func name() async {
+        guard store.nameless else { return }
+        let o = store.spot, l = Words.lang
+        guard let p = try? await CLGeocoder().reverseGeocodeLocation(CLLocation(latitude: o.lat, longitude: o.lng), preferredLocale: Locale(identifier: l.code)).first, let n = [p.locality, p.subAdministrativeArea, p.subLocality, p.administrativeArea].compactMap({ $0 }).first(where: { !$0.isEmpty && $0.count < 40 }), l == Words.lang, store.spot == o else { return }
+        change { store.named(n) }
+    }
+
     // UPDATES
     struct News: Equatable { let code: Int, name: String, url: URL, about: String }
-    static let file = URL(string: "https://raw.githubusercontent.com/omor0y/mawaqeet/main/version.json")!, from = "https://github.com/omor0y/mawaqeet/"
+    static let file = "https://raw.githubusercontent.com/omor0y/mawaqeet/main/version.json", trial = "https://raw.githubusercontent.com/omor0y/mawaqeet/main/beta.json", from = "https://github.com/omor0y/mawaqeet/"
     static var mine: Int { Int(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "") ?? .max }
     static var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "" }
     static func read(_ d: Data?) -> News? {
@@ -135,11 +145,20 @@ import WidgetKit
         if looking || !asked && Date().timeIntervalSince(store.looked) < 43200 { return }
         looking = true; defer { looking = false }
         do {
-            var r = URLRequest(url: Model.file); r.cachePolicy = .reloadIgnoringLocalCacheData; r.timeoutInterval = 15
-            let (d, a) = try await URLSession.shared.data(for: r); guard (a as? HTTPURLResponse)?.statusCode == 200, (try? JSONSerialization.jsonObject(with: d)) != nil else { throw URLError(.badServerResponse) }
+            var d = try await Model.get(Model.file)
+            if store.beta, let b = try? await Model.get(Model.trial), let x = Model.read(b), x.code > Model.read(d)?.code ?? 0 { d = b }
             store.news = d; store.looked = Date(); known(); if asked && news == nil { say("عندك آخر إصدار") }
+            if let n = news, asked || !store.waits(n.code) { offered = store.asked }
         } catch { if asked { say("ما قدرت أوصل للتحديث، تأكد من النت وجرب بعدين") } }
     }
+    private static func get(_ s: String) async throws -> Data {
+        var r = URLRequest(url: URL(string: s)!); r.cachePolicy = .reloadIgnoringLocalCacheData; r.timeoutInterval = 15
+        let (d, a) = try await URLSession.shared.data(for: r); guard (a as? HTTPURLResponse)?.statusCode == 200, (try? JSONSerialization.jsonObject(with: d)) != nil else { throw URLError(.badServerResponse) }
+        return d
+    }
+    /// A new version comes up over whatever page is open. "Later" keeps it away for a day.
+    @Published var offered = false
+    func again() { known(); if let n = news, store.asked, !store.waits(n.code) { offered = true } }
     func known() { let n = Model.read(store.news); news = n.map { $0.code > Model.mine } == true ? n : nil }
 }
 
@@ -149,7 +168,7 @@ extension Model: AVAudioPlayerDelegate, CLLocationManagerDelegate, UNUserNotific
     nonisolated func locationManagerDidChangeAuthorization(_ m: CLLocationManager) { Task { @MainActor in if self.seeking, m.authorizationStatus != .notDetermined { self.here() } } }
     nonisolated func locationManager(_ m: CLLocationManager, didUpdateLocations l: [CLLocation]) {
         guard let c = l.last?.coordinate else { return }
-        Task { @MainActor in guard self.seeking else { return }; self.seeking = false; self.word = nil; self.change { self.store.here(c.latitude, c.longitude) } }
+        Task { @MainActor in guard self.seeking else { return }; self.seeking = false; self.word = nil; self.change { self.store.here((c.latitude * 100).rounded() / 100, (c.longitude * 100).rounded() / 100) }; await self.name() }
     }
     nonisolated func locationManager(_ m: CLLocationManager, didFailWithError e: Error) { Task { @MainActor in if self.seeking { self.seeking = false; self.say("ما قدرت أحدد موقعك، اختر مدينتك من القائمة") } } }
 

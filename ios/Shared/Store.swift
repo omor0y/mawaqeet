@@ -62,16 +62,33 @@ final class Store {
     var hue: Double { get { p.object(forKey: key("hue")) as? Double ?? Skin.violet } set { set("hue", newValue) } }
 
     // PLACE AND TIMES
-    /// The city's place in the list, or -1 for the device's own place.
-    var city: Int { get { let c = int("city", 0); return c < -1 || c >= Store.cities.count ? 0 : c } set { set("city", newValue) } }
-    func here(_ lat: Double, _ lng: Double) { set("lat", lat); set("lng", lng); city = -1 }
-    static func name(_ city: Int) -> String { Words.t(city < 0 ? "موقعي" : cities[city].name) }
-    var place: String { Store.name(city) }
+    static let here = -1, none = -2
+    /// The city's place in the list, here for the phone's own place, or none while nobody has chosen.
+    var city: Int { get { let c = int("city", Store.none); return c < Store.here || c >= Store.cities.count ? Store.none : c } set { set("city", newValue) } }
+    var placed: Bool { city != Store.none }
+    func here(_ lat: Double, _ lng: Double) { set("lat", lat); set("lng", lng); set("named", nil); city = Store.here }
+    var spot: (lat: Double, lng: Double) { spot(city) }
+    private func spot(_ c: Int) -> (lat: Double, lng: Double) { c == Store.here ? (p.double(forKey: key("lat")), p.double(forKey: key("lng"))) : (Store.cities[max(0, c)].lat, Store.cities[max(0, c)].lng) }
+    /// What the phone calls its own place, and the language in which it said so.
+    func named(_ s: String) { set("named", s); set("namedIn", lang.rawValue) }
+    private var ownName: String? { int("namedIn", -1) == lang.rawValue ? p.string(forKey: key("named")) : nil }
+    var nameless: Bool { city == Store.here && ownName == nil }
+    func name(_ c: Int) -> String { c >= 0 ? Words.t(Store.cities[c].name) : c == Store.none ? Words.t("اختر مدينتك") : ownName ?? Store.near(spot(c).lat, spot(c).lng) }
+    var place: String { name(city) }
+    /// In km.
+    static func far(_ lat: Double, _ lng: Double, _ lat2: Double, _ lng2: Double) -> Double {
+        let r = Double.pi / 180, a = sin((lat2 - lat) / 2 * r), b = sin((lng2 - lng) / 2 * r); return 2 * 6371 * asin(sqrt(a * a + cos(lat * r) * cos(lat2 * r) * b * b))
+    }
+    /// By the app's own list, with no network: the city itself, near a city, or no name at all.
+    static func near(_ lat: Double, _ lng: Double) -> String {
+        let l = cities.map { (far(lat, lng, $0.lat, $0.lng), $0.name) }.min { $0.0 < $1.0 }!
+        return l.0 <= 15 ? Words.t(l.1) : l.0 <= 120 ? Words.t("قرب %s", Words.t(l.1)) : Words.t("موقعي")
+    }
     func shift(_ i: Int) -> Int { int("shift\(i)", 0) }
     func shift(_ i: Int, _ v: Int) { set("shift\(i)", max(-30, min(30, v))) }
     func times(city c: Int? = nil) -> Times {
-        let c = c ?? city
-        return Times(lat: c < 0 ? p.double(forKey: key("lat")) : Store.cities[c].lat, lng: c < 0 ? p.double(forKey: key("lng")) : Store.cities[c].lng, shift: (0..<5).map(shift), zone: .current)
+        let o = spot(c ?? city)
+        return Times(lat: o.lat, lng: o.lng, shift: (0..<5).map(shift), zone: .current)
     }
 
     // ALERTS
@@ -92,7 +109,19 @@ final class Store {
     /// The adhan as an alarm, which sounds on a silent phone too. iOS 26 and later.
     var alarm: Bool { get { bool("alarm", false) } set { set("alarm", newValue) } }
 
+    // TASBIH
+    var count: Int { get { int("count", 0) } set { set("count", max(0, min(999_999, newValue))) } }
+    /// When the small button was pressed once: only a second press soon after it sets the count to zero.
+    var armed: Date { get { p.object(forKey: key("armed")) as? Date ?? .distantPast } set { set("armed", newValue) } }
+    static let sure = 4.0
+    func sure(_ now: Date) -> Bool { let d = now.timeIntervalSince(armed); return d >= 0 && d < Store.sure }
+
     // UPDATES
+    static let trial = true   // this copy is a trial version: who has it gets the next ones too, until they say otherwise
+    var beta: Bool { get { bool("beta", Store.trial) } set { set("beta", newValue) } }
+    /// "Later" was pressed for this version less than a day ago.
+    func waits(_ code: Int) -> Bool { int("waits", 0) == code && Date().timeIntervalSince(p.object(forKey: key("waitsFrom")) as? Date ?? .distantPast) < 86400 }
+    func wait(_ code: Int) { set("waits", code); set("waitsFrom", Date()) }
     var news: Data? { get { p.data(forKey: key("news")) } set { set("news", newValue) } }
     var looked: Date { get { p.object(forKey: key("looked")) as? Date ?? .distantPast } set { set("looked", newValue) } }
 }

@@ -13,7 +13,7 @@ func entries(_ city: Int?, _ hue: Double?, sun: Bool, _ now: Date = Date()) -> [
 }
 func face(_ e: Entry, flat: Bool) -> Face {
     let s = Store.shared; Words.lang = s.lang; let t = s.times(city: e.city)
-    return Face(t: t, n: t.now(e.date), skin: Skin(style: s.style, hue: e.hue ?? s.hue), place: Store.name(e.city ?? s.city), flat: flat)
+    return Face(t: t, n: t.now(e.date), skin: Skin(style: s.style, hue: e.hue ?? s.hue), place: s.name(e.city ?? s.city), flat: flat)
 }
 
 struct Plain: TimelineProvider {
@@ -29,7 +29,7 @@ struct CityChoice: AppEntity {
     static var typeDisplayRepresentation: TypeDisplayRepresentation = "City"
     static var defaultQuery = CityQuery()
     let id: Int
-    var displayRepresentation: DisplayRepresentation { _ = Store.shared; return DisplayRepresentation(title: "\(id < 0 ? Words.t("مثل التطبيق") : Store.name(id))") }
+    var displayRepresentation: DisplayRepresentation { _ = Store.shared; return DisplayRepresentation(title: "\(id < 0 ? Words.t("مثل التطبيق") : Store.shared.name(id))") }
     struct CityQuery: EntityQuery {
         func entities(for ids: [Int]) async throws -> [CityChoice] { ids.map(CityChoice.init) }
         func suggestedEntities() async throws -> [CityChoice] { (-1..<Store.cities.count).map(CityChoice.init) }
@@ -92,4 +92,42 @@ struct ArcWidget: Widget { var body: some WidgetConfiguration { make("arc", "ق�
 struct FlowerWidget: Widget { var body: some WidgetConfiguration { make("flower", "زهرة", "شكل متموج وسطه العداد", [.systemSmall]) } }
 struct LockWidget: Widget { var body: some WidgetConfiguration { make("lock", "شاشة القفل", "الصلاة الجاية وكم باقي عليها", [.accessoryRectangular, .accessoryCircular, .accessoryInline]) } }
 
-@main struct Widgets: WidgetBundle { var body: some Widget { ClassicWidget(); ArcWidget(); FlowerWidget(); LockWidget() } }
+// TASBIH: the whole widget counts, and the small button in the corner starts again
+@available(iOS 17.0, *) struct Count: AppIntent {
+    static var title: LocalizedStringResource = "Count"
+    static var isDiscoverable = false
+    func perform() async throws -> some IntentResult { let s = Store.shared; s.count += 1; s.armed = .distantPast; return .result() }
+}
+@available(iOS 17.0, *) struct Zero: AppIntent {
+    static var title: LocalizedStringResource = "Reset"
+    static var isDiscoverable = false
+    func perform() async throws -> some IntentResult { let s = Store.shared, now = Date(); if s.sure(now) { s.count = 0; s.armed = .distantPast } else if s.count > 0 { s.armed = now }; return .result() }
+}
+struct Beads: TimelineEntry { let date: Date, count: Int, sure: Bool }
+@available(iOS 17.0, *) struct BeadsProvider: TimelineProvider {
+    private var now: Beads { let s = Store.shared; return Beads(date: Date(), count: s.count, sure: s.sure(Date())) }
+    func placeholder(in c: Context) -> Beads { Beads(date: Date(), count: 33, sure: false) }
+    func getSnapshot(in c: Context, completion: @escaping (Beads) -> Void) { completion(c.isPreview ? placeholder(in: c) : now) }
+    func getTimeline(in c: Context, completion: @escaping (Timeline<Beads>) -> Void) {
+        let n = now; completion(Timeline(entries: n.sure ? [n, Beads(date: Store.shared.armed.addingTimeInterval(Store.sure), count: n.count, sure: false)] : [n], policy: .never))
+    }
+}
+@available(iOS 17.0, *) struct BeadsView: View {
+    @Environment(\.widgetRenderingMode) private var mode
+    let e: Beads
+    var body: some View {
+        let s = Store.shared, skin = Skin(s), flat = mode != .fullColor
+        let _ = (Words.lang = s.lang)
+        ZStack(alignment: .bottomTrailing) {
+            Button(intent: Count()) { Tally(count: e.count, sure: e.sure, skin: skin, flat: flat).contentShape(Rectangle()) }.buttonStyle(.plain)
+            Button(intent: Zero()) { ZeroButton(sure: e.sure, skin: skin, flat: flat) }.buttonStyle(.plain).accessibilityLabel(Words.t(e.sure ? "اضغط مرة ثانية" : "تصفير العدد"))
+        }.words().ground(skin.back)
+    }
+}
+@available(iOS 17.0, *) struct TasbihWidget: Widget {
+    var body: some WidgetConfiguration { _ = Store.shared; return StaticConfiguration(kind: "tasbih", provider: BeadsProvider()) { BeadsView(e: $0) }.configurationDisplayName(Words.t("التسبيح")).description(Words.t("اضغط عليه يزيد واحد، والزر الصغير يصفّر بضغطتين")).supportedFamilies([.systemSmall, .systemMedium]).contentMarginsDisabled() }
+}
+
+@main struct Widgets: WidgetBundle {
+    var body: some Widget { ClassicWidget(); ArcWidget(); FlowerWidget(); LockWidget(); if #available(iOSApplicationExtension 17.0, *) { TasbihWidget() } }
+}
