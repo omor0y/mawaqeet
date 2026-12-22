@@ -1,13 +1,13 @@
 {
-  "code": 6,
-  "name": "1.5 Beta 1",
-  "url": "https://github.com/omor0y/mawaqeet/raw/main/beta/Mawaqeet-1.5-beta1.apk",
-  "sha256": "a3f78d41867d79eb2b71606a1f4779607e7c9c56e3de83bd01750db117d1e6bc",
+  "code": 7,
+  "name": "1.5 Beta 2",
+  "url": "https://github.com/omor0y/mawaqeet/raw/main/beta/Mawaqeet-1.5-beta2.apk",
+  "sha256": "ad4f830fc4f27ff3db1b9a2da85f2148b4d4c8d2ba5d8429118a735bfa689fdf",
   "about": {
-    "ar": "ودجت تسبيح، واسم مكانك بدل «موقعي»، وخطوات قصيرة أول مرة، ونافذة للتحديث.",
-    "en": "A tasbih widget, the name of your place, a short setup, and a window for updates.",
-    "ur": "تسبیح ویجیٹ، آپ کی جگہ کا نام، مختصر سیٹ اپ، اور اپ ڈیٹ کی ونڈو۔",
-    "hi": "तस्बीह विजेट, आपकी जगह का नाम, छोटा सेटअप, और अपडेट की विंडो।",
-    "fil": "Tasbih widget, pangalan ng lugar mo, maikling setup, at window para sa update."
+    "ar": "أزرار التشغيل صارت أوضح: علامة ✓ للشغال، وإطار فاضي للمطفي.",
+    "en": "Switches are clearer: a check when on, an empty outline when off.",
+    "ur": "سوئچ اب واضح ہیں: چالو پر ✓، بند پر خالی خاکہ۔",
+    "hi": "स्विच अब साफ़ हैं: चालू पर ✓, बंद पर ख़ाली घेरा।",
+    "fil": "Mas malinaw ang mga switch: may check kapag naka-on, walang laman kapag naka-off."
   }
 }
