@@ -47,6 +47,11 @@ jobs:
           xcodebuild test -project Mawaqeet.xcodeproj -scheme Mawaqeet -destination "id=$D" -derivedDataPath sim -resultBundlePath r.xcresult CODE_SIGN_IDENTITY=- $T 2>&1 | grep -E "error:|Test Case.*(passed|failed)|Executed|TEST" | tail -60 || R=1
           [ "${{ matrix.part }}" = first ] && xcrun simctl spawn $D log show --last 6m --style compact --predicate 'subsystem CONTAINS[c] "alarm" OR process == "mobiletimerd"' 2>/dev/null | grep AlarmKit | sed -E 's/[0-9A-F]{8}-[0-9A-F-]{27}/ID/g; s/^.*AlarmKitCore/A/; s/20[0-9-]+ [0-9:]+ .0000/TIME/g' | cut -c1-200 | sort | uniq -c | sort -rn | head -40
           exit ${R:-0}
+      - name: What crashed
+        if: always()
+        run: |
+          python3 ios/tools/crashes.py | cut -c1-1500
+          xcrun simctl spawn booted log show --last 12m --style compact --predicate '(process == "MawaqeetWidget" OR process == "chronod") AND (messageType == error OR messageType == fault OR eventMessage CONTAINS "mawaqeet")' 2>/dev/null | grep -i mawaqeet | cut -c1-420 | sort -k5 -u | tail -60
       - name: Keep the pictures in a branch of their own
         if: always()
         run: |
