@@ -185,3 +185,5 @@
 حدّث إلى %s | Update to %s | %s پر اپ ڈیٹ کریں | %s पर अपडेट करें | I-update sa %s
 النسخ التجريبية | Beta versions | بیٹا ورژن | बीटा संस्करण | Mga beta version
 يوصلك الجديد قبل غيرك، وممكن تلقى فيه أخطاء | You get what is new before others, and may meet mistakes in it | نئی چیزیں آپ کو پہلے ملیں گی، ان میں غلطیاں ہو سکتی ہیں | नई चीज़ें आपको पहले मिलेंगी, उनमें ग़लतियाँ हो सकती हैं | Mauuna ka sa mga bago, pero baka may mga mali pa
+شغال | On | چالو | चालू | Naka-on
+مطفي | Off | بند | बंद | Naka-off

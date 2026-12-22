@@ -136,7 +136,7 @@ import WidgetKit
     struct News: Equatable { let code: Int, name: String, url: URL, about: String }
     static let file = "https://raw.githubusercontent.com/omor0y/mawaqeet/main/version.json", trial = "https://raw.githubusercontent.com/omor0y/mawaqeet/main/beta.json", from = "https://github.com/omor0y/mawaqeet/"
     static var mine: Int { Int(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "") ?? .max }
-    static var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "" }
+    static var version: String { Bundle.main.object(forInfoDictionaryKey: "MawaqeetVersion") as? String ?? "" }
     static func read(_ d: Data?) -> News? {
         guard let d = d, let o = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any], let i = o["ios"] as? [String: Any], let code = i["code"] as? Int, let name = i["name"] as? String, let s = i["url"] as? String, s.hasPrefix(from), let u = URL(string: s) else { return nil }
         let a = i["about"] as? [String: String]; return News(code: code, name: name, url: u, about: a?[Words.lang.code] ?? a?["en"] ?? "")
@@ -158,7 +158,7 @@ import WidgetKit
     }
     /// A new version comes up over whatever page is open. "Later" keeps it away for a day.
     @Published var offered = false
-    func again() { known(); if let n = news, store.asked, !store.waits(n.code) { offered = true } }
+    func offer() { known(); if let n = news, store.asked, !store.waits(n.code) { offered = true } }
     func known() { let n = Model.read(store.news); news = n.map { $0.code > Model.mine } == true ? n : nil }
 }
 

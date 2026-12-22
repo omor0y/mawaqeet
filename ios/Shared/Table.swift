@@ -185,6 +185,8 @@ enum Table {
         ["التطبيق ما يجمع عنك شي. النت للتحديث، ولاسم مكانك إذا استخدمت موقعك.", "The app collects nothing about you. It goes online for updates, and for the name of your place if you use your location.", "ایپ آپ کی کوئی معلومات جمع نہیں کرتی۔ انٹرنیٹ اپ ڈیٹ کے لیے ہے، اور مقام استعمال کریں تو جگہ کے نام کے لیے۔", "ऐप आपकी कोई जानकारी जमा नहीं करता। इंटरनेट अपडेट के लिए है, और लोकेशन लें तो जगह के नाम के लिए।", "Walang kinokolektang impormasyon ang app. Online lang para sa update, at sa pangalan ng lugar kung gamit mo ang lokasyon."],
         ["حدّث إلى %s", "Update to %s", "%s پر اپ ڈیٹ کریں", "%s पर अपडेट करें", "I-update sa %s"],
         ["النسخ التجريبية", "Beta versions", "بیٹا ورژن", "बीटा संस्करण", "Mga beta version"],
-        ["يوصلك الجديد قبل غيرك، وممكن تلقى فيه أخطاء", "You get what is new before others, and may meet mistakes in it", "نئی چیزیں آپ کو پہلے ملیں گی، ان میں غلطیاں ہو سکتی ہیں", "नई चीज़ें आपको पहले मिलेंगी, उनमें ग़लतियाँ हो सकती हैं", "Mauuna ka sa mga bago, pero baka may mga mali pa"]
+        ["يوصلك الجديد قبل غيرك، وممكن تلقى فيه أخطاء", "You get what is new before others, and may meet mistakes in it", "نئی چیزیں آپ کو پہلے ملیں گی، ان میں غلطیاں ہو سکتی ہیں", "नई चीज़ें आपको पहले मिलेंगी, उनमें ग़लतियाँ हो सकती हैं", "Mauuna ka sa mga bago, pero baka may mga mali pa"],
+        ["شغال", "On", "چالو", "चालू", "Naka-on"],
+        ["مطفي", "Off", "بند", "बंद", "Naka-off"]
     ]
 }

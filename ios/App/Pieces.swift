@@ -74,6 +74,22 @@ struct Cells: Layout {
         for (r, tall) in h.enumerated() { for i in 0..<c where r * c + i < s.count { s[r * c + i].place(at: CGPoint(x: b.minX + CGFloat(i) * (cell + gap), y: y), proposal: ProposedViewSize(width: cell, height: tall)) }; y += tall + gap }
     }
 }
+/// On and off differ in more than color and side: on is filled and has a check on a large knob, off is an empty outline with a small gray one.
+struct Switch: ToggleStyle {
+    let skin: Skin; var word = true
+    func makeBody(configuration c: Configuration) -> some View {
+        Button { withAnimation(.easeOut(duration: 0.16)) { c.isOn.toggle() } } label: {
+            HStack(spacing: 10) {
+                if word { c.label.multilineTextAlignment(.leading); Spacer(minLength: 6); Text(verbatim: Words.t(c.isOn ? "شغال" : "مطفي")).font(.footnote.weight(c.isOn ? .semibold : .regular)).foregroundColor(c.isOn ? .white : skin.soft.color) }
+                ZStack(alignment: c.isOn ? .trailing : .leading) {
+                    Capsule().fill(c.isOn ? skin.main.color : .white.opacity(0.05)); Capsule().strokeBorder(.white.opacity(c.isOn ? 0.25 : 0.42), lineWidth: c.isOn ? 1 : 2)
+                    ZStack { Circle().fill(c.isOn ? skin.onMain.color : .white.opacity(0.55)); if c.isOn { Image(systemName: "checkmark").font(.system(size: 13, weight: .heavy)).foregroundColor(skin.main.color) } }.frame(width: c.isOn ? 26 : 16, height: c.isOn ? 26 : 16).padding(.horizontal, c.isOn ? 4 : 9)
+                }.frame(width: 60, height: 34)
+            }.contentShape(Rectangle())
+        }.buttonStyle(.plain).accessibilityElement(children: .combine).accessibilityAddTraits(.isToggle17).accessibilityValue(Words.t(c.isOn ? "شغال" : "مطفي"))
+    }
+}
+extension AccessibilityTraits { static var isToggle17: AccessibilityTraits { if #available(iOS 17.0, *) { return .isToggle } else { return .isButton } } }
 struct Steps: View {
     let skin: Skin, name: String, value: String, lit: Bool, step: (Int) -> Void
     private func button(_ icon: String, _ d: Int) -> some View {
