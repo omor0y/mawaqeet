@@ -4,7 +4,7 @@
 
 A light Android app for the five daily prayers: widgets, a pinned notification, and alerts before the adhan and the iqamah. No ads, and it collects no data.
 
-**[تحميل آخر إصدار · Download the latest version](https://github.com/omor0y/mawaqeet/releases/latest)**
+**[تحميل آخر إصدار · Download the latest version](https://github.com/omor0y/mawaqeet/raw/main/Mawaqeet-1.3.apk)**
 
 - يحتاج أندرويد 12 أو أحدث · Needs Android 12 or later
 - العربية · English · اردو · हिन्दी · Filipino
