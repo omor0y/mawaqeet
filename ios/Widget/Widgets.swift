@@ -27,10 +27,10 @@ struct Plain: TimelineProvider {
 @available(iOS 17.0, *)
 struct CityChoice: AppEntity {
     static var typeDisplayRepresentation: TypeDisplayRepresentation = "City"
-    static var defaultQuery = Query()
+    static var defaultQuery = CityQuery()
     let id: Int
     var displayRepresentation: DisplayRepresentation { _ = Store.shared; return DisplayRepresentation(title: "\(id < 0 ? Words.t("مثل التطبيق") : Store.name(id))") }
-    struct Query: EntityQuery {
+    struct CityQuery: EntityQuery {
         func entities(for ids: [Int]) async throws -> [CityChoice] { ids.map(CityChoice.init) }
         func suggestedEntities() async throws -> [CityChoice] { (-1..<Store.cities.count).map(CityChoice.init) }
         func defaultResult() async -> CityChoice? { CityChoice(id: -1) }
@@ -39,11 +39,11 @@ struct CityChoice: AppEntity {
 @available(iOS 17.0, *)
 struct ColorChoice: AppEntity {
     static var typeDisplayRepresentation: TypeDisplayRepresentation = "Color"
-    static var defaultQuery = Query()
+    static var defaultQuery = ColorQuery()
     let id: Int
     static let names = ["بنفسجي", "وردي", "أزرق", "سماوي", "تركوازي", "أخضر", "ذهبي", "برتقالي", "أحمر", "فضي"]
     var displayRepresentation: DisplayRepresentation { _ = Store.shared; return DisplayRepresentation(title: "\(Words.t(id < 0 ? "مثل التطبيق" : ColorChoice.names[id]))") }
-    struct Query: EntityQuery {
+    struct ColorQuery: EntityQuery {
         func entities(for ids: [Int]) async throws -> [ColorChoice] { ids.map(ColorChoice.init) }
         func suggestedEntities() async throws -> [ColorChoice] { (-1..<Skin.hues.count).map(ColorChoice.init) }
         func defaultResult() async -> ColorChoice? { ColorChoice(id: -1) }
