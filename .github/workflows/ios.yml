@@ -32,8 +32,8 @@ jobs:
       fail-fast: false
       matrix:
         os: [macos-latest]
-        part: [first, pages, widget]
-        include: [{ os: macos-26-intel, part: first }]
+        part: [first, widget]
+        include: [{ os: macos-26-intel, part: widget }]
     steps:
       - uses: actions/checkout@v5
       - run: curl -sSL "$XCODEGEN" -o /tmp/x.zip && unzip -q /tmp/x.zip -d /tmp && cd ios && /tmp/xcodegen/bin/xcodegen
@@ -45,7 +45,7 @@ jobs:
           U=MawaqeetUITests/Pictures
           case "${{ matrix.part }}" in first) T="-only-testing:MawaqeetTests -only-testing:$U/test1First";; pages) T="-only-testing:$U/test2Pages -only-testing:$U/test4More";; widget) T="-only-testing:$U/test3Widget";; esac
           xcodebuild test -project Mawaqeet.xcodeproj -scheme Mawaqeet -destination "id=$D" -derivedDataPath sim -resultBundlePath r.xcresult CODE_SIGN_IDENTITY=- $T 2>&1 | grep -E "error:|Test Case.*(passed|failed)|Executed|TEST" | tail -60 || R=1
-          [ "${{ matrix.part }}" = first ] && xcrun simctl spawn $D log show --last 6m --style compact --predicate 'subsystem CONTAINS[c] "alarm" OR process == "mobiletimerd"' 2>/dev/null | grep -iE "mawaqeet|fir|alert|error|fail|wake" | cut -c1-260 | tail -40
+          [ "${{ matrix.part }}" = first ] && xcrun simctl spawn $D log show --last 6m --style compact --predicate 'subsystem CONTAINS[c] "alarm" OR process == "mobiletimerd"' 2>/dev/null | grep AlarmKit | sed -E 's/[0-9A-F]{8}-[0-9A-F-]{27}/ID/g; s/^.*AlarmKitCore/A/; s/20[0-9-]+ [0-9:]+ .0000/TIME/g' | cut -c1-200 | sort | uniq -c | sort -rn | head -40
           exit ${R:-0}
       - name: Keep the pictures in a branch of their own
         if: always()

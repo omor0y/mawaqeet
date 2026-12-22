@@ -16,15 +16,17 @@ final class Pictures: XCTestCase {
         a.tabBars.buttons["التنبيهات"].tap(); sleep(1)
         let ready = a.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'التنبيهات جاهزة إلى'")).firstMatch; for _ in 0..<8 where !ready.exists || !ready.isHittable { a.swipeUp() }; XCTAssertTrue(ready.exists, "alerts are set"); shot("first_ready")
         find(a.buttons["جرّب التنبيه كامل"], a, down: true).tap(); XCUIDevice.shared.press(.home)
-        for i in 0..<8 { sleep(1); shot("first_banner_\(i)") }
+        let word = home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'وقت صلاة'")).firstMatch; var came = false
+        for i in 0..<8 { sleep(1); shot("first_banner_\(i)"); came = came || word.exists }; XCTAssertTrue(came, "the alert came")
         home.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.0)).press(forDuration: 0.1, thenDragTo: home.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.7))); sleep(2); shot("first_center")
-        let word = home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'وقت صلاة'")).firstMatch; XCTAssertTrue(word.waitForExistence(timeout: 5), "the alert came")
         XCUIDevice.shared.press(.home); sleep(1); a.activate(); sleep(2)
         // The adhan as an alarm
         find(a.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'الأذان مثل المنبّه' AND value != nil")).firstMatch, a).tap(); sleep(2); shot("alarm_question")
         let allow = home.alerts.buttons.element(boundBy: 1); if allow.waitForExistence(timeout: 5) { allow.tap() }; sleep(2); shot("alarm_on")
         find(a.buttons["جرّب التنبيه كامل"], a, down: true).tap(); XCUIDevice.shared.press(.home)
-        for i in 0..<10 { sleep(2); shot("alarm_rings_\(i)") }
+        came = false; for i in 0..<8 { sleep(2); shot("alarm_rings_\(i)"); came = came || home.buttons["وقّف"].exists }; print("the alarm's button was seen: \(came)")
+        // Nothing changes at a new opening: no alarm is set again
+        for _ in 0..<3 { a.activate(); sleep(3); XCUIDevice.shared.press(.home); sleep(1) }
     }
     func test4More() { for (n, more) in [("news", ["-news", "1", "-lang", "0"]), ("off1", ["-off", "1", "-lang", "1"]), ("off2", ["-off", "2", "-lang", "0"]), ("step1", ["-first", "1", "-lang", "1"]), ("step2", ["-first", "2", "-lang", "3"])] { _ = start(["-demo"] + more); sleep(3); shot(n) } }
     private func find(_ e: XCUIElement, _ a: XCUIApplication, down: Bool = false) -> XCUIElement {
