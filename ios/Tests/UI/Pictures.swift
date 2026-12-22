@@ -24,7 +24,7 @@ final class Pictures: XCTestCase {
         find(a.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'الأذان مثل المنبّه' AND value != nil")).firstMatch, a).tap(); sleep(2); shot("alarm_question")
         let allow = home.alerts.buttons.element(boundBy: 1); if allow.waitForExistence(timeout: 5) { allow.tap() }; sleep(2); shot("alarm_on")
         find(a.buttons["جرّب التنبيه كامل"], a, down: true).tap(); XCUIDevice.shared.press(.home)
-        came = false; for i in 0..<8 { sleep(2); shot("alarm_rings_\(i)"); came = came || home.buttons["وقّف"].exists }; print("the alarm's button was seen: \(came)")
+        for i in 0..<14 { sleep(2); shot("alarm_rings_\(i)") }   // pictures only: to ask the Home Screen for its buttons during an alarm may bring it down
         // Nothing changes at a new opening: no alarm is set again
         for _ in 0..<3 { a.activate(); sleep(3); XCUIDevice.shared.press(.home); sleep(1) }
     }
