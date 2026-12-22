@@ -1,13 +1,13 @@
 {
-  "code": 7,
-  "name": "1.5 Beta 2",
-  "url": "https://github.com/omor0y/mawaqeet/raw/main/beta/Mawaqeet-1.5-beta2.apk",
-  "sha256": "ad4f830fc4f27ff3db1b9a2da85f2148b4d4c8d2ba5d8429118a735bfa689fdf",
+  "code": 8,
+  "name": "1.5 Beta 3",
+  "url": "https://github.com/omor0y/mawaqeet/raw/main/beta/Mawaqeet-1.5-beta3.apk",
+  "sha256": "0518a39142580ea19a89d18d6f8634204059b02b6ab9740b5a99393282451f4d",
   "about": {
-    "ar": "أزرار التشغيل صارت أوضح: علامة ✓ للشغال، وإطار فاضي للمطفي.",
-    "en": "Switches are clearer: a check when on, an empty outline when off.",
-    "ur": "سوئچ اب واضح ہیں: چالو پر ✓، بند پر خالی خاکہ۔",
-    "hi": "स्विच अब साफ़ हैं: चालू पर ✓, बंद पर ख़ाली घेरा।",
-    "fil": "Mas malinaw ang mga switch: may check kapag naka-on, walang laman kapag naka-off."
+    "ar": "تذكير خفيف إذا كانت التنبيهات مقفولة، وإصلاح نافذة التحديث اللي تطلع أول ما ينفتح التطبيق.",
+    "en": "A gentle reminder when alerts are off, and a fix for the update window that comes up at opening.",
+    "ur": "اطلاعات بند ہوں تو ہلکی یاد دہانی، اور کھلتے وقت آنے والی اپ ڈیٹ ونڈو کی درستی۔",
+    "hi": "सूचनाएँ बंद हों तो हल्की याद, और खुलते वक़्त आने वाली अपडेट विंडो ठीक।",
+    "fil": "Banayad na paalala kapag naka-off ang mga alerto, at ayos sa update window pagbukas."
   }
 }
