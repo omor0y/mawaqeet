@@ -1,0 +1,3 @@
+CFBundleDisplayName = "Prayer Times";
+NSLocationWhenInUseUsageDescription = "Finds your place once to work out the prayer times. It never leaves your iPhone.";
+NSAlarmKitUsageDescription = "So that the adhan sounds on time, even when your iPhone is silent.";

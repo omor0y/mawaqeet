@@ -1,0 +1,8 @@
+ios/build/
+ios/sim/
+ios/out/
+ios/Payload/
+ios/shots/
+ios/*.xcodeproj/
+ios/*.xcresult/
+__pycache__/

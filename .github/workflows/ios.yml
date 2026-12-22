@@ -4,13 +4,35 @@ on:
     branches: [ios]
 permissions:
   contents: read
+concurrency: { group: ios, cancel-in-progress: true }
 jobs:
-  look:
-    runs-on: ${{ matrix.os }}
-    strategy: { fail-fast: false, matrix: { os: [macos-15, macos-latest] } }
-    timeout-minutes: 10
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 45
     steps:
-      - run: |
-          sw_vers; xcodebuild -version; ls /Applications | grep -i xcode
-          xcrun simctl list runtimes; xcrun simctl list devices available | head -40
-          which xcodegen || true; df -h / | tail -1
+      - uses: actions/checkout@v5
+      - run: brew install xcodegen
+      - run: cd ios && xcodegen
+      - name: Build for the phone, without a signature
+        run: |
+          cd ios && set -o pipefail
+          xcodebuild -project Mawaqeet.xcodeproj -scheme Mawaqeet -configuration Release -destination generic/platform=iOS -derivedDataPath build CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | grep -E "error:|warning: [^M]|BUILD" | sort -u | tail -60
+      - name: Pack
+        run: |
+          cd ios && A=build/Build/Products/Release-iphoneos/Mawaqeet.app
+          codesign -f -s - --entitlements Widget/Widget.entitlements $A/PlugIns/MawaqeetWidget.appex
+          codesign -f -s - --entitlements App/App.entitlements $A
+          mkdir -p Payload out && cp -R $A Payload/ && zip -qry out/Mawaqeet.ipa Payload && ls -la out && du -sh $A && ls $A && plutil -p $A/Info.plist | head -60
+      - uses: actions/upload-artifact@v4
+        with: { name: ipa, path: ios/out }
+      - name: Test on an iPhone simulator
+        run: |
+          cd ios && set -o pipefail
+          xcodebuild test -project Mawaqeet.xcodeproj -scheme Mawaqeet -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' -derivedDataPath sim -resultBundlePath r.xcresult CODE_SIGN_IDENTITY=- 2>&1 | grep -E "error:|Test Case.*(passed|failed)|Executed|TEST" | tail -60
+      - name: Pictures
+        if: always()
+        run: |
+          cd ios && xcrun xcresulttool export attachments --path r.xcresult --output-path shots && ls shots | wc -l
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots, path: ios/shots }

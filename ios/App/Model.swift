@@ -1,0 +1,161 @@
+import AVFoundation
+import BackgroundTasks
+import CoreLocation
+import SwiftUI
+import UserNotifications
+import WidgetKit
+
+/// Holds the page together: what changed, what may be heard, where the phone is, and which alerts are set.
+@MainActor final class Model: NSObject, ObservableObject {
+    static let shared = Model()
+    static let refresh = "com.mawaqeet.app.refresh"
+    let store = Store.shared
+
+    @Published var allowed: UNAuthorizationStatus = .notDetermined
+    /// Until when alerts are set, as the phone itself says.
+    @Published var until: Date?
+    @Published var playing: String?
+    @Published var word: String?
+    @Published var news: News?
+    @Published var looking = false
+    @Published var tab = 0
+
+    // CHANGES
+    private var work: Task<Void, Never>?
+    /// After each choice. The alerts and widgets follow when the person is done tapping.
+    func change(_ f: () -> Void) {
+        objectWillChange.send(); f(); work?.cancel()
+        work = Task { try? await Task.sleep(nanoseconds: 500_000_000); if Task.isCancelled { return }; WidgetCenter.shared.reloadAllTimelines(); await self.plan() }
+    }
+    func say(_ s: String) { word = Words.t(s); let w = word; Task { try? await Task.sleep(nanoseconds: 3_500_000_000); if self.word == w { self.word = nil } } }
+
+    // ALERTS
+    private let center = UNUserNotificationCenter.current()
+    /// The phone's own question. It shows by itself at the first opening, as in most apps.
+    func ask() async { _ = try? await center.requestAuthorization(options: [.alert, .sound, .badge]); await plan() }
+
+    private var planning = false, again = false
+    /// Puts the alerts of the coming days into the phone, which then needs no app to ring them.
+    func plan() async {
+        if planning { again = true; return }
+        planning = true; defer { planning = false }
+        repeat {
+            again = false
+            allowed = await center.notificationSettings().authorizationStatus
+            let now = Date(), t = store.times(), l = Alert.plan(store, t, now)
+            guard allowed == .authorized || allowed == .provisional || allowed == .ephemeral else { until = nil; center.removeAllPendingNotificationRequests(); await Alarms.set([], store, t); continue }
+            let alarms = store.alarm && Alarms.can ? Array(l.filter { $0.kind == .adhan }.prefix(20)) : []
+            var new = l.filter { a in !alarms.contains { $0.id == a.id } }.map { request($0, t) }
+            if let last = l.last?.at, last.timeIntervalSince(now) > 2 * 86400 {
+                let c = UNMutableNotificationContent(); c.title = Words.t("افتح التطبيق عشان تستمر التنبيهات"); c.body = Words.t("فتحة وحدة تكفي لكم يوم"); c.sound = .default
+                new.append(UNNotificationRequest(identifier: "open", content: c, trigger: Model.trigger(last.addingTimeInterval(-86400 + 2400))))
+            }
+            // One with the same name is replaced. Only what is no longer wanted is taken out: a removal runs later than it says, and could take a new one with it.
+            let names = Set(new.map(\.identifier)), old = await center.pendingNotificationRequests().map(\.identifier)
+            center.removePendingNotificationRequests(withIdentifiers: old.filter { $0 != "try" && !names.contains($0) })
+            for r in new { try? await center.add(r) }
+            await Alarms.set(alarms, store, t)
+            let set = await center.pendingNotificationRequests().filter { $0.identifier != "open" && $0.identifier != "try" }.compactMap { ($0.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate() }
+            until = (set + alarms.map(\.at)).max()
+        } while again
+        Model.wake()
+    }
+    static func trigger(_ d: Date) -> UNCalendarNotificationTrigger {
+        var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "UTC")!
+        var p = c.dateComponents([.year, .month, .day, .hour, .minute, .second], from: d); p.timeZone = c.timeZone; p.calendar = c
+        return UNCalendarNotificationTrigger(dateMatching: p, repeats: false)
+    }
+    private func content(_ a: Alert, _ t: Times) -> UNMutableNotificationContent {
+        let c = UNMutableNotificationContent(), id = store.sound(a.kind)
+        c.title = a.title; c.body = a.about(t) + " · " + store.place; c.sound = Sounds.sound(id, a.kind, a.adhan); c.interruptionLevel = .timeSensitive; c.threadIdentifier = "prayer"
+        if let f = Sounds.full(id, a.kind, a.adhan) { c.userInfo = ["full": f] }
+        return c
+    }
+    private func request(_ a: Alert, _ t: Times) -> UNNotificationRequest { UNNotificationRequest(identifier: a.id, content: content(a, t), trigger: Model.trigger(a.at)) }
+    /// The next alert of this kind, in five seconds.
+    func attempt(_ k: Alert.Kind) async {
+        quiet(); let t = store.times(), a = Alert(store, k, t.now(Date()).next)
+        do { try await center.add(UNNotificationRequest(identifier: "try", content: content(a, t), trigger: UNTimeIntervalNotificationTrigger(timeInterval: 5, repeats: false))); say("بيطلع التنبيه بعد خمس ثواني، اقفل الشاشة إذا تبي") } catch { say("إشعارات التطبيق مقفولة من إعدادات الجهاز.") }
+    }
+    /// Asks the phone to wake the app now and then, so that new days are added. It may come late or never: the plan holds for days without it.
+    nonisolated static func wake() { let r = BGAppRefreshTaskRequest(identifier: refresh); r.earliestBeginDate = Date(timeIntervalSinceNow: 12 * 3600); try? BGTaskScheduler.shared.submit(r) }
+
+    // SOUND
+    private var player: AVAudioPlayer?
+    func quiet() { player?.stop(); player = nil; playing = nil; try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation) }
+    func play(_ u: URL?, _ id: String) {
+        quiet()
+        guard let u = u, let p = try? AVAudioPlayer(contentsOf: u) else { return }
+        try? AVAudioSession.sharedInstance().setCategory(.playback); try? AVAudioSession.sharedInstance().setActive(true)
+        p.delegate = self; p.play(); player = p; playing = id
+    }
+    func hear(_ id: String, _ k: Alert.Kind) {
+        if playing == id { quiet(); return }
+        if id == Sounds.system { quiet(); AudioServicesPlayAlertSound(1007); return }
+        play(id == Sounds.file ? Sounds.ownFile(k) : Sounds.url(Sounds.name(id, k, store.times().now(Date()).next)), id)
+    }
+    /// The person's own file becomes a sound of at most 29 seconds in the place where the system looks for sounds.
+    func keep(_ from: URL, _ k: Alert.Kind) {
+        let open = from.startAccessingSecurityScopedResource(); defer { if open { from.stopAccessingSecurityScopedResource() } }
+        do {
+            let i = try AVAudioFile(forReading: from), f = i.processingFormat, room = AVAudioFrameCount(min(Double(i.length), 29 * f.sampleRate))
+            guard room > 0, let b = AVAudioPCMBuffer(pcmFormat: f, frameCapacity: room) else { throw CocoaError(.fileReadCorruptFile) }
+            try i.read(into: b, frameCount: room)
+            try FileManager.default.createDirectory(at: Sounds.folder, withIntermediateDirectories: true)
+            let u = Sounds.ownFile(k); try? FileManager.default.removeItem(at: u)
+            try autoreleasepool { let o = try AVAudioFile(forWriting: u, settings: [AVFormatIDKey: kAudioFormatLinearPCM, AVSampleRateKey: f.sampleRate, AVNumberOfChannelsKey: f.channelCount, AVLinearPCMBitDepthKey: 16, AVLinearPCMIsFloatKey: false, AVLinearPCMIsBigEndianKey: false], commonFormat: f.commonFormat, interleaved: f.isInterleaved); try o.write(from: b) }
+            change { store.ownName(k, from.deletingPathExtension().lastPathComponent); store.sound(k, Sounds.file) }
+            play(u, Sounds.file)
+        } catch { say("ما قدرت أقرأ الملف، جرّب ملف ثاني") }
+    }
+
+    // PLACE
+    private lazy var places: CLLocationManager = { let m = CLLocationManager(); m.delegate = self; m.desiredAccuracy = kCLLocationAccuracyKilometer; return m }()
+    private var seeking = false
+    func here() {
+        seeking = true
+        switch places.authorizationStatus {
+        case .notDetermined: places.requestWhenInUseAuthorization()
+        case .denied, .restricted: seeking = false; say("شغّل الموقع من إعدادات الجهاز وجرب مرة ثانية")
+        default: say("أحدد موقعك…"); places.requestLocation()
+        }
+    }
+
+    // UPDATES
+    struct News: Equatable { let code: Int, name: String, url: URL, about: String }
+    static let file = URL(string: "https://raw.githubusercontent.com/omor0y/mawaqeet/main/version.json")!, from = "https://github.com/omor0y/mawaqeet/"
+    static var mine: Int { Int(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "") ?? .max }
+    static var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "" }
+    static func read(_ d: Data?) -> News? {
+        guard let d = d, let o = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any], let i = o["ios"] as? [String: Any], let code = i["code"] as? Int, let name = i["name"] as? String, let s = i["url"] as? String, s.hasPrefix(from), let u = URL(string: s) else { return nil }
+        let a = i["about"] as? [String: String]; return News(code: code, name: name, url: u, about: a?[Words.lang.code] ?? a?["en"] ?? "")
+    }
+    func look(_ asked: Bool) async {
+        if looking || !asked && Date().timeIntervalSince(store.looked) < 43200 { return }
+        looking = true; defer { looking = false }
+        do {
+            var r = URLRequest(url: Model.file); r.cachePolicy = .reloadIgnoringLocalCacheData; r.timeoutInterval = 15
+            let (d, a) = try await URLSession.shared.data(for: r); guard (a as? HTTPURLResponse)?.statusCode == 200, (try? JSONSerialization.jsonObject(with: d)) != nil else { throw URLError(.badServerResponse) }
+            store.news = d; store.looked = Date(); known(); if asked && news == nil { say("عندك آخر إصدار") }
+        } catch { if asked { say("ما قدرت أوصل للتحديث، تأكد من النت وجرب بعدين") } }
+    }
+    func known() { let n = Model.read(store.news); news = n.map { $0.code > Model.mine } == true ? n : nil }
+}
+
+extension Model: AVAudioPlayerDelegate, CLLocationManagerDelegate, UNUserNotificationCenterDelegate {
+    nonisolated func audioPlayerDidFinishPlaying(_ p: AVAudioPlayer, successfully ok: Bool) { Task { @MainActor in if self.player === p { self.quiet() } } }
+
+    nonisolated func locationManagerDidChangeAuthorization(_ m: CLLocationManager) { Task { @MainActor in if self.seeking, m.authorizationStatus != .notDetermined { self.here() } } }
+    nonisolated func locationManager(_ m: CLLocationManager, didUpdateLocations l: [CLLocation]) {
+        guard let c = l.last?.coordinate else { return }
+        Task { @MainActor in guard self.seeking else { return }; self.seeking = false; self.word = nil; self.change { self.store.here(c.latitude, c.longitude) } }
+    }
+    nonisolated func locationManager(_ m: CLLocationManager, didFailWithError e: Error) { Task { @MainActor in if self.seeking { self.seeking = false; self.say("ما قدرت أحدد موقعك، اختر مدينتك من القائمة") } } }
+
+    nonisolated func userNotificationCenter(_ c: UNUserNotificationCenter, willPresent n: UNNotification) async -> UNNotificationPresentationOptions { [.banner, .list, .sound] }
+    /// A tap on an adhan plays it to its end: the system itself stops at thirty seconds.
+    nonisolated func userNotificationCenter(_ c: UNUserNotificationCenter, didReceive r: UNNotificationResponse) async {
+        guard let f = r.notification.request.content.userInfo["full"] as? String, Date().timeIntervalSince(r.notification.date) < 600 else { return }
+        await MainActor.run { self.tab = 0; self.play(Sounds.url(f, "m4a"), "full") }
+    }
+}

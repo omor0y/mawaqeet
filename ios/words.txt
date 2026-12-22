@@ -1,0 +1,162 @@
+# Arabic | English | Urdu | Hindi | Filipino. Empty: Urdu takes the Arabic, Hindi and Filipino the English.
+الفجر | Fajr | فجر | फ़ज्र | Fajr
+الظهر | Dhuhr | ظہر | ज़ुहर | Dhuhr
+العصر | Asr | عصر | अस्र | Asr
+المغرب | Maghrib | مغرب | मग़रिब | Maghrib
+العشاء | Isha | عشاء | इशा | Isha
+الجمعة | Jumuah | جمعہ | जुमा | Jumuah
+الشروق | Sunrise | طلوعِ آفتاب | सूर्योदय | Pagsikat
+نصف الليل | Midnight | نصف شب | आधी रात | Hatinggabi
+الثلث الأخير | Last third | آخری تہائی | आख़िरी तिहाई | Huling 1/3
+باقي على %s | %s in | %s میں باقی | %s में बाक़ी | Bago mag-%s
+مضى على %s | Since %s | %s کے بعد سے | %s के बाद से | Mula %s
+اقترب وقت صلاة %s | %s prayer is near | %s کی نماز کا وقت قریب ہے | %s की नमाज़ का वक़्त क़रीब है | Malapit na ang %s
+حان وقت صلاة %s | Time for %s prayer | %s کی نماز کا وقت ہو گیا | %s की नमाज़ का वक़्त हो गया | Oras na ng %s
+اقترب وقت إقامة %s | %s iqamah is near | %s کی اقامت قریب ہے | %s की इक़ामत क़रीब है | Malapit na ang iqamah ng %s
+حان وقت إقامة %s | Time for %s iqamah | %s کی اقامت کا وقت ہو گیا | %s की इक़ामत का वक़्त हो गया | Oras na ng iqamah ng %s
+باقي %s على الأذان | %s to the adhan | اذان میں %s باقی | अज़ान में %s बाक़ी | %s bago mag-adhan
+باقي %s على الإقامة | %s to the iqamah | اقامت میں %s باقی | इक़ामत में %s बाक़ी | %s bago mag-iqamah
+مضى %s على الأذان | %s since the adhan | اذان کو %s گزرے | अज़ान को %s हुए | %s mula sa adhan
+الأذان %s | Adhan %s | اذان %s | अज़ान %s | Adhan %s
+%d دقيقة | %d min | %d منٹ | %d मिनट | %d minuto
+تنبيه قبل الأذان | Before the adhan | اذان سے پہلے | अज़ान से पहले | Bago ang adhan
+تنبيه الأذان | Adhan alert | اذان کی اطلاع | अज़ान की सूचना | Alerto sa adhan
+تنبيه قبل الإقامة | Before the iqamah | اقامت سے پہلے | इक़ामत से पहले | Bago ang iqamah
+تنبيه الإقامة | Iqamah alert | اقامت کی اطلاع | इक़ामत की सूचना | Alerto sa iqamah
+قبل الأذان | Before adhan | اذان سے پہلے | अज़ान से पहले | Bago adhan
+الأذان | Adhan | اذان | अज़ान | Adhan
+قبل الإقامة | Before iqamah | اقامت سے پہلے | इक़ामत से पहले | Bago iqamah
+الإقامة | Iqamah | اقامت | इक़ामत | Iqamah
+بوقته | On time | وقت پر | समय पर | Sa oras
+اضغط الصوت تسمعه، واضغطه مرة ثانية يوقف. | Tap a sound to hear it, tap it again to stop. | سننے کے لیے آواز دبائیں، روکنے کے لیے دوبارہ دبائیں۔ | सुनने के लिए आवाज़ दबाएँ, रोकने के लिए दोबारा दबाएँ। | Pindutin ang tunog para marinig, pindutin ulit para itigil.
+نغمات بسيطة | Simple tones | سادہ آوازیں | सादी आवाज़ें | Simpleng tono
+صوت يتكلم | Spoken | بولتی آواز | बोलने वाली आवाज़ | Nagsasalita
+أصوات الأذان | Adhan recordings | اذان کی آوازیں | अज़ान की आवाज़ें | Mga adhan
+أصوات الإقامة | Iqamah recordings | اقامت کی آوازیں | इक़ामत की आवाज़ें | Mga iqamah
+من جهازك | From your device | آپ کے آلے سے | आपके फ़ोन से | Mula sa device mo
+بسيطة | Simple | سادہ | सादी | Simple
+قطرة | Drop | قطرہ | बूँद | Patak
+نقرة | Tap | ٹک | टिक | Tap
+هادئة | Calm | پرسکون | शांत | Kalmado
+نقرتين | Double | دوہری | दोहरी | Doble
+يقول اسم الصلاة | Says the prayer's name | نماز کا نام بولتی ہے | नमाज़ का नाम बोलती है | Sinasabi ang dasal
+الحرم المكي | Makkah | حرمِ مکہ | मक्का | Makkah
+مكة، تكبيرة وحدة | Makkah, 1 takbir | مکہ، ایک تکبیر | मक्का, एक तकबीर | Makkah, 1 takbir
+مكة، تكبيرتين | Makkah, 2 takbirs | مکہ، دو تکبیریں | मक्का, दो तकबीर | Makkah, 2 takbir
+الحرم النبوي | Madinah | مسجدِ نبوی | मदीना | Madinah
+المدينة، تكبيرة وحدة | Madinah, 1 takbir | مدینہ، ایک تکبیر | मदीना, एक तकबीर | Madinah, 1 takbir
+المدينة، تكبيرتين | Madinah, 2 takbirs | مدینہ، دو تکبیریں | मदीना, दो तकबीर | Madinah, 2 takbir
+إقامة الحرم المكي | Makkah iqamah | حرمِ مکہ کی اقامت | मक्का की इक़ामत | Iqamah ng Makkah
+الإقامة، بدايتها بس | Iqamah, opening only | اقامت، صرف شروع | इक़ामत, सिर्फ़ शुरुआत | Simula ng iqamah
+ملف صوت | Audio file | آڈیو فائل | ऑडियो फ़ाइल | Audio file
+جرّب التنبيه كامل | Try the whole alert | پوری اطلاع آزمائیں | पूरी सूचना आज़माएँ | Subukan ang alerto
+ما بتسمع التنبيه | You will not hear the alert | آپ کو اطلاع سنائی نہیں دے گی | आपको सूचना सुनाई नहीं देगी | Hindi mo maririnig ang alerto
+إشعارات التطبيق مقفولة من إعدادات الجهاز. | Notifications for this app are off in your device settings. | آلے کی سیٹنگز میں اس ایپ کی اطلاعات بند ہیں۔ | फ़ोन की सेटिंग में इस ऐप की सूचनाएँ बंद हैं। | Naka-off ang mga abiso ng app sa settings ng device.
+افتح الإعدادات | Open settings | سیٹنگز کھولیں | सेटिंग खोलें | Buksan ang settings
+ما قدرت أقرأ الملف، جرّب ملف ثاني | The file could not be read. Try another | فائل پڑھی نہیں جا سکی، دوسری آزمائیں | फ़ाइल पढ़ी नहीं जा सकी, दूसरी आज़माएँ | Hindi mabasa ang file. Subukan ang iba
+اليوم | Today | آج | आज | Ngayon
+الودجت | Widgets | ویجیٹ | विजेट | Widgets
+الشكل | Look | انداز | रूप | Itsura
+التنبيهات | Alerts | اطلاعات | सूचनाएँ | Alerto
+قبل الأذان والإقامة، وعندهم | Before and at the adhan and the iqamah | اذان اور اقامت سے پہلے اور ان کے وقت | अज़ान और इक़ामत से पहले और उनके वक़्त | Bago at sa mismong adhan at iqamah
+المدينة | City | شہر | शहर | Lungsod
+إغلاق | Close | بند کریں | बंद करें | Isara
+تغيير | Change | تبدیل کریں | बदलें | Palitan
+استخدم موقعي الحالي | Use my location | میرا مقام استعمال کریں | मेरी लोकेशन लें | Gamitin ang lokasyon ko
+موقعي | My location | میرا مقام | मेरी लोकेशन | Lokasyon ko
+تعديل المواقيت | Adjust the times | اوقات میں تبدیلی | समय में बदलाव | Ayusin ang mga oras
+قدّم أو أخّر وقت الأذان نفسه عشان يطابق مسجدك | Move the adhan time itself to match your mosque | اذان کا وقت اپنی مسجد کے مطابق آگے پیچھے کریں | अज़ान का समय अपनी मस्जिद के मुताबिक़ आगे-पीछे करें | Iusog ang oras ng adhan para tumugma sa masjid mo
+شغّل الموقع من إعدادات الجهاز وجرب مرة ثانية | Turn on location in your device settings and try again | آلے کی سیٹنگز میں لوکیشن چالو کر کے دوبارہ کوشش کریں | फ़ोन की सेटिंग में लोकेशन चालू करके फिर कोशिश करें | I-on ang location sa settings at subukan ulit
+أحدد موقعك… | Finding your location… | آپ کا مقام معلوم ہو رہا ہے… | आपकी लोकेशन मिल रही है… | Hinahanap ang lokasyon mo…
+ما قدرت أحدد موقعك، اختر مدينتك من القائمة | Your location could not be found. Choose your city from the list | آپ کا مقام نہیں ملا، فہرست سے شہر چنیں | आपकी लोकेशन नहीं मिली, सूची से शहर चुनें | Hindi mahanap ang lokasyon. Pumili ng lungsod sa listahan
+اللغة | Language | زبان | भाषा | Wika
+كلاسيك | Classic | کلاسک | क्लासिक | Klasiko
+زهرة | Flower | پھول | फूल | Bulaklak
+قوس اليوم | Day arc | دن کی قوس | दिन का चाप | Arko ng araw
+العدادات والصلوات الخمس | Countdowns and the five prayers | کاؤنٹ ڈاؤن اور پانچ نمازیں | काउंटडाउन और पाँच नमाज़ें | Countdown at limang dasal
+شكل متموج وسطه العداد | A wavy shape around the countdown | لہر دار شکل میں کاؤنٹ ڈاؤن | लहरदार आकार में काउंटडाउन | Maalong hugis na may countdown
+الشمس على طريق اليوم | The sun on its way through the day | دن کے راستے پر سورج | दिन के रास्ते पर सूरज | Ang araw sa landas nito
+الطابع | Style | انداز | अंदाज़ | Istilo
+زجاجي | Glass | شیشہ | काँच | Salamin
+أسود OLED | OLED | OLED | OLED | OLED
+ملوّن | Colored | رنگین | रंगीन | Makulay
+اللون | Color | رنگ | रंग | Kulay
+لون %d | Color %d | رنگ %d | रंग %d | Kulay %d
+فضي | Silver | چاندی | चाँदी | Pilak
+مواقيت الصلاة | Prayer Times | اوقاتِ نماز | नमाज़ का समय | Oras ng Dasal
+اختر لغتك ومدينتك، والباقي علينا | Choose your language and city, we do the rest | اپنی زبان اور شہر چنیں، باقی ہم پر | अपनी भाषा और शहर चुनें, बाक़ी हम पर | Piliin ang wika at lungsod, kami na ang bahala
+نذكّرك قبل الأذان بعشر دقائق، ووقت الأذان، وقبل الإقامة بخمس دقائق. تقدر تغيّرها أو توقفها أي وقت. | We remind you ten minutes before the adhan, at the adhan, and five minutes before the iqamah. You can change or stop them at any time. | ہم اذان سے دس منٹ پہلے، اذان کے وقت، اور اقامت سے پانچ منٹ پہلے یاد دلاتے ہیں۔ آپ کبھی بھی بدل یا بند کر سکتے ہیں۔ | हम अज़ान से दस मिनट पहले, अज़ान के वक़्त और इक़ामत से पाँच मिनट पहले याद दिलाते हैं। आप कभी भी बदल या बंद कर सकते हैं। | Paaalalahanan ka namin sampung minuto bago ang adhan, sa adhan, at limang minuto bago ang iqamah. Puwede mong baguhin o itigil anumang oras.
+ابدأ | Start | شروع کریں | शुरू करें | Magsimula
+عن التطبيق | About | ایپ کے بارے میں | ऐप के बारे में | Tungkol sa app
+الإصدار %s | Version %s | ورژن %s | संस्करण %s | Bersyon %s
+ابحث عن تحديث | Check for an update | اپ ڈیٹ دیکھیں | अपडेट देखें | Tingnan kung may update
+أبحث… | Checking… | دیکھ رہے ہیں… | देख रहे हैं… | Tinitingnan…
+عندك آخر إصدار | You have the latest version | آپ کے پاس تازہ ترین ورژن ہے | आपके पास सबसे नया संस्करण है | Pinakabago na ang bersyon mo
+ما قدرت أوصل للتحديث، تأكد من النت وجرب بعدين | The update could not be reached. Check your connection and try later | اپ ڈیٹ تک رسائی نہیں ہوئی، انٹرنیٹ دیکھ کر بعد میں کوشش کریں | अपडेट तक पहुँच नहीं हुई, इंटरनेट देखकर बाद में कोशिश करें | Hindi maabot ang update. Tingnan ang internet at subukan mamaya
+تحديث جديد %s | New version %s | نیا ورژن %s | नया संस्करण %s | Bagong bersyon %s
+التطبيق ما يجمع عنك شي. النت للتحديث فقط. | The app collects nothing about you. It goes online for updates only. | ایپ آپ کی کوئی معلومات جمع نہیں کرتی۔ انٹرنیٹ صرف اپ ڈیٹ کے لیے ہے۔ | ऐप आपकी कोई जानकारी जमा नहीं करता। इंटरनेट सिर्फ़ अपडेट के लिए है। | Walang kinokolektang impormasyon ang app. Online lang para sa update.
+المصادر | Sources | ماخذ | स्रोत | Mga pinagmulan
+حوطة بني تميم | Hawtat Bani Tamim | | |
+الرياض | Riyadh | ریاض | रियाद |
+مكة المكرمة | Makkah | مکہ مکرمہ | मक्का |
+المدينة المنورة | Madinah | مدینہ منورہ | मदीना |
+جدة | Jeddah | جدہ | जेद्दा |
+الدمام | Dammam | دمام | दम्माम |
+الخبر | Khobar | | |
+الأحساء | Al-Ahsa | | |
+القطيف | Qatif | | |
+الجبيل | Jubail | | |
+الخرج | Al-Kharj | | |
+الأفلاج | Al-Aflaj | | |
+وادي الدواسر | Wadi ad-Dawasir | | |
+الطائف | Taif | | |
+بريدة | Buraydah | | |
+عنيزة | Unaizah | | |
+حائل | Hail | | |
+تبوك | Tabuk | | |
+ينبع | Yanbu | | |
+أبها | Abha | | |
+خميس مشيط | Khamis Mushait | | |
+جازان | Jazan | | |
+نجران | Najran | | |
+الباحة | Al-Bahah | | |
+سكاكا | Sakaka | | |
+عرعر | Arar | | |
+حفر الباطن | Hafar Al-Batin | | |
+العارضة | Al-Aridhah | | |
+# iPhone only
+مثل التطبيق | Same as the app | ایپ جیسا | ऐप जैसा | Gaya ng app
+بنفسجي | Violet | بنفشی | बैंगनी | Lila
+وردي | Pink | گلابی | गुलाबी | Rosas
+أزرق | Blue | نیلا | नीला | Asul
+سماوي | Sky blue | آسمانی | आसमानी | Asul-langit
+تركوازي | Turquoise | فیروزی | फ़िरोज़ी | Turkesa
+أخضر | Green | سبز | हरा | Berde
+ذهبي | Gold | سنہرا | सुनहरा | Ginto
+برتقالي | Orange | نارنجی | नारंगी | Kahel
+أحمر | Red | سرخ | लाल | Pula
+شاشة القفل | Lock Screen | لاک اسکرین | लॉक स्क्रीन | Lock Screen
+الصلاة الجاية وكم باقي عليها | The next prayer and the time left | اگلی نماز اور باقی وقت | अगली नमाज़ और बाक़ी समय | Susunod na dasal at natitirang oras
+افتح التطبيق عشان تستمر التنبيهات | Open the app to keep your alerts going | اطلاعات جاری رکھنے کے لیے ایپ کھولیں | सूचनाएँ जारी रखने के लिए ऐप खोलें | Buksan ang app para tuloy ang mga alerto
+فتحة وحدة تكفي لكم يوم | Opening it once is enough for several days | ایک بار کھولنا کئی دن کے لیے کافی ہے | एक बार खोलना कई दिनों के लिए काफ़ी है | Sapat na ang isang bukas para sa ilang araw
+بيطلع التنبيه بعد خمس ثواني، اقفل الشاشة إذا تبي | The alert comes in five seconds. You can lock the screen | اطلاع پانچ سیکنڈ میں آئے گی، چاہیں تو اسکرین لاک کریں | सूचना पाँच सेकंड में आएगी, चाहें तो स्क्रीन लॉक करें | Lalabas ang alerto sa limang segundo. Puwede mong i-lock ang screen
+وقّف | Stop | روکیں | रोकें | Itigil
+الأذان كامل | Full adhan | مکمل اذان | पूरी अज़ान | Buong adhan
+نزّل التحديث | Download the update | اپ ڈیٹ ڈاؤن لوڈ کریں | अपडेट डाउनलोड करें | I-download ang update
+ينزل الملف من المتصفح، وثبّته من نفس متجرك | The file downloads in the browser. Install it with the store you used before | فائل براؤزر میں ڈاؤن لوڈ ہوگی، اسے اپنے اسی اسٹور سے انسٹال کریں | फ़ाइल ब्राउज़र में डाउनलोड होगी, उसे अपने उसी स्टोर से इंस्टॉल करें | Mada-download ang file sa browser. I-install gamit ang dati mong store
+نغمة الآيفون | iPhone tone | آئی فون کی ٹون | आईफ़ोन की टोन | Tono ng iPhone
+الآيفون يشغّل نص دقيقة بالكثير. اضغط الإشعار ويكمل كامل داخل التطبيق. | An iPhone plays half a minute at most. Tap the notification to hear all of it in the app. | آئی فون زیادہ سے زیادہ آدھا منٹ چلاتا ہے۔ پوری سننے کے لیے اطلاع دبائیں۔ | आईफ़ोन ज़्यादा से ज़्यादा आधा मिनट चलाता है। पूरी सुनने के लिए सूचना दबाएँ। | Kalahating minuto lang ang kaya ng iPhone. Pindutin ang abiso para marinig nang buo sa app.
+الأذان مثل المنبّه | Adhan as an alarm | اذان الارم کی طرح | अज़ान अलार्म की तरह | Adhan bilang alarm
+يطلع حتى لو الجوال صامت، ويستمر لين توقفه | Sounds even when the iPhone is silent, until you stop it | فون خاموش ہو تب بھی بجے گی، جب تک آپ روکیں نہیں | फ़ोन ख़ामोश हो तब भी बजेगी, जब तक आप रोकें नहीं | Tutunog kahit naka-silent, hanggang itigil mo
+يحتاج نظام iOS 26 أو أحدث | Needs iOS 26 or later | iOS 26 یا نیا درکار ہے | iOS 26 या नया चाहिए | Kailangan ng iOS 26 o mas bago
+المنبّه يحتاج إذنك من إعدادات التطبيق | Alarms need your permission in the app settings | الارم کے لیے ایپ کی سیٹنگز میں اجازت دیں | अलार्म के लिए ऐप सेटिंग में इजाज़त दें | Kailangan ng alarm ang pahintulot sa settings ng app
+التنبيهات جاهزة إلى %s | Alerts are ready until %s | اطلاعات %s تک تیار ہیں | सूचनाएँ %s तक तैयार हैं | Handa ang mga alerto hanggang %s
+الآيفون يحفظ عدد محدود من التنبيهات. افتح التطبيق مرة كل كم يوم وتتجدد لحالها. | An iPhone keeps a limited number of alerts. Open the app every few days and they renew by themselves. | آئی فون محدود اطلاعات رکھتا ہے۔ ہر چند دن بعد ایپ کھولیں، یہ خود تازہ ہو جائیں گی۔ | आईफ़ोन सीमित सूचनाएँ रखता है। हर कुछ दिन में ऐप खोलें, वे अपने आप नई हो जाएँगी। | Limitado ang alertong natatandaan ng iPhone. Buksan ang app kada ilang araw at kusang mare-renew.
+لونك للتطبيق والودجت | Your color, for the app and the widgets | آپ کا رنگ، ایپ اور ویجیٹ کے لیے | आपका रंग, ऐप और विजेट के लिए | Kulay mo para sa app at widget
+اضغط مطوّل على الشاشة الرئيسية، ثم «تعديل»، ثم «إضافة ودجت»، وابحث عن مواقيت الصلاة. ولشاشة القفل: اضغط عليها مطوّل، ثم «تخصيص». | Hold the Home Screen, tap Edit, then Add Widget, and look for Prayer Times. For the Lock Screen, hold it, then tap Customize. | ہوم اسکرین کو دیر تک دبائیں، Edit، پھر Add Widget، اور اوقاتِ نماز تلاش کریں۔ لاک اسکرین کے لیے اسے دیر تک دبائیں، پھر Customize۔ | होम स्क्रीन को देर तक दबाएँ, Edit, फिर Add Widget, और नमाज़ का समय खोजें। लॉक स्क्रीन के लिए उसे देर तक दबाएँ, फिर Customize। | Pindutin nang matagal ang Home Screen, Edit, Add Widget, at hanapin ang Oras ng Dasal. Sa Lock Screen, pindutin nang matagal, tapos Customize.
+متجرك ما ربط الودجت بالتطبيق. لتغيير المدينة أو اللون: اضغط الودجت مطوّل، ثم «تعديل الودجت». | Your store did not link the widget to the app. To change its city or color, hold the widget, then tap Edit Widget. | آپ کے اسٹور نے ویجیٹ کو ایپ سے نہیں جوڑا۔ شہر یا رنگ بدلنے کے لیے ویجیٹ کو دیر تک دبائیں، پھر Edit Widget۔ | आपके स्टोर ने विजेट को ऐप से नहीं जोड़ा। शहर या रंग बदलने के लिए विजेट को देर तक दबाएँ, फिर Edit Widget। | Hindi ikinonekta ng store mo ang widget sa app. Para baguhin ang lungsod o kulay, pindutin nang matagal ang widget, tapos Edit Widget.
+الودجت يتبع مدينتك ولونك. ولو تبي ودجت لمدينة ثانية: اضغطه مطوّل، ثم «تعديل الودجت». | The widget follows your city and color. For another city, hold it, then tap Edit Widget. | ویجیٹ آپ کے شہر اور رنگ کے مطابق چلتا ہے۔ دوسرے شہر کے لیے اسے دیر تک دبائیں، پھر Edit Widget۔ | विजेट आपके शहर और रंग के साथ चलता है। दूसरे शहर के लिए उसे देर तक दबाएँ, फिर Edit Widget। | Sumusunod ang widget sa lungsod at kulay mo. Para sa ibang lungsod, pindutin nang matagal, tapos Edit Widget.
+يحدد مدينتك مرة وحدة عشان يحسب المواقيت. ما يطلع من جوالك. | Finds your place once to work out the prayer times. It never leaves your iPhone. | نماز کے اوقات کے لیے ایک بار آپ کا مقام معلوم کرتا ہے۔ یہ آپ کے فون سے باہر نہیں جاتا۔ | नमाज़ के समय के लिए एक बार आपकी लोकेशन लेता है। यह आपके फ़ोन से बाहर नहीं जाती। | Hinahanap ang lokasyon mo nang isang beses para sa oras ng dasal. Hindi ito lumalabas sa iPhone mo.
+عشان يطلع الأذان بوقته حتى لو الجوال صامت. | So that the adhan sounds on time, even when your iPhone is silent. | تاکہ اذان وقت پر بجے، چاہے فون خاموش ہو۔ | ताकि अज़ान वक़्त पर बजे, चाहे फ़ोन ख़ामोश हो। | Para tumunog ang adhan sa oras, kahit naka-silent ang iPhone.
+قبل %s | %s before | %s پہلے | %s पहले | %s bago
+بعد %s | %s after | %s بعد | %s बाद | %s makalipas

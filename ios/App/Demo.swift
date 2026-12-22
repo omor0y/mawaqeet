@@ -1,0 +1,14 @@
+import SwiftUI
+import UserNotifications
+
+/// For the pictures and checks on the build machine. It does nothing unless the app is started with -demo.
+enum Demo {
+    static let on = CommandLine.arguments.contains("-demo")
+    static var now: Date { on ? Date(timeIntervalSince1970: 1_798_096_800) : Date() }   // 24 December 2026, 10:20 in Riyadh
+    private static func value(_ k: String) -> String? { let a = CommandLine.arguments; return a.firstIndex(of: k).flatMap { $0 + 1 < a.count ? a[$0 + 1] : nil } }
+    @MainActor static func run(_ m: Model) async {
+        let s = m.store
+        m.change { if let l = value("-lang").flatMap(Int.init), let x = Words.Lang(rawValue: l) { s.lang = x }; if let v = value("-style").flatMap(Int.init), let x = Skin.Style(rawValue: v) { s.style = x }; if let h = value("-hue").flatMap(Double.init) { s.hue = h }; s.asked = value("-first") == nil }
+        m.tab = value("-tab").flatMap(Int.init) ?? 0
+    }
+}
