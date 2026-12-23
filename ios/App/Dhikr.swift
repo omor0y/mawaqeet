@@ -60,10 +60,12 @@ struct DhikrPage: View {
 @MainActor final class Reading: ObservableObject {
     let list: Int, items: [Adhkar.Item]
     private let m: Model, stamp: Int
-    @Published private(set) var said: [Int]
-    @Published private(set) var at = 0
-    /// Grows with every press: the number shows for a moment behind the words.
-    @Published private(set) var pressed = 0
+    /// All that the page shows, in one piece: what was said and where the reader is change together, or a page is drawn that never was.
+    struct Now { var said: [Int], at: Int, pressed = 0 }   // pressed grows with every press: the number shows for a moment behind the words
+    @Published private(set) var now: Now
+    var said: [Int] { now.said }
+    var at: Int { now.at }
+    var pressed: Int { now.pressed }
     /// The dhikr that is said, but still heard: the page turns when the recording ends.
     private var waits: Int?
     private var calm = Date.distantPast
@@ -71,7 +73,7 @@ struct DhikrPage: View {
 
     init(_ m: Model, _ list: Int) {
         let t = m.store.times(), s = Adhkar.stamp(list, t, t.now(Demo.now)); self.m = m; self.list = list; items = Adhkar.lists[list]; stamp = s
-        said = Adhkar.said(m.store, list, s); at = Adhkar.next(list, said, -1); light.prepare()
+        let l = Adhkar.said(m.store, list, s); now = Now(said: l, at: Adhkar.next(list, l, -1)); light.prepare()
     }
     func count(_ i: Int) -> Int { Adhkar.count(said[i]) }
     func done(_ i: Int) -> Bool { said[i] >= items[i].times }
@@ -80,13 +82,13 @@ struct DhikrPage: View {
     var begun: Bool { said.contains { $0 != 0 } }
     var left: Int { items.count - Adhkar.done(list, said) }
 
-    private func set(_ i: Int, _ v: Int) { said[i] = v; m.store.dhikr(list, [stamp] + said) }
+    private func become(_ n: Now, _ how: Animation) { withAnimation(how) { now = n }; m.store.dhikr(list, [stamp] + n.said) }
     private func hush() { waits = nil; if m.playing?.hasPrefix("voice") == true { m.quiet() } }
     func press() {
-        guard at < items.count, Date() > calm else { return }; let i = at
-        if done(i) { set(i, -1) }   // said already: it begins again
-        let n = count(i) + 1, all = n >= items[i].times
-        withAnimation(.spring(response: 0.32, dampingFraction: 0.72)) { set(i, all ? items[i].times : said[i] < 0 ? -n - 1 : n); pressed += 1 }
+        guard at < items.count, Date() > calm else { return }; let i = at; var x = now
+        if done(i) { x.said[i] = -1 }   // said already: it begins again
+        let n = Adhkar.count(x.said[i]) + 1, all = n >= items[i].times
+        x.said[i] = all ? items[i].times : x.said[i] < 0 ? -n - 1 : n; x.pressed += 1; become(x, .spring(response: 0.32, dampingFraction: 0.72))
         guard all else { light.impactOccurred(); light.prepare(); return }
         full.notificationOccurred(.success); calm = Date().addingTimeInterval(0.75)
         if m.playing == "voice\(items[i].text)" { waits = i; return }
@@ -94,16 +96,16 @@ struct DhikrPage: View {
     }
     /// To the next that is not finished, and after the last to the end of the list.
     private func on() { let n = Adhkar.next(list, said, at); go(n > at ? n : items.count) }
-    private func go(_ to: Int) { hush(); withAnimation(.easeOut(duration: 0.25)) { at = to } }
-    func again() { waits = nil; withAnimation(.easeOut(duration: 0.2)) { set(at, -1) } }
+    private func go(_ to: Int) { var x = now; x.at = to; become(x, .easeOut(duration: 0.25)); hush() }
+    func again() { waits = nil; var x = now; x.said[at] = -1; become(x, .easeOut(duration: 0.2)) }
     /// The reader has gone on or back, by a button or by hand. Who goes on has said the dhikr; who goes back in the middle of one has not.
     func turn(_ to: Int) {
-        guard to != at, to >= 0, to <= items.count else { return }
-        if at < items.count && !done(at) { if to > at { set(at, items[at].times) } else if count(at) > 0 && !open(at) { set(at, -count(at) - 1) } }
-        go(to)
+        guard to != at, to >= 0, to <= items.count else { return }; var x = now
+        if at < items.count && !done(at) { if to > at { x.said[at] = items[at].times } else if count(at) > 0 && !open(at) { x.said[at] = -count(at) - 1 } }
+        x.at = to; become(x, .easeOut(duration: 0.25)); hush()
     }
     func finish() { let n = Adhkar.next(list, said, -1); if n < items.count { go(n) } }
-    func restart() { said = items.map { _ in 0 }; m.store.dhikr(list, [stamp] + said); go(0) }
+    func restart() { become(Now(said: items.map { _ in 0 }, at: 0, pressed: pressed), .easeOut(duration: 0.25)); hush() }
     func heard() { if let i = waits { waits = nil; if at == i { on() } } }
     func close() { hush(); m.objectWillChange.send() }
 }
@@ -112,12 +114,12 @@ struct DhikrPage: View {
 struct Leaves<L: View>: UIViewControllerRepresentable {
     let count: Int, at: Int, rtl: Bool, turned: (Int) -> Void; let leaf: (Int) -> L
     func makeUIViewController(context: Context) -> LeavesController<L> { LeavesController(count, at, rtl, turned, leaf) }
-    func updateUIViewController(_ c: LeavesController<L>, context: Context) { c.go(at) }
+    func updateUIViewController(_ c: LeavesController<L>, context: Context) { c.ask(at) }
 }
 final class LeavesController<L: View>: UIViewController, UIScrollViewDelegate {
     private let count: Int, rtl: Bool, turned: (Int) -> Void, leaf: (Int) -> L, scroll = UIScrollView()
     private var at: Int, leaves: [Int: UIHostingController<L>] = [:]
-    init(_ count: Int, _ at: Int, _ rtl: Bool, _ turned: @escaping (Int) -> Void, _ leaf: @escaping (Int) -> L) { self.count = count; self.at = at; self.rtl = rtl; self.turned = turned; self.leaf = leaf; super.init(nibName: nil, bundle: nil) }
+    init(_ count: Int, _ at: Int, _ rtl: Bool, _ turned: @escaping (Int) -> Void, _ leaf: @escaping (Int) -> L) { self.count = count; self.at = at; asked = at; self.rtl = rtl; self.turned = turned; self.leaf = leaf; super.init(nibName: nil, bundle: nil) }
     required init?(coder: NSCoder) { nil }
 
     override func viewDidLoad() {
@@ -143,6 +145,9 @@ final class LeavesController<L: View>: UIViewController, UIScrollViewDelegate {
         }
         for (i, c) in leaves { c.view.accessibilityElementsHidden = i != n }
     }
+    /// Only a new wish turns the page: the one before may be told again while the hand has already gone on.
+    private var asked: Int
+    func ask(_ to: Int) { if to != asked { asked = to; go(to) } }
     /// By a button. What the scrolling tells meanwhile is not the hand's doing.
     func go(_ to: Int) {
         guard to != at else { return }; let far = abs(to - at) > 1; at = to; near(to); guard scroll.bounds.width > 0 else { return }; busy = true; defer { busy = false }
@@ -160,7 +165,7 @@ final class LeavesController<L: View>: UIViewController, UIScrollViewDelegate {
     func scrollViewWillEndDragging(_ s: UIScrollView, withVelocity v: CGPoint, targetContentOffset t: UnsafeMutablePointer<CGPoint>) {
         let w = max(1, s.bounds.width), raw = s.contentOffset.x / w, pos = rtl ? CGFloat(count - 1) - raw : raw, speed = rtl ? -v.x : v.x, d = pos - CGFloat(at); var to = at
         if speed > 0.2 { if d > -0.02 { to = at + 1 } } else if speed < -0.2 { if d < 0.02 { to = at - 1 } } else if abs(d) > 0.35 { to = at + (d > 0 ? 1 : -1) }
-        to = max(0, min(count - 1, to)); t.pointee.x = x(to); guard to != at, !busy else { return }; at = to; near(to); turned(to)
+        to = max(0, min(count - 1, to)); t.pointee.x = x(to); guard to != at, !busy else { return }; at = to; turned(to); near(to)
     }
 }
 

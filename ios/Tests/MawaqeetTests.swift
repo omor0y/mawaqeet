@@ -62,7 +62,7 @@ final class MawaqeetTests: XCTestCase {
             XCTAssertEqual(go(0, on * 0.2), x(2), "not far enough"); s.contentOffset.x = x(2); XCTAssertEqual(go(0, on * 0.5), x(3)); s.contentOffset.x = x(3)
             XCTAssertEqual(go(on * 2, on * -0.3), x(3), "thrown back"); s.contentOffset.x = x(3); XCTAssertEqual(go(on * -2, on * -0.3), x(2)); s.contentOffset.x = x(2); XCTAssertEqual(told, [2, 3, 2])
             for i in 3...9 { XCTAssertEqual(go(on * 9, on * 0.7), x(i)); s.contentOffset.x = x(i) }; XCTAssertEqual(go(on * 9, on * 0.2), x(9), "the last one"); XCTAssertEqual(told.last, 9); XCTAssertEqual(told.count, 10)
-            c.go(4); XCTAssertEqual(s.contentOffset.x, x(4)); XCTAssertEqual(told.count, 10, "a button is not told again"); w.isHidden = true
+            c.ask(1); XCTAssertEqual(s.contentOffset.x, x(9), "an old wish told again changes nothing"); c.ask(4); XCTAssertEqual(s.contentOffset.x, x(4)); XCTAssertEqual(told.count, 10, "a button is not told again"); w.isHidden = true
         }
     }
     /// The sun's correction and the way back.
