@@ -1,6 +1,10 @@
 import AppIntents
 import SwiftUI
 import WidgetKit
+#if canImport(AlarmKit)
+import ActivityKit
+import AlarmKit
+#endif
 
 struct Entry: TimelineEntry { let date: Date; var city: Int?; var hue: Double? }
 
@@ -128,6 +132,34 @@ struct Beads: TimelineEntry { let date: Date, count: Int, sure: Bool }
     var body: some WidgetConfiguration { _ = Store.shared; return StaticConfiguration(kind: "tasbih", provider: BeadsProvider()) { BeadsView(e: $0) }.configurationDisplayName(Words.t("التسبيح")).description(Words.t("اضغط عليه يزيد واحد، والزر الصغير يصفّر بضغطتين")).supportedFamilies([.systemSmall, .systemMedium]).contentMarginsDisabled() }
 }
 
+// THE RINGING ADHAN on the Lock Screen and in the island
+#if canImport(AlarmKit)
+@available(iOS 26.0, *) struct RingingWidget: Widget {
+    private func words(_ c: ActivityViewContext<AlarmAttributes<Ringing>>) -> some View { Text(verbatim: c.attributes.metadata?.title ?? "").font(.headline).foregroundStyle(.white).lineLimit(2).minimumScaleFactor(0.7) }
+    private func stop(_ c: ActivityViewContext<AlarmAttributes<Ringing>>) -> some View {
+        Button(intent: Hush(c.state.alarmID)) { Text(verbatim: c.attributes.metadata?.stop ?? "").font(.subheadline.bold()).padding(.horizontal, 6) }.buttonStyle(.borderedProminent).tint(c.attributes.tintColor).foregroundStyle(.black)
+    }
+    private func moon(_ c: ActivityViewContext<AlarmAttributes<Ringing>>) -> some View { Image(systemName: "moon.stars.fill").foregroundStyle(c.attributes.tintColor) }
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for: AlarmAttributes<Ringing>.self) { c in
+            HStack(spacing: 12) { moon(c).font(.title2); words(c); Spacer(); stop(c) }.padding(16).activityBackgroundTint(.black.opacity(0.6)).activitySystemActionForegroundColor(.white)
+        } dynamicIsland: { c in
+            DynamicIsland {
+                DynamicIslandExpandedRegion(.leading) { moon(c).font(.title2).padding(8) }
+                DynamicIslandExpandedRegion(.center) { words(c) }
+                DynamicIslandExpandedRegion(.trailing) { stop(c) }
+            } compactLeading: { moon(c) } compactTrailing: { Image(systemName: "bell.fill").foregroundStyle(c.attributes.tintColor) } minimal: { moon(c) }
+        }
+    }
+}
+#endif
+
 @main struct Widgets: WidgetBundle {
-    var body: some Widget { ClassicWidget(); ArcWidget(); FlowerWidget(); LockWidget(); if #available(iOSApplicationExtension 17.0, *) { TasbihWidget() } }
+    var body: some Widget {
+        ClassicWidget(); ArcWidget(); FlowerWidget(); LockWidget()
+        if #available(iOSApplicationExtension 17.0, *) { TasbihWidget() }
+        #if canImport(AlarmKit)
+        if #available(iOSApplicationExtension 26.0, *) { RingingWidget() }
+        #endif
+    }
 }
