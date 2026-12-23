@@ -243,7 +243,7 @@ enum Table {
         ["فوشي", "Fuchsia", "فوشیا", "फ़ूशिया", "Fuchsia"],
         ["لافندر", "Lavender", "لیونڈر", "लैवेंडर", "Lavender"],
         ["نيلي", "Indigo", "نیل", "नील", "Indigo"],
-        ["وش يسوي لك أوان؟", "What Awan does for you", "اوان آپ کے لیے کیا کرتا ہے؟", "अवान आपके लिए क्या करता है?", "Ano ang magagawa ng Awan?"],
+        ["وش يسوي لك أوان؟", "What Awan does for you", "اوان آپ کے لیے کیا کرتا ہے؟", "अवान आपके लिए क्या करता है?", "Ang kaya ng Awan"],
         ["أهم المزايا في صفحة وحدة", "The main features on one page", "اہم خوبیاں ایک ہی صفحے پر", "ख़ास ख़ूबियाँ एक ही पेज पर", "Mga pangunahing tampok sa isang pahina"],
         ["تنبيه الأذان والإقامة", "Adhan and iqamah alerts", "اذان اور اقامت کی اطلاع", "अज़ान और इक़ामत की सूचना", "Alerto sa adhan at iqamah"],
         ["قبلهم وبوقتهم، بنغمة أو بصوت الأذان", "Before them and on time, with a tone or the adhan", "ان سے پہلے اور عین وقت پر، ٹون یا اذان کی آواز میں", "उनसे पहले और ठीक वक़्त पर, टोन या अज़ान की आवाज़ में", "Bago at sa mismong oras, may tono o tunog ng adhan"],
