@@ -11,15 +11,15 @@
     "fil": "Banayad na paalala kapag naka-off ang mga alerto, at ayos sa update window pagbukas."
   },
   "ios": {
-    "code": 2,
-    "name": "1.0 Beta 2",
-    "url": "https://github.com/omor0y/mawaqeet/raw/main/beta/Mawaqeet-iPhone-1.0-beta2.ipa",
+    "code": 3,
+    "name": "1.0 Beta 3",
+    "url": "https://github.com/omor0y/mawaqeet/raw/main/beta/Awan-iPhone-1.0-beta3.ipa",
     "about": {
-      "ar": "زر إيقاف أوضح للأذان مثل المنبّه، واسم الصلاة ما ينقطع فيه.",
-      "en": "A clearer stop button for the adhan as an alarm, and the prayer's name is no longer cut.",
-      "ur": "اذان کے الارم میں روکنے کا واضح بٹن، اور نماز کا نام اب نہیں کٹتا۔",
-      "hi": "अज़ान के अलार्म में रोकने का साफ़ बटन, और नमाज़ का नाम अब नहीं कटता।",
-      "fil": "Mas malinaw na stop button sa adhan bilang alarm, at hindi na napuputol ang pangalan ng dasal."
+      "ar": "اسم جديد: أوان. الودجت يتبع مدينتك ولونك مع أي متجر، ألوان وزينات أكثر، وصفحات أبسط.",
+      "en": "A new name: Awan. The widget follows your city and color with any store, more colors and ornaments, simpler pages.",
+      "ur": "نیا نام: اوان۔ وجیٹ ہر اسٹور کے ساتھ آپ کے شہر اور رنگ کے مطابق، مزید رنگ اور سجاوٹ، آسان صفحات۔",
+      "hi": "नया नाम: अवान। विजेट हर स्टोर के साथ आपके शहर और रंग के मुताबिक़, ज़्यादा रंग और सजावट, आसान पन्ने।",
+      "fil": "Bagong pangalan: Awan. Sumusunod ang widget sa iyong lungsod at kulay sa kahit anong store, mas maraming kulay at palamuti, mas simpleng mga pahina."
     }
   }
 }
