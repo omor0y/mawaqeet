@@ -11,15 +11,15 @@
     "fil": "Nagvi-vibrate muli ang phone kapag nakaharap sa qibla, kahit hindi gaanong tama ang compass. At nasa mga widget na rin na wala pa nito ang oras mula sa huling dasal. Maaaring alarm para lang sa mga piling dasal, gaya ng Fajr, at karaniwang alerto ang iba."
   },
   "ios": {
-    "code": 6,
-    "name": "1.0 Beta 6",
+    "code": 7,
+    "name": "1.0 Beta 7",
     "url": "https://github.com/omor0y/mawaqeet/raw/main/beta/Awan-iPhone.ipa",
     "about": {
-      "ar": "المنبّه صار لصلوات تختارها، مثل الفجر بس، والباقي تنبيه عادي. صفحة أذكار جديدة: تقليب ناعم، وعدّاد كبير يبان دايم، و«التالي» يحسب الذكر مكتمل. زر لأذكار بعد الصلاة وزر لكل الأذكار. وتقدر تلغي تصحيح القبلة بالشمس، وترجّع الأوقات الأصلية بضغطة. وأصوات جديدة: نغمات أوضح، ونغمة الآيفون نفسها، وصوتين جداد يقولون اسم الصلاة.",
-      "en": "The alarm can be for chosen prayers, such as Fajr alone; the others stay ordinary alerts. A new adhkar page: pages that follow your finger, a large counter that stays in sight, and Next counts a dhikr as finished. One button for the adhkar after prayer and one for all. Undo the qibla’s sun correction, and restore the original times in one tap. New sounds too: clearer tones, the iPhone’s own sound, and two more voices that name the prayer.",
-      "ur": "الارم اب صرف منتخب نمازوں کے لیے ہو سکتا ہے، جیسے صرف فجر، باقی عام اطلاع۔ اذکار کا نیا صفحہ: انگلی کے ساتھ پلٹتے صفحات، ہمیشہ نظر آنے والا بڑا کاؤنٹر، اور «اگلا» ذکر کو مکمل شمار کرتا ہے۔ نماز کے بعد کے اذکار اور تمام اذکار کے الگ بٹن۔ قبلے کی سورج والی درستی واپس کریں، اور اصل اوقات ایک دباؤ سے بحال کریں۔ اور نئی آوازیں: زیادہ واضح ٹونز، آئی فون کی اپنی ٹون، اور نماز کا نام بولنے والی دو نئی آوازیں۔",
-      "hi": "अलार्म अब चुनी हुई नमाज़ों के लिए हो सकता है, जैसे सिर्फ़ फ़ज्र, बाक़ी आम सूचना। अज़कार का नया पन्ना: उँगली के साथ पलटते पन्ने, हमेशा दिखने वाला बड़ा काउंटर, और «अगला» ज़िक्र को पूरा गिनता है। नमाज़ के बाद के अज़कार और सभी अज़कार के अलग बटन। क़िबले का सूरज वाला सुधार हटाएँ, और मूल समय एक दबाव से लौटाएँ। और नई आवाज़ें: ज़्यादा साफ़ टोन, आईफ़ोन की अपनी टोन, और नमाज़ का नाम बोलने वाली दो नई आवाज़ें।",
-      "fil": "Maaaring alarm para lang sa mga piling dasal, gaya ng Fajr, at karaniwang alerto ang iba. Bagong pahina ng adhkar: sumusunod sa daliri ang mga pahina, may malaking bilang na laging kita, at binibilang ng Susunod na tapos na ang dhikr. May pindutan para sa adhkar pagkatapos ng dasal at para sa lahat. Mai-undo ang pagtatama ng qibla sa araw, at maibabalik ang orihinal na oras sa isang tap. May mga bagong tunog din: mas malinaw na tono, ang sariling tunog ng iPhone, at dalawa pang boses na nagsasabi ng dasal."
+      "ar": "القبلة تهز لك الجوال أول ما توجّه لها، حتى لو البوصلة مو مضبوطة تماماً. و«كم مضى على الصلاة» صار في الودجات اللي ما كانت فيها. المنبّه صار لصلوات تختارها، مثل الفجر بس، والباقي تنبيه عادي.",
+      "en": "The phone vibrates again when it points at the qibla, even if the compass is a little off. And the time since the last prayer is now in the widgets that lacked it. The alarm can be for chosen prayers, such as Fajr alone; the others stay ordinary alerts.",
+      "ur": "قبلہ کی طرف رخ کرتے ہی فون تھرتھراتا ہے، چاہے کمپاس بالکل درست نہ ہو۔ اور پچھلی نماز کو کتنا وقت گزرا، اب ان ویجٹس میں بھی ہے جن میں نہیں تھا۔ الارم اب صرف منتخب نمازوں کے لیے ہو سکتا ہے، جیسے صرف فجر، باقی عام اطلاع۔",
+      "hi": "क़िबले की ओर होते ही फ़ोन थरथराता है, चाहे कम्पास पूरी तरह सही न हो। और पिछली नमाज़ को कितना समय हुआ, अब उन विजेट में भी है जिनमें नहीं था। अलार्म अब चुनी हुई नमाज़ों के लिए हो सकता है, जैसे सिर्फ़ फ़ज्र, बाक़ी आम सूचना।",
+      "fil": "Nagvi-vibrate muli ang phone kapag nakaharap sa qibla, kahit hindi gaanong tama ang compass. At nasa mga widget na rin na wala pa nito ang oras mula sa huling dasal. Maaaring alarm para lang sa mga piling dasal, gaya ng Fajr, at karaniwang alerto ang iba."
     }
   }
 }
