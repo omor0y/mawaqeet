@@ -42,14 +42,18 @@ struct Skin {
         ("وردي", 352, 0.75), ("فوشي", 332, 1), ("بنفسجي", 300, 1), ("لافندر", 294, 0.5), ("نيلي", 278, 1), ("فضي", 255, 0)]
 
     let style: Style, hue: Double, k: Double, black: Bool, ornament: Int
+    /// The light look: dark words on milk or on a pale tone of the color.
+    let day: Bool
     /// Behind everything, from top to bottom.
     let ground: [Tone]
-    let main, onMain, softMain, second, pill, ink, soft, accent, track, card, chip, rim: Tone
+    let main, onMain, softMain, second, pill, ink, soft, accent, track, card, chip, rim, sheet, bar, red: Tone
 
-    init(_ s: Store = .shared) { self.init(style: s.style, hue: s.hue, k: s.strength, black: s.black, ornament: s.ornament) }
-    init(style: Style, hue h: Double, k: Double, black: Bool = false, ornament: Int = 0) {
+    /// light: whether the phone itself is in its light look now.
+    init(_ s: Store = .shared, light: Bool = false) { self.init(style: s.style, hue: s.hue, k: s.strength, black: s.black, ornament: s.ornament, day: s.day(light)) }
+    init(style: Style, hue h: Double, k: Double, black: Bool = false, ornament: Int = 0, day: Bool = false) {
+        if day { self.init(day: style, h, k, ornament); return }
         let deep = Tone.deep(0.23 * k, h)
-        self.style = style; self.hue = h; self.k = k; self.black = black; self.ornament = ornament
+        self.style = style; self.hue = h; self.k = k; self.black = black; self.ornament = ornament; self.day = false; sheet = Tone(0.26, 0.05 * k, h); bar = .white; red = Tone(r: 0.957, g: 0.451, b: 0.431)
         ink = .white; onMain = style == .colored ? Tone(0.25, 0.10 * k, h) : .white
         switch style {
         case .glass:
@@ -61,6 +65,15 @@ struct Skin {
             main = Tone(0.86, 0.085 * k, h); softMain = Tone(0.36, 0.10 * k, h); second = Tone(black ? 0.30 : 0.38, 0.13 * k, h); pill = main; soft = Tone(0.88, 0.05 * k, h)
             accent = main; track = Tone(0.47, 0.12 * k, h); card = Tone(black ? 0.25 : 0.33, 0.115 * k, h); chip = Tone(black ? 0.36 : 0.43, 0.13 * k, h); rim = Tone.white.alpha(0)
         }
+    }
+    /// By day. Pure black has no place in it.
+    private init(day style: Style, _ h: Double, _ k: Double, _ ornament: Int) {
+        let glass = style == .glass, deep = Tone.deep((glass ? 0.23 : 0.21) * k, h), dark = Tone(0.35, 0.08 * k, h)
+        self.style = style; hue = h; self.k = k; black = false; self.ornament = ornament; day = true
+        ink = Tone(glass ? 0.20 : 0.22, (glass ? 0.035 : 0.06) * k, h); soft = Tone(0.36, (glass ? 0.045 : 0.075) * k, h); accent = Tone(glass ? 0.42 : 0.40, 0.15 * k, h); bar = accent; red = Tone(r: 0.73, g: 0.10, b: 0.10)
+        main = deep; onMain = .white; softMain = Tone.white.alpha(0.9); pill = deep; sheet = Tone(0.985, 0.008 * k, h); rim = Tone.white.alpha(0.8)
+        ground = glass ? [Tone(0.92, 0.055 * k, h), Tone(0.96, 0.028 * k, h - 12), Tone(0.985, 0.012 * k, h - 24)] : [Tone(0.92, 0.05 * k, h), Tone(0.88, 0.065 * k, h)]
+        second = glass ? dark.alpha(0.085) : Tone(0.835, 0.08 * k, h); track = glass ? dark.alpha(0.20) : Tone(0.79, 0.07 * k, h); card = glass ? Tone.white.alpha(0.66) : Tone(0.955, 0.03 * k, h); chip = glass ? dark.alpha(0.10) : Tone(0.87, 0.06 * k, h)
     }
     static func sample(_ hue: Double, _ k: Double) -> Color { Tone(0.80 - 0.18 * min(1, k * 1.6), 0.20 * k, hue).color }
     var back: LinearGradient { LinearGradient(colors: ground.map(\.color), startPoint: .topLeading, endPoint: .bottomTrailing) }

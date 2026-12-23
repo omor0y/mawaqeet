@@ -89,6 +89,17 @@ final class Pictures: XCTestCase {
         press(z.midX, z.midY); sleep(2); shot("tasbih_sure"); sleep(5); shot("tasbih_kept"); XCTAssertTrue(count(5), "one press on the small button keeps the count")
         press(z.midX, z.midY); usleep(1_200_000); press(z.midX, z.midY); sleep(2); shot("tasbih_zero"); XCTAssertTrue(count(0), "two presses start again")
     }
+    /// Light, dark, and with the phone: from one to the other and back, on the pages and on the sheets over them.
+    func test7Look() {
+        XCUIDevice.shared.appearance = .light
+        let a = start(["-demo", "-tab", "2", "-lang", "0", "-orn", "3"], "ar"); sleep(2); shot("look_dark"); a.buttons["نهاري"].tap(); sleep(1); shot("look_day"); XCTAssertTrue(a.buttons["نهاري"].isSelected); XCTAssertFalse(a.buttons["ليلي"].isSelected)
+        XCUIDevice.shared.appearance = .dark; sleep(2); shot("look_day_phone_dark"); a.buttons["حسب الجوال"].tap(); sleep(2); shot("look_auto_dark"); XCUIDevice.shared.appearance = .light; sleep(2); shot("look_auto_light"); a.buttons["ليلي"].tap(); sleep(1); a.buttons["حسب الجوال"].tap(); sleep(1); shot("look_auto_again")
+        for (n, more) in [("today", ["-lang", "0", "-orn", "3"]), ("alerts", ["-tab", "1", "-lang", "0"]), ("dhikr", ["-dhikr", "2", "-lang", "0"]), ("list", ["-dhikr", "-1", "-lang", "0"]), ("qibla", ["-qibla", "100", "-lang", "0"]), ("near", ["-qibla", "\(Self.kaaba)", "-lang", "1"]), ("adding", ["-adding", "1", "-lang", "0"]), ("color", ["-style", "2", "-hue", "150", "-k", "1", "-lang", "1", "-orn", "2"]), ("color2", ["-style", "2", "-tab", "2", "-hue", "52", "-k", "1", "-lang", "1", "-orn", "7"]), ("news", ["-news", "1", "-lang", "0"]), ("step1", ["-first", "1", "-lang", "1"]), ("step3", ["-first", "3", "-lang", "0"]), ("step4", ["-first", "4", "-lang", "0"])] {
+            let b = start(["-demo", "-mode", "1"] + more, more.contains("0") ? "ar" : "en"); sleep(2); shot("day_" + n); b.swipeUp(); sleep(1); shot("day_" + n + "_b")
+        }
+        let c = start(["-demo", "-mode", "1", "-dhikr", "2", "-lang", "0"], "ar"); XCTAssertTrue(c.buttons["التالي"].firstMatch.waitForExistence(timeout: 8)); let ring = c.buttons["عدّ"].firstMatch; ring.tap(); ring.tap(); c.swipeRight(); sleep(1); shot("day_count"); c.buttons["السابق"].firstMatch.tap(); sleep(1); shot("day_red")
+    }
+    private static let kaaba = "254"
     func test2Pages() {
         // The folds, opened
         let f = start(["-demo", "-tab", "1", "-lang", "0", "-orn", "4"], "ar"); sleep(2); for (n, w) in [("each", "كل صلاة لحالها"), ("sound", "الصوت")] { let b = f.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", w)).firstMatch; find(b, f).tap(); sleep(1); shot("fold_" + n) }

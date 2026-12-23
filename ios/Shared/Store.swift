@@ -67,6 +67,13 @@ final class Store {
 
     // LOOK
     var style: Skin.Style { get { Skin.Style(rawValue: int("style", 0)) ?? .glass } set { let b = black; set("style", newValue.rawValue); set("black", b) } }
+    enum Mode: Int, CaseIterable { case auto = 0, day, night
+        var name: String { ["حسب الجوال", "نهاري", "ليلي"][rawValue] }
+    }
+    /// Light, dark, or as the phone is. Who had the app before it knew the light look keeps the dark one.
+    var mode: Mode { get { Mode(rawValue: int("mode", asked ? 2 : 0)) ?? .auto } set { set("mode", newValue.rawValue) } }
+    /// Whether it is the light look now, where the phone itself is in its light look or not.
+    func day(_ light: Bool) -> Bool { mode == .day || mode == .auto && light }
     /// Pure black behind any color and style, for screens that turn black pixels off.
     var black: Bool { get { bool("black", int("style", 0) == 1) } set { set("black", newValue) } }   // 1 was a style of its own once
     /// A hue in degrees, and how strong the color is: 0 is gray, 1 is full.
@@ -111,7 +118,7 @@ final class Store {
     }
 
     // ALERTS
-    var asked: Bool { get { bool("asked", false) } set { if newValue { lang = lang; if !asked { set("fresh", true) } }; set("asked", newValue) } }
+    var asked: Bool { get { bool("asked", false) } set { if newValue { lang = lang; if !asked { set("fresh", true); mode = mode } }; set("asked", newValue) } }
     /// Installed since the iPhone's own sound rings as long as nobody has chosen. Who had the app before hears what he always heard.
     private var fresh: Bool { bool("fresh", !asked) }
     func runs(_ k: Alert.Kind) -> Bool { bool("runs\(k.rawValue)", k != .iqama) }

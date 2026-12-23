@@ -121,14 +121,14 @@ struct Dial: View {
             for i in 0..<72 {
                 let big = i % 18 == 0, a = Double(i) * 5 * .pi / 180, x = CGFloat(Foundation.sin(a)), y = CGFloat(-Foundation.cos(a)); var p = Path()
                 p.move(to: CGPoint(x: r + x * (r - 9), y: r + y * (r - 9))); p.addLine(to: CGPoint(x: r + x * (r - (big ? 20 : 15)), y: r + y * (r - (big ? 20 : 15))))
-                c.stroke(p, with: .color(.white.opacity(big ? 1 : i % 6 == 0 ? 0.5 : 0.22)), style: StrokeStyle(lineWidth: big ? 2.6 : 1.5, lineCap: .round))
+                c.stroke(p, with: .color(skin.ink.color.opacity(big ? 1 : i % 6 == 0 ? 0.5 : 0.22)), style: StrokeStyle(lineWidth: big ? 2.6 : 1.5, lineCap: .round))
             }
         }
     }
     private func at<V: View>(_ way: Double, _ r: CGFloat, _ v: V) -> some View { v.rotationEffect(.degrees(heading)).offset(x: r * CGFloat(Foundation.sin(way * .pi / 180)), y: -r * CGFloat(Foundation.cos(way * .pi / 180))) }
     private var house: some View {
         ZStack(alignment: .top) {
-            RoundedRectangle(cornerRadius: 11, style: .continuous).fill(sure ? skin.accent.color : .white.opacity(0.28)).frame(width: 48, height: 48)
+            RoundedRectangle(cornerRadius: 11, style: .continuous).fill(sure ? skin.accent.color : skin.ink.color.opacity(0.28)).frame(width: 48, height: 48)
             ZStack(alignment: .topLeading) {
                 RoundedRectangle(cornerRadius: 5).fill(Color(red: 0.08, green: 0.086, blue: 0.1)); Rectangle().fill(Color(red: 0.906, green: 0.765, blue: 0.416)).frame(width: 38, height: 4.5).offset(y: 9); Rectangle().fill(Color(red: 0.906, green: 0.765, blue: 0.416)).frame(width: 7, height: 17).offset(x: 23, y: 21)
             }.frame(width: 38, height: 38).offset(y: 5)
@@ -137,12 +137,12 @@ struct Dial: View {
     var body: some View {
         let size = CGFloat(290), r = size / 2, names = Words.rtl ? ["ش", "ق", "ج", "غ"] : ["N", "E", "S", "W"]
         VStack(spacing: 6) {
-            Image(systemName: "arrowtriangle.down.fill").font(.system(size: 17)).foregroundColor(there ? skin.accent.color : .white)
+            Image(systemName: "arrowtriangle.down.fill").font(.system(size: 17)).foregroundColor(there ? skin.accent.color : skin.ink.color)
             ZStack {
-                Circle().fill(.white.opacity(0.07)); marks
+                Circle().fill(skin.ink.color.opacity(0.07)); marks
                 ForEach(0..<4, id: \.self) { i in at(Double(i) * 90, r - 36, Text(verbatim: names[i]).font(.system(size: 15, weight: .bold)).foregroundColor(i == 0 ? skin.accent.color : skin.soft.color)) }
-                if sun.high > 0 { at(sun.way, r - 36, Image(systemName: "sun.max.fill").font(.system(size: 26)).foregroundColor(Color(red: 0.969, green: 0.776, blue: 0.447))) }
-                Capsule().fill(sure ? skin.accent.color : .white.opacity(0.28)).frame(width: 6, height: r - 50).offset(y: -(r - 98) / 2).rotationEffect(.degrees(kaaba))
+                if sun.high > 0 { at(sun.way, r - 36, Image(systemName: "sun.max.fill").font(.system(size: 26)).foregroundColor(skin.day ? Color(red: 0.80, green: 0.50, blue: 0.05) : Color(red: 0.969, green: 0.776, blue: 0.447))) }
+                Capsule().fill(sure ? skin.accent.color : skin.ink.color.opacity(0.28)).frame(width: 6, height: r - 50).offset(y: -(r - 98) / 2).rotationEffect(.degrees(kaaba))
                 at(kaaba, r - 54, house)
                 Circle().fill(sure ? skin.accent.color : skin.soft.color).frame(width: 12, height: 12)
             }.frame(width: size, height: size).rotationEffect(.degrees(-heading)).animation(.linear(duration: 0.12), value: heading)
@@ -179,7 +179,7 @@ struct QiblaPage: View {
             Text(verbatim: fit ? Words.t(off > 0 ? "الحين الشمس على يمين القبلة بـ %s." : "الحين الشمس على يسار القبلة بـ %s.", "\u{200E}\(Int(abs(off).rounded()))°") + " " + Words.t("إذا علامة الشمس في الدائرة باتجاه الشمس الحقيقية، فالبوصلة صحيحة. وإذا لا: وجّه راس الجوال للشمس، عكس ظلك، واضغط الزر. لا تطالع الشمس بعينك.")
                  : Words.t(sun.high <= 0 ? "الشمس غايبة الحين. جرّبها في النهار." : sun.high < 10 ? "الشمس قريبة من الأفق الحين. جرّبها في النهار." : "الشمس فوق راسك الحين. جرّبها بعد العصر أو الصباح.")).font(.subheadline).foregroundColor(skin.soft.color).fixedSize(horizontal: false, vertical: true)
             if let d = doubt, fit {
-                Text(verbatim: Words.t("الفرق بين البوصلة والشمس %s، وهذا كبير. متأكد إن راس الجوال للشمس؟", "\u{200E}\(Int(abs(d).rounded()))°")).font(.subheadline.weight(.semibold)).foregroundColor(.white).fixedSize(horizontal: false, vertical: true)
+                Text(verbatim: Words.t("الفرق بين البوصلة والشمس %s، وهذا كبير. متأكد إن راس الجوال للشمس؟", "\u{200E}\(Int(abs(d).rounded()))°")).font(.subheadline.weight(.semibold)).foregroundColor(skin.ink.color).fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 10) { Chip(skin: skin, text: Words.t("إيه، صحّحها"), on: true) { fix(b) }; Chip(skin: skin, text: Words.t("لا")) { doubt = nil } }.fixedSize(horizontal: false, vertical: true)
             } else if fit && c.heading != nil { Chip(skin: skin, text: Words.t("راس الجوال باتجاه الشمس")) { let d = c.off(b.lat, b.lng); if abs(d) > 20 { doubt = d } else { fix(b) } } }
         }
@@ -189,7 +189,7 @@ struct QiblaPage: View {
         let kaaba = Qibla.from(b.lat, b.lng), d = Qibla.apart(Qibla.turn(c.heading ?? 0), kaaba), there = c.sure && abs(d) < 3, sun = Qibla.sun(b.lat, b.lng, Demo.now)
         VStack(spacing: 12) {
             Dial(skin: skin, heading: c.heading ?? 0, kaaba: kaaba, sun: sun, sure: c.sure, there: there)
-            Text(verbatim: big(d, there)).font(.title.bold()).foregroundColor(there ? skin.accent.color : .white); Text(verbatim: Words.t(small)).font(.subheadline).foregroundColor(skin.soft.color).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            Text(verbatim: big(d, there)).font(.title.bold()).foregroundColor(there ? skin.accent.color : skin.ink.color); Text(verbatim: Words.t(small)).font(.subheadline).foregroundColor(skin.soft.color).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             if c.bySun {
                 Text(verbatim: Words.t("لفّينا البوصلة %s عشان تطابق الشمس. إذا ما كان راس الجوال للشمس فعلاً، ألغه.", "\u{200E}\(Int(abs(c.turned).rounded()))°")).font(.footnote).foregroundColor(skin.soft.color).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                 Chip(skin: skin, text: Words.t("ألغ تصحيح الشمس")) { withAnimation(.easeOut(duration: 0.25)) { c.back() } }
@@ -199,7 +199,7 @@ struct QiblaPage: View {
         sunny(b, kaaba, sun)
         Card(skin: skin) { HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 5) {
-                Text(verbatim: b.own ? Words.t("محسوبة من موقعك بالضبط") : m.store.city == Store.here ? Words.t("محسوبة من موقعك") : Words.t("محسوبة من وسط %s", m.store.place)).font(.headline).foregroundColor(.white)
+                Text(verbatim: b.own ? Words.t("محسوبة من موقعك بالضبط") : m.store.city == Store.here ? Words.t("محسوبة من موقعك") : Words.t("محسوبة من وسط %s", m.store.place)).font(.headline).foregroundColor(skin.ink.color)
                 Text(verbatim: Words.t("القبلة على %s درجة من الشمال، والمسافة %s كم", [String(format: "%.1f", kaaba), "\(Int(Qibla.far(b.lat, b.lng).rounded()))"])).font(.footnote).foregroundColor(skin.soft.color).fixedSize(horizontal: false, vertical: true)
             }; Spacer(minLength: 0); if !b.own { Chip(skin: skin, text: Words.t("موقعي"), wide: false) { c.ask() } }
         } }

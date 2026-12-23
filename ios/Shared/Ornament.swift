@@ -37,4 +37,4 @@ struct Adorn: View {
     }
 }
 /// What stands behind a widget.
-struct Back: View { let skin: Skin; var body: some View { ZStack { skin.back; Adorn(i: skin.ornament, color: skin.accent.color.opacity(0.20)) } } }
+struct Back: View { let skin: Skin; var body: some View { ZStack { skin.back; Adorn(i: skin.ornament, color: skin.accent.color.opacity(skin.day ? 0.13 : 0.20)) } } }

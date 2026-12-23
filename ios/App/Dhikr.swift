@@ -17,7 +17,7 @@ struct Doors: View {
             Button { m.qibla = true } label: {
                 HStack(spacing: 14) {
                     Image(systemName: "location.north.circle.fill").font(.title2).foregroundColor(skin.accent.color)
-                    VStack(alignment: .leading, spacing: 4) { Text(verbatim: Words.t("القبلة")).font(.headline).foregroundColor(.white); Text(verbatim: Words.t("اتجاهها من مكانك")).font(.footnote).foregroundColor(skin.soft.color) }; Spacer(minLength: 4)
+                    VStack(alignment: .leading, spacing: 4) { Text(verbatim: Words.t("القبلة")).font(.headline).foregroundColor(skin.ink.color); Text(verbatim: Words.t("اتجاهها من مكانك")).font(.footnote).foregroundColor(skin.soft.color) }; Spacer(minLength: 4)
                     Image(systemName: "chevron.forward").font(.footnote.bold()).foregroundColor(skin.soft.color)
                 }.padding(18).frame(maxWidth: .infinity).contentShape(Rectangle()).pane(skin, 24)
             }.buttonStyle(.plain).accessibilityElement(children: .combine).accessibilityAddTraits(.isButton)
@@ -30,7 +30,7 @@ struct Door: View {
         Button(action: tap) {
             VStack(alignment: .leading, spacing: 5) {
                 Image(systemName: icon).font(.title3).foregroundColor(skin.accent.color).padding(.bottom, 4)
-                Text(verbatim: name).font(.headline).foregroundColor(.white).multilineTextAlignment(.leading); Text(verbatim: says).font(.footnote).foregroundColor(skin.soft.color).multilineTextAlignment(.leading)
+                Text(verbatim: name).font(.headline).foregroundColor(skin.ink.color).multilineTextAlignment(.leading); Text(verbatim: says).font(.footnote).foregroundColor(skin.soft.color).multilineTextAlignment(.leading)
             }.fixedSize(horizontal: false, vertical: true).padding(16).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).contentShape(Rectangle()).pane(skin, 24)
         }.buttonStyle(.plain).accessibilityElement(children: .combine).accessibilityAddTraits(.isButton)
     }
@@ -42,8 +42,8 @@ struct DhikrPage: View {
     var body: some View { if let l = m.list { DhikrList(m: m, skin: skin, list: l).id(l) } else { all } }
     private func rows(_ title: String, _ r: Range<Int>) -> some View {
         Card(skin: skin, title: title) { VStack(spacing: 0) { ForEach(Array(r), id: \.self) { i in
-            Button { m.list = i } label: { HStack(spacing: 10) { Text(verbatim: Words.t(Adhkar.names[i])).font(.body).foregroundColor(.white); Spacer(minLength: 6); Text(verbatim: "\(Adhkar.lists[i].count)").font(.subheadline).foregroundColor(skin.soft.color); Image(systemName: "chevron.forward").font(.footnote.bold()).foregroundColor(skin.soft.color) }.frame(minHeight: 48).contentShape(Rectangle()) }.buttonStyle(.plain)
-            if i < r.upperBound - 1 { Rectangle().fill(.white.opacity(0.1)).frame(height: 0.7) }
+            Button { m.list = i } label: { HStack(spacing: 10) { Text(verbatim: Words.t(Adhkar.names[i])).font(.body).foregroundColor(skin.ink.color); Spacer(minLength: 6); Text(verbatim: "\(Adhkar.lists[i].count)").font(.subheadline).foregroundColor(skin.soft.color); Image(systemName: "chevron.forward").font(.footnote.bold()).foregroundColor(skin.soft.color) }.frame(minHeight: 48).contentShape(Rectangle()) }.buttonStyle(.plain)
+            if i < r.upperBound - 1 { Rectangle().fill(skin.ink.color.opacity(0.1)).frame(height: 0.7) }
         } } }
     }
     private func door(_ i: Int) -> some View { Door(skin: skin, icon: ["sun.max.fill", "sunset.fill", "book.fill", "moon.fill"][i], name: Words.t(Adhkar.names[i]), says: Doors.progress(m, i) ?? "\(Adhkar.lists[i].count)") { m.list = i } }
@@ -175,38 +175,37 @@ struct DhikrList: View {
     @StateObject private var r: Reading
     @State private var sure = false
     static let sizes: [CGFloat] = [21, 24, 28, 32, 37, 43, 50]
-    static let red = Color(red: 0.96, green: 0.45, blue: 0.43)
     init(m: Model, skin: Skin, list: Int) { self.m = m; self.skin = skin; _r = StateObject(wrappedValue: Reading(m, list)) }
 
     /// The letter that makes the adhkar larger or smaller.
     private func size(_ by: Int) -> some View {
         let end = by > 0 ? DhikrList.sizes.count - 1 : 0
-        return Button { m.objectWillChange.send(); m.store.reading += by } label: { Text(verbatim: "أ").font(.system(size: by > 0 ? 22 : 15, weight: .bold)).foregroundColor(.white).frame(width: 46, height: 44).background(Capsule().fill(skin.chip.color)).contentShape(Capsule()) }
+        return Button { m.objectWillChange.send(); m.store.reading += by } label: { Text(verbatim: "أ").font(.system(size: by > 0 ? 22 : 15, weight: .bold)).foregroundColor(skin.ink.color).frame(width: 46, height: 44).background(Capsule().fill(skin.chip.color)).contentShape(Capsule()) }
             .buttonStyle(.plain).opacity(m.store.reading == end ? 0.4 : 1).disabled(m.store.reading == end).accessibilityLabel(Words.t(by > 0 ? "كبّر الخط" : "صغّر الخط"))
     }
     private var head: some View {
         let again = r.begun && r.at < r.items.count   // it keeps its room when there is nothing to begin again: the pages below must not change their height in the middle of a sweep
         return VStack(spacing: 12) {
             HStack(spacing: 10) {
-                Button { m.list = nil } label: { Image(systemName: "chevron.backward").font(.headline).foregroundColor(.white).frame(width: 44, height: 44).background(Circle().fill(skin.chip.color)).contentShape(Circle()) }.buttonStyle(.plain).accessibilityLabel(Words.t("رجوع"))
+                Button { m.list = nil } label: { Image(systemName: "chevron.backward").font(.headline).foregroundColor(skin.ink.color).frame(width: 44, height: 44).background(Circle().fill(skin.chip.color)).contentShape(Circle()) }.buttonStyle(.plain).accessibilityLabel(Words.t("رجوع"))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: Words.t(Adhkar.names[r.list])).font(.title3.bold()).foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.65)
+                    Text(verbatim: Words.t(Adhkar.names[r.list])).font(.title3.bold()).foregroundColor(skin.ink.color).lineLimit(1).minimumScaleFactor(0.65)
                     HStack(spacing: 10) {
                         Text(verbatim: r.at < r.items.count ? Words.t("%d من %d", ["\(r.at + 1)", "\(r.items.count)"]) : " ").font(.footnote.weight(.semibold)).monospacedDigit().foregroundColor(skin.soft.color)
                         Group {
-                            Button { if sure { sure = false; r.restart() } else { sure = true; Task { try? await Task.sleep(nanoseconds: 3_500_000_000); sure = false } } } label: { Text(verbatim: Words.t(sure ? "متأكد؟ اضغط ثاني" : "من البداية")).font(.footnote.weight(.semibold)).foregroundColor(sure ? DhikrList.red : skin.accent.color).lineLimit(1).minimumScaleFactor(0.7).frame(minHeight: 30).contentShape(Rectangle()) }.buttonStyle(.plain)
+                            Button { if sure { sure = false; r.restart() } else { sure = true; Task { try? await Task.sleep(nanoseconds: 3_500_000_000); sure = false } } } label: { Text(verbatim: Words.t(sure ? "متأكد؟ اضغط ثاني" : "من البداية")).font(.footnote.weight(.semibold)).foregroundColor(sure ? skin.red.color : skin.accent.color).lineLimit(1).minimumScaleFactor(0.7).frame(minHeight: 30).contentShape(Rectangle()) }.buttonStyle(.plain)
                         }.opacity(again ? 1 : 0).disabled(!again).accessibilityHidden(!again)
                     }
                 }
                 Spacer(minLength: 4); size(-1); size(1)
             }
-            HStack(spacing: 4) { ForEach(r.items.indices, id: \.self) { i in Capsule().fill(r.done(i) ? skin.accent.color : r.open(i) ? DhikrList.red : i == r.at ? .white : .white.opacity(0.22)).frame(height: i == r.at ? 9 : 5) } }.frame(height: 9).accessibilityHidden(true)
+            HStack(spacing: 4) { ForEach(r.items.indices, id: \.self) { i in Capsule().fill(r.done(i) ? skin.accent.color : r.open(i) ? skin.red.color : i == r.at ? skin.ink.color : skin.ink.color.opacity(0.22)).frame(height: i == r.at ? 9 : 5) } }.frame(height: 9).accessibilityHidden(true)
         }.padding(.horizontal, 18).padding(.top, 16)
     }
     private func turn(_ name: String, _ icon: String, _ to: Int, _ main: Bool) -> some View {
         Button { r.turn(to) } label: {
             VStack(spacing: 5) { Image(systemName: icon).font(.title3.bold()); Text(verbatim: Words.t(name)).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7) }
-                .foregroundColor(.white).padding(.horizontal, 6).frame(maxWidth: 104, minHeight: 72).background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(skin.chip.color)).contentShape(Rectangle())
+                .foregroundColor(skin.ink.color).padding(.horizontal, 6).frame(maxWidth: 104, minHeight: 72).background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(skin.chip.color)).contentShape(Rectangle())
         }.buttonStyle(.plain).accessibilityLabel(Words.t(name))
     }
     private var dock: some View {
@@ -238,10 +237,10 @@ struct DhikrList: View {
 struct Ring: View {
     @ObservedObject var r: Reading; let skin: Skin
     var body: some View {
-        let i = min(r.at, r.items.count - 1), n = r.count(i), all = r.items[i].times, done = r.done(i), tone = done ? skin.accent.color : r.open(i) ? DhikrList.red : skin.accent.color
+        let i = min(r.at, r.items.count - 1), n = r.count(i), all = r.items[i].times, done = r.done(i), tone = done ? skin.accent.color : r.open(i) ? skin.red.color : skin.accent.color
         Button { r.press() } label: {
             ZStack {
-                Circle().fill(skin.main.color); Circle().stroke(.white.opacity(0.16), lineWidth: 8).padding(-9)
+                Circle().fill(skin.main.color); Circle().stroke(skin.ink.color.opacity(0.16), lineWidth: 8).padding(-9)
                 Circle().trim(from: 0, to: CGFloat(done ? all : n) / CGFloat(all)).stroke(tone, style: StrokeStyle(lineWidth: 8, lineCap: .round)).rotationEffect(.degrees(-90)).padding(-9)
                 if done { Image(systemName: "checkmark").font(.system(size: 42, weight: .heavy)).transition(.scale(scale: 0.5).combined(with: .opacity)) }
                 else {
@@ -267,7 +266,7 @@ struct Leaf: View {
     private func words(_ x: Adhkar.Item) -> some View {
         let few = x.words.count < 90
         return VStack(alignment: few ? .center : .leading, spacing: 14) { ForEach(Array(x.words.components(separatedBy: "\n\n").enumerated()), id: \.offset) { _, t in
-            Text(verbatim: t).font(.custom("AwanNaskh-Regular", size: DhikrList.sizes[m.store.reading])).foregroundColor(.white).multilineTextAlignment(few ? .center : .leading).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: few ? .center : .leading)
+            Text(verbatim: t).font(.custom("AwanNaskh-Regular", size: DhikrList.sizes[m.store.reading])).foregroundColor(skin.ink.color).multilineTextAlignment(few ? .center : .leading).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: few ? .center : .leading)
         } }.environment(\.layoutDirection, .rightToLeft).environment(\.locale, Locale(identifier: "ar"))
     }
     private func state(_ text: String, _ icon: String, _ c: Color) -> some View { Label { Text(verbatim: Words.t(text)) } icon: { Image(systemName: icon) }.font(.subheadline.weight(.semibold)).foregroundColor(c) }
@@ -275,10 +274,10 @@ struct Leaf: View {
         let done = r.done(i), open = r.open(i), on = m.playing == "voice\(x.text)"
         return VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
-                if done { state("قلته كامل", "checkmark.circle.fill", skin.accent.color) } else if open { state("ما كمّلته", "circle.dashed", DhikrList.red) }
+                if done { state("قلته كامل", "checkmark.circle.fill", skin.accent.color) } else if open { state("ما كمّلته", "circle.dashed", skin.red.color) }
                 else if !x.note.isEmpty { note(x) }
                 Spacer(minLength: 6)
-                if done || r.count(i) > 0 { Button { if i == r.at { r.again() } } label: { Label { Text(verbatim: Words.t("أعده")) } icon: { Image(systemName: "arrow.counterclockwise") }.font(.subheadline.weight(.semibold)).foregroundColor(.white).padding(.horizontal, 14).frame(minHeight: 40).background(Capsule().fill(skin.chip.color)).contentShape(Capsule()) }.buttonStyle(.plain).transition(.opacity) }
+                if done || r.count(i) > 0 { Button { if i == r.at { r.again() } } label: { Label { Text(verbatim: Words.t("أعده")) } icon: { Image(systemName: "arrow.counterclockwise") }.font(.subheadline.weight(.semibold)).foregroundColor(skin.ink.color).padding(.horizontal, 14).frame(minHeight: 40).background(Capsule().fill(skin.chip.color)).contentShape(Capsule()) }.buttonStyle(.plain).transition(.opacity) }
             }.frame(minHeight: 40)
             if (done || open) && !x.note.isEmpty { note(x) }
             GeometryReader { g in
@@ -287,7 +286,7 @@ struct Leaf: View {
                     .overlay(alignment: .bottom) { if below { Label { Text(verbatim: Words.t("كمّل تحت")) } icon: { Image(systemName: "chevron.down") }.font(.footnote.weight(.bold)).foregroundColor(skin.onMain.color).padding(.horizontal, 14).padding(.vertical, 8).background(Capsule().fill(skin.main.color)).allowsHitTesting(false).transition(.opacity) } }.animation(.easeOut(duration: 0.18), value: below)
             }
             HStack(spacing: 12) {
-                if x.voice != nil { Button { m.hear(x) } label: { Image(systemName: on ? "stop.fill" : "play.fill").font(.headline).foregroundColor(.white).frame(width: 46, height: 46).background(Circle().fill(skin.chip.color)).contentShape(Circle()) }.buttonStyle(.plain).accessibilityLabel(Words.t(on ? "وقّف" : "استمع")) }
+                if x.voice != nil { Button { m.hear(x) } label: { Image(systemName: on ? "stop.fill" : "play.fill").font(.headline).foregroundColor(skin.ink.color).frame(width: 46, height: 46).background(Circle().fill(skin.chip.color)).contentShape(Circle()) }.buttonStyle(.plain).accessibilityLabel(Words.t(on ? "وقّف" : "استمع")) }
                 Text(verbatim: x.source).font(.caption).foregroundColor(skin.soft.color).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true); Spacer(minLength: 0)
             }
         }.padding(16).frame(maxWidth: .infinity, maxHeight: .infinity).background(Flash(r: r, i: i)).contentShape(Rectangle()).onTapGesture { if i == r.at { r.press() } }.pane(skin, 26)
@@ -297,8 +296,8 @@ struct Leaf: View {
     private var end: some View {
         VStack(spacing: 16) {
             Spacer(minLength: 0)
-            Image(systemName: r.left == 0 ? "checkmark.circle.fill" : "circle.dashed").font(.system(size: 64)).foregroundColor(r.left == 0 ? skin.accent.color : DhikrList.red)
-            Text(verbatim: r.left == 0 ? Words.t("خلصت، تقبّل الله منك") : Words.t("باقي %d ما كمّلتها", ["\(r.left)"])).font(.title2.bold()).foregroundColor(.white).multilineTextAlignment(.center)
+            Image(systemName: r.left == 0 ? "checkmark.circle.fill" : "circle.dashed").font(.system(size: 64)).foregroundColor(r.left == 0 ? skin.accent.color : skin.red.color)
+            Text(verbatim: r.left == 0 ? Words.t("خلصت، تقبّل الله منك") : Words.t("باقي %d ما كمّلتها", ["\(r.left)"])).font(.title2.bold()).foregroundColor(skin.ink.color).multilineTextAlignment(.center)
             Spacer(minLength: 0)
             if r.left > 0 { Chip(skin: skin, text: Words.t("كمّلها"), on: true) { r.finish() }.fixedSize(horizontal: false, vertical: true) }
             Chip(skin: skin, text: Words.t("كل الأذكار"), on: r.left == 0) { m.list = nil }.fixedSize(horizontal: false, vertical: true)
@@ -314,7 +313,7 @@ struct Flash: View {
     @ObservedObject var r: Reading; let i: Int
     @State private var shown = 0.0
     var body: some View {
-        Text(verbatim: "\(i < r.items.count ? r.count(i) : 0)").font(.system(size: 230, weight: .bold, design: .rounded)).minimumScaleFactor(0.4).lineLimit(1).foregroundColor(.white).opacity(shown * 0.2).scaleEffect(1.12 - 0.12 * shown).accessibilityHidden(true)
+        Text(verbatim: "\(i < r.items.count ? r.count(i) : 0)").font(.system(size: 230, weight: .bold, design: .rounded)).minimumScaleFactor(0.4).lineLimit(1).foregroundColor(skin.ink.color).opacity(shown * 0.2).scaleEffect(1.12 - 0.12 * shown).accessibilityHidden(true)
             .onChange(of: r.pressed) { _ in guard i == r.at else { return }; shown = 1; withAnimation(.easeOut(duration: 0.75)) { shown = 0 } }
     }
 }
@@ -323,7 +322,7 @@ struct Flash: View {
 struct DaysCard: View {
     @ObservedObject var m: Model; let skin: Skin
     private func line(_ g: Int, _ name: String, _ says: String) -> some View {
-        Toggle(isOn: Binding(get: { m.store.days(g) }, set: { v in m.change { m.store.days(g, v) } })) { VStack(alignment: .leading, spacing: 4) { Text(verbatim: Words.t(name)).font(.body.weight(.semibold)).foregroundColor(.white); Text(verbatim: Words.t(says)).font(.footnote).foregroundColor(skin.soft.color).fixedSize(horizontal: false, vertical: true) } }.toggleStyle(Switch(skin: skin))
+        Toggle(isOn: Binding(get: { m.store.days(g) }, set: { v in m.change { m.store.days(g, v) } })) { VStack(alignment: .leading, spacing: 4) { Text(verbatim: Words.t(name)).font(.body.weight(.semibold)).foregroundColor(skin.ink.color); Text(verbatim: Words.t(says)).font(.footnote).foregroundColor(skin.soft.color).fixedSize(horizontal: false, vertical: true) } }.toggleStyle(Switch(skin: skin))
     }
     var body: some View {
         Card(skin: skin) { Fold(skin: skin, title: "تذكيرات الصيام والجمعة") {

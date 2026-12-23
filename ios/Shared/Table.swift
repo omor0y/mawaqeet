@@ -271,6 +271,10 @@ enum Table {
         ["الصلاة الجاية والعداد تحت الساعة", "The next prayer and the countdown under the clock", "اگلی نماز اور باقی وقت گھڑی کے نیچے", "अगली नमाज़ और बचा समय घड़ी के नीचे", "Ang susunod na dasal at countdown sa ilalim ng orasan"],
         ["ودجت لمدينة ثانية", "A widget for another city", "دوسرے شہر کا ویجیٹ", "दूसरे शहर का विजेट", "Widget para sa ibang lungsod"],
         ["تابع مواقيت مدينة أهلك مع مدينتك", "Follow your family’s city next to yours", "اپنے شہر کے ساتھ گھر والوں کے شہر کے اوقات بھی دیکھیں", "अपने शहर के साथ परिवार के शहर का समय भी देखें", "Sundan ang lungsod ng pamilya mo kasama ng sa iyo"],
-        ["ودجت التسبيح", "Tasbih widget", "تسبیح ویجیٹ", "तस्बीह विजेट", "Tasbih widget"]
+        ["ودجت التسبيح", "Tasbih widget", "تسبیح ویجیٹ", "तस्बीह विजेट", "Tasbih widget"],
+        ["المظهر", "Appearance", "ظاہری شکل", "दिखावट", "Itsura"],
+        ["حسب الجوال", "Automatic", "خودکار", "अपने आप", "Awtomatiko"],
+        ["نهاري", "Light", "دن", "दिन", "Maliwanag"],
+        ["ليلي", "Dark", "رات", "रात", "Madilim"]
     ]
 }

@@ -79,6 +79,20 @@ final class MawaqeetTests: XCTestCase {
             for g in k.ground { XCTAssertGreaterThan(Tone.contrast(.white, g), 7, "\(s) \(h)"); XCTAssertGreaterThan(Tone.contrast(k.soft, g), 4.5, "\(s) \(h)"); XCTAssertGreaterThan(Tone.contrast(k.accent, g), 4.5, "\(s) \(h)") }
         } } }
     }
+    /// The light look: dark words, on its cards and on the ground of a widget alike.
+    func testTheLightLookHoldsItsWords() {
+        for s in Skin.Style.allCases { for c in Skin.swatches.map({ ($0.hue, $0.k) }) + stride(from: 0.0, to: 360, by: 24).flatMap({ [($0, 0.5), ($0, 1.0)] }) {
+            let h = "\(s) \(c)", k = Skin(style: s, hue: c.0, k: c.1, black: true, day: true); XCTAssertFalse(k.black, "no black by day"); XCTAssertGreaterThan(Tone.contrast(k.onMain, k.main), 4.5, h)
+            for g in k.ground + [k.sheet] + (k.card.a < 1 ? [] : [k.card]) { XCTAssertGreaterThan(Tone.contrast(k.ink, g), 10, h); XCTAssertGreaterThan(Tone.contrast(k.soft, g), 5, h); XCTAssertGreaterThan(Tone.contrast(k.accent, g), 4.5, h); XCTAssertGreaterThan(Tone.contrast(k.red, g), 4.2, h) }
+            if k.chip.a == 1 { XCTAssertGreaterThan(Tone.contrast(k.ink, k.chip), 8, h); XCTAssertGreaterThan(Tone.contrast(k.ink, k.second), 8, h) }
+        } }
+    }
+    /// A new phone follows the phone's own look; who had the app before keeps the dark one until he chooses.
+    func testLightOrDark() {
+        let s = store(); XCTAssertEqual(s.mode, .auto); XCTAssertTrue(s.day(true)); XCTAssertFalse(s.day(false)); s.asked = true; XCTAssertEqual(s.mode, .auto, "and it stays so")
+        s.mode = .day; XCTAssertTrue(s.day(false)); XCTAssertTrue(Skin(s).day); s.mode = .night; XCTAssertFalse(s.day(true)); XCTAssertFalse(Skin(s, light: true).day)
+        let n = "oldlook"; UserDefaults().removePersistentDomain(forName: n); let u = UserDefaults(suiteName: n)!; u.set(true, forKey: "mawaqeet.asked"); XCTAssertEqual(Store(u).mode, .night)
+    }
     func testAlertsAreOnFromTheStart() {
         let s = store(); XCTAssertTrue(s.runs(.before)); XCTAssertTrue(s.runs(.adhan)); XCTAssertTrue(s.runs(.near)); XCTAssertFalse(s.runs(.iqama))
         XCTAssertEqual(s.at(.before, 0), -10); XCTAssertEqual(s.at(.near, 0), 20); XCTAssertEqual(s.at(.iqama, 3), 10); for k in Alert.Kind.allCases { XCTAssertEqual(s.sound(k), Sounds.system, "the iPhone's own sound until someone chooses") }; s.asked = true; for k in Alert.Kind.allCases { XCTAssertEqual(s.sound(k), Sounds.system, "and it stays so") }
@@ -111,10 +125,10 @@ final class MawaqeetTests: XCTestCase {
     func testTheWidgetGetsWhatWasChosen() {
         let u = "widget"; UserDefaults().removePersistentDomain(forName: u); let w = Store(UserDefaults(suiteName: u)!)
         for i in 0..<Skin.swatches.count {
-            let s = store(); s.lang = Words.Lang(rawValue: i % 5)!; s.style = i % 2 == 0 ? .glass : .colored; s.black = i % 3 == 0; s.color(Skin.swatches[i].hue, Skin.swatches[i].k); s.ornament = i % (Ornament.all.count + 1)
+            let s = store(); s.lang = Words.Lang(rawValue: i % 5)!; s.style = i % 2 == 0 ? .glass : .colored; s.black = i % 3 == 0; s.color(Skin.swatches[i].hue, Skin.swatches[i].k); s.ornament = i % (Ornament.all.count + 1); s.mode = Store.Mode(rawValue: i % 3)!
             for p in 0..<5 { s.shift(p, p * 13 - 30 + i % 3) }; if i % 4 == 0 { s.here(23.52 - Double(i) * 3, 46.85 - Double(i) * 7) } else { s.city = i % Store.cities.count }
             Bridge.read(Bridge.looks(s), Bridge.places(s), into: w)
-            XCTAssertEqual(Bridge.looks(w), Bridge.looks(s)); XCTAssertEqual(w.city, s.city); XCTAssertEqual(w.lang, s.lang); XCTAssertEqual(w.style, s.style); XCTAssertEqual(w.black, s.black); XCTAssertEqual(w.hue, s.hue); XCTAssertEqual(w.strength, s.strength, accuracy: 0.026); XCTAssertEqual(w.ornament, s.ornament)
+            XCTAssertEqual(Bridge.looks(w), Bridge.looks(s)); XCTAssertEqual(w.city, s.city); XCTAssertEqual(w.lang, s.lang); XCTAssertEqual(w.style, s.style); XCTAssertEqual(w.black, s.black); XCTAssertEqual(w.hue, s.hue); XCTAssertEqual(w.strength, s.strength, accuracy: 0.026); XCTAssertEqual(w.ornament, s.ornament); XCTAssertEqual(w.mode, s.mode)
             XCTAssertEqual((0..<5).map(w.shift), (0..<5).map(s.shift)); XCTAssertEqual(w.spot.lat, s.spot.lat, accuracy: 0.0001); XCTAssertEqual(w.spot.lng, s.spot.lng, accuracy: 0.0001)
         }
         Words.lang = .ar
@@ -157,21 +171,21 @@ final class MawaqeetTests: XCTestCase {
     @MainActor func testKnock() {
         let k = Knock(); XCTAssertEqual([180, 40, 12, 3.4, 2.8, 0.2, 3.6, 2.5, 4.9, 1, 7, 4, 2.9, 180, 1].map { k.at($0) }, [false, false, false, false, true, false, false, false, false, false, false, false, true, false, true])
     }
-    @MainActor private static func tile<V: View>(_ w: CGFloat, _ h: CGFloat, _ v: V) -> AnyView { AnyView(v.frame(width: w, height: h).background(Color(red: 0.05, green: 0.09, blue: 0.16)).clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous)).words()) }
+    @MainActor private static func tile<V: View>(_ w: CGFloat, _ h: CGFloat, _ skin: Skin, _ v: V) -> AnyView { AnyView(v.frame(width: w, height: h).background(Back(skin: skin)).clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous)).words()) }
     @MainActor private static func column(_ f: Face, _ z: CGFloat) -> AnyView {
-        AnyView(VStack(spacing: 10) { tile(z, z, Classic(f: f, family: .systemSmall)); tile(z, z, DateFace(f: f, family: .systemSmall)); tile(z, z, ArcFace(f: f, family: .systemSmall)); tile(z, z, Flower(f: f)) })
+        AnyView(VStack(spacing: 10) { tile(z, z, f.skin, Classic(f: f, family: .systemSmall)); tile(z, z, f.skin, DateFace(f: f, family: .systemSmall)); tile(z, z, f.skin, ArcFace(f: f, family: .systemSmall)); tile(z, z, f.skin, Flower(f: f)) })
     }
     @MainActor private static func wide(_ f: Face) -> AnyView {
-        let lock = HStack(spacing: 10) { tile(160, 72, Lock(f: f, family: .accessoryRectangular)); tile(160, 72, LockDate(f: f)) }
-        return AnyView(VStack(alignment: .leading, spacing: 10) { tile(338, 158, Classic(f: f, family: .systemMedium)); tile(338, 158, DateFace(f: f, family: .systemMedium)); tile(321, 148, ArcFace(f: f, family: .systemMedium)); lock })
+        let dark = Skin(style: .glass, hue: 250, k: 0.8), g = Face(t: f.t, n: f.n, skin: f.skin, place: f.place, flat: true), lock = HStack(spacing: 10) { tile(160, 72, dark, Lock(f: g, family: .accessoryRectangular)); tile(160, 72, dark, LockDate(f: g)) }
+        return AnyView(VStack(alignment: .leading, spacing: 10) { tile(338, 158, f.skin, Classic(f: f, family: .systemMedium)); tile(338, 158, f.skin, DateFace(f: f, family: .systemMedium)); tile(321, 148, f.skin, ArcFace(f: f, family: .systemMedium)); lock })
     }
     /// Every widget as the phone would draw it, for the eye: also in the sizes of the smallest and the largest phones.
     @MainActor func testFaces() {
         let s = store()
-        for (l, m) in [(Words.Lang.ar, 620.0), (.ar, 1090), (.fil, 400)] {
-            Words.lang = l; let t = s.times(), now = Date(timeIntervalSince1970: 1_798_096_800 + (m - 620) * 60), f = Face(t: t, n: t.now(now), skin: Skin(style: .glass, hue: 250, k: 0.8, black: false, ornament: 0), place: "حوطة بني تميم"); var bad = [String]()
+        for (l, m, day, c) in [(Words.Lang.ar, 620.0, false, 0), (.ar, 1090, true, 0), (.fil, 400, false, 1), (.en, 620, true, 2)] {
+            Words.lang = l; let t = s.times(), now = Date(timeIntervalSince1970: 1_798_096_800 + (m - 620) * 60), f = Face(t: t, n: t.now(now), skin: Skin(style: c == 2 ? .colored : .glass, hue: 250, k: 0.8, ornament: c * 3, day: day), place: "حوطة بني تميم"); var bad = [String]()
             let small = HStack(alignment: .top, spacing: 10) { MawaqeetTests.column(f, 148); MawaqeetTests.column(f, 158); MawaqeetTests.column(f, 170) }
-            let all = VStack(alignment: .leading, spacing: 10) { small; MawaqeetTests.wide(f); MawaqeetTests.tile(338, 354, ArcFace(f: f, family: .systemLarge)) }.padding(12).background(Color(red: 0.35, green: 0.45, blue: 0.3)).environment(\.colorScheme, .dark)
+            let all = VStack(alignment: .leading, spacing: 10) { small; MawaqeetTests.wide(f); MawaqeetTests.tile(338, 354, f.skin, ArcFace(f: f, family: .systemLarge)) }.padding(12).background(Color(red: 0.35, green: 0.45, blue: 0.3)).environment(\.colorScheme, day ? .light : .dark)
             let r = ImageRenderer(content: all); r.scale = 2; if let i = r.uiImage { let a = XCTAttachment(image: i); a.name = "faces_\(l.rawValue)_\(Int(m))"; a.lifetime = .keepAlways; add(a) } else { bad.append("\(l)") }; XCTAssertEqual(bad, [])
         }
         Words.lang = .ar

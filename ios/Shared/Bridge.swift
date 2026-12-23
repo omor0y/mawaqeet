@@ -13,6 +13,7 @@ enum Bridge {
     static func looks(_ s: Store) -> UInt64 {
         var v: UInt64 = 1
         func add(_ x: Int, _ bits: UInt64) { v = v << bits | UInt64(max(0, min((1 << Int(bits)) - 1, x))) }
+        add([2, 3, 1][s.mode.rawValue], 2)   // 1 is what an app sent that knew no light look
         add(s.style == .colored ? 1 : 0, 1); add(s.black ? 1 : 0, 1); add(s.lang.rawValue, 3); add(s.city + 2, 7); add(Int(s.hue), 9); add(Int((s.strength * 20).rounded()), 5); add(s.ornament, 5)
         for i in 0..<5 { add(s.shift(i) + 30, 6) }
         return v
@@ -23,7 +24,7 @@ enum Bridge {
         func next(_ bits: UInt64) -> Int { let x = Int(v & (1 << bits - 1)); v >>= bits; return x }
         for i in (0..<5).reversed() { let x = next(6) - 30; if s.shift(i) != x { s.shift(i, x) } }
         s.ornament = next(5); let k = Double(next(5)) / 20; s.color(Double(next(9)), k); let city = next(7) - 2
-        s.lang = Words.Lang(rawValue: next(3)) ?? .ar; let black = next(1) == 1; s.style = next(1) == 1 ? .colored : .glass; s.black = black
+        s.lang = Words.Lang(rawValue: next(3)) ?? .ar; let black = next(1) == 1; s.style = next(1) == 1 ? .colored : .glass; s.black = black; let look = next(2); s.mode = look == 2 ? .auto : look == 3 ? .day : .night
         if city == Store.here { s.here(Double(Int32(bitPattern: UInt32(place >> 32))) / 1e5, Double(Int32(bitPattern: UInt32(place & 0xFFFF_FFFF))) / 1e5) } else { s.city = city }
     }
 

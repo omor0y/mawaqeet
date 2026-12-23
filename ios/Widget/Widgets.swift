@@ -17,10 +17,10 @@ func entries(_ city: Int?, _ color: Int?, sun: Bool, _ now: Date = Date()) -> [E
     d = d.filter { $0 >= now && $0 < end }
     return d.sorted().map { Entry(date: $0, city: city, color: color) }
 }
-func face(_ e: Entry, flat: Bool) -> Face {
+func face(_ e: Entry, flat: Bool, light: Bool) -> Face {
     let s = Store.shared, city = e.city ?? (e.sample && !s.placed ? 1 : nil), c = e.color.map { Skin.swatches[$0] }
     Words.lang = s.lang; let t = s.times(city: city)
-    return Face(t: t, n: t.now(e.date), skin: Skin(style: s.style, hue: c?.hue ?? s.hue, k: c?.k ?? s.strength, black: s.black, ornament: s.ornament), place: s.name(city ?? s.city), flat: flat)
+    return Face(t: t, n: t.now(e.date), skin: Skin(style: s.style, hue: c?.hue ?? s.hue, k: c?.k ?? s.strength, black: s.black, ornament: s.ornament, day: s.day(light)), place: s.name(city ?? s.city), flat: flat)
 }
 
 struct Plain: TimelineProvider {
@@ -73,9 +73,10 @@ struct Chosen: AppIntentTimelineProvider {
 struct FaceView: View {
     @Environment(\.widgetFamily) private var family
     @Environment(\.widgetRenderingMode) private var mode
+    @Environment(\.colorScheme) private var scheme
     let kind: String, e: Entry
     var body: some View {
-        let f = face(e, flat: mode != .fullColor)
+        let f = face(e, flat: mode != .fullColor, light: scheme == .light)
         Group { if e.city == nil && !e.sample && !Store.shared.placed { Placeless(family: family, skin: f.skin) } else { switch kind {
             case "arc": ArcFace(f: f, family: family)
             case "flower": Flower(f: f)
@@ -127,9 +128,10 @@ struct Beads: TimelineEntry { let date: Date, count: Int, sure: Bool }
 }
 @available(iOS 17.0, *) struct BeadsView: View {
     @Environment(\.widgetRenderingMode) private var mode
+    @Environment(\.colorScheme) private var scheme
     let e: Beads
     var body: some View {
-        let s = Store.shared, skin = Skin(s), flat = mode != .fullColor
+        let s = Store.shared, skin = Skin(s, light: scheme == .light), flat = mode != .fullColor
         let _ = (Words.lang = s.lang)
         ZStack(alignment: .bottomTrailing) {
             Button(intent: Count()) { Tally(count: e.count, sure: e.sure, skin: skin, flat: flat).contentShape(Rectangle()) }.buttonStyle(.plain)

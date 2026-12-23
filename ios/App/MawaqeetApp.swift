@@ -20,7 +20,7 @@ final class Delegate: NSObject, UIApplicationDelegate {
     init() { Words.more = AppWords.rows }
     var body: some Scene {
         WindowGroup {
-            Root(m: m).preferredColorScheme(.dark)
+            Root(m: m)
                 .task { m.known(); if Demo.on { await Demo.run(m) } else { m.store.opens += 1; await m.ask(); m.offer(); m.remind(); await m.look(false); await m.name() } }
                 .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in Task { await m.plan() } }
         }

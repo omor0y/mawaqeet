@@ -9,6 +9,7 @@ struct Face {
 
     var next: Range<Date> { n.now..<max(n.now.addingTimeInterval(1), n.next.at) }
     var main: Color { flat ? .white.opacity(0.22) : skin.main.color }
+    var ink: Color { flat ? .white : skin.ink.color }
     var pill: Color { flat ? .white.opacity(0.22) : skin.pill.color }
     var second: Color { flat ? .white.opacity(0.10) : skin.second.color }
     var onMain: Color { flat ? .white : skin.onMain.color }
@@ -17,7 +18,7 @@ struct Face {
     var accent: Color { flat ? .white : skin.accent.color }
     var track: Color { flat ? .white.opacity(0.25) : skin.track.color }
     var label: String { Words.t("باقي على %s", n.next.name) }
-    func color(_ a: Times.Adhan) -> Color { a == n.next ? onMain : a.at <= n.now ? soft : .white }
+    func color(_ a: Times.Adhan) -> Color { a == n.next ? onMain : a.at <= n.now ? soft : ink }
 }
 
 /// The widget's ground: iOS takes it away by itself where it draws in one color.
@@ -48,7 +49,7 @@ struct Since: View {
     var body: some View {
         HStack(spacing: 5) {
             Line(Words.t(long ? "مضى على %s" : "منذ %s", f.n.prev.name), size, words ?? f.soft); if apart { Spacer(minLength: 0) }
-            Gone(f: f, size: size, color: number ?? .white, align: apart ? .trailing : .leading).frame(width: size * 4.15, alignment: apart ? .trailing : .leading)
+            Gone(f: f, size: size, color: number ?? f.ink, align: apart ? .trailing : .leading).frame(width: size * 4.15, alignment: apart ? .trailing : .leading)
         }.accessibilityElement(children: .combine)
     }
 }
@@ -65,7 +66,7 @@ struct Line: View {
 }
 struct Head: View {
     let f: Face; var size = CGFloat(12)
-    var body: some View { HStack { Line(f.place, size, .white, .semibold); Spacer(minLength: 6); Line(Times.hijriText(f.n.next.day), size, f.soft) } }
+    var body: some View { HStack { Line(f.place, size, f.ink, .semibold); Spacer(minLength: 6); Line(Times.hijriText(f.n.next.day), size, f.soft) } }
 }
 /// The five prayers side by side.
 struct Five: View {
@@ -105,18 +106,18 @@ struct Classic: View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 2) { Line(f.label, 12, f.softMain, .semibold); Left(f: f, size: number, color: f.onMain) }
                 .padding(.horizontal, 12).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading).background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(f.main)).widgetAccentable()
-            VStack(alignment: .leading, spacing: 2) { Line(Words.t("مضى على %s", f.n.prev.name), 12, f.soft); Gone(f: f, size: number, color: .white) }
+            VStack(alignment: .leading, spacing: 2) { Line(Words.t("مضى على %s", f.n.prev.name), 12, f.soft); Gone(f: f, size: number, color: f.ink) }
                 .padding(.horizontal, 12).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading).background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(f.second))
         }
     }
     private func small(_ city: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Line(f.label, 14, f.soft, .semibold)
-            Left(f: f, size: 31, color: .white).padding(.top, 2)
+            Left(f: f, size: 31, color: f.ink).padding(.top, 2)
             Way(f: f, color: f.accent).padding(.top, 4)
             Since(f: f, apart: true).padding(.top, 5)
             Spacer(minLength: 4)
-            HStack { Line(f.n.next.name, 15, .white, .semibold); Spacer(minLength: 4); Line(f.t.clock(f.n.next.at), 17, f.accent, .bold).widgetAccentable() }
+            HStack { Line(f.n.next.name, 15, f.ink, .semibold); Spacer(minLength: 4); Line(f.t.clock(f.n.next.at), 17, f.accent, .bold).widgetAccentable() }
             if city { Line(f.place, 11, f.soft).padding(.top, 4) }
         }
     }
@@ -138,11 +139,11 @@ struct DateFace: View {
         let d = f.t.day(of: f.n.now), h = Times.hijri(d)
         return VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 6) { Line(Words.day(Times.weekday(d)), 14, f.accent, .semibold).widgetAccentable(); Spacer(minLength: 0); Line(f.place, 11, f.soft) }
-            Line("\(h.day) " + Words.hijri(h.month), 24, .white, .bold).padding(.top, 2)
+            Line("\(h.day) " + Words.hijri(h.month), 24, f.ink, .bold).padding(.top, 2)
             Line(Times.gregorianText(d), 12, f.soft).padding(.top, 2)
             Spacer(minLength: 6)
             VStack(alignment: .leading, spacing: 1) {
-                HStack { Line(f.n.next.name, 14, .white, .semibold); Spacer(minLength: 4); Line(f.t.clock(f.n.next.at), 14, .white, .bold) }
+                HStack { Line(f.n.next.name, 14, f.ink, .semibold); Spacer(minLength: 4); Line(f.t.clock(f.n.next.at), 14, f.ink, .bold) }
                 Left(f: f, size: 19, color: f.accent)
             }.padding(.horizontal, 10).padding(.vertical, 7).background(RoundedRectangle(cornerRadius: 13, style: .continuous).fill(f.second))
             Since(f: f, size: 11.5, apart: true).padding(.top, 6)
@@ -164,8 +165,8 @@ struct Arc: View {
             ZStack {
                 way(0, 1).stroke(f.track, style: StrokeStyle(lineWidth: w, lineCap: .round))
                 if sun > 0 { way(0, sun).stroke(f.accent, style: StrokeStyle(lineWidth: w, lineCap: .round)).widgetAccentable() }
-                ForEach(f.n.five, id: \.index) { a in Circle().fill(a.at <= f.n.now ? f.accent : a == f.n.next ? .white : f.skin.ground[0].color).overlay(Circle().stroke(a.at <= f.n.now ? f.accent : .white.opacity(0.6), lineWidth: 1.5)).frame(width: 10, height: 10).position(at(place(a.at))) }
-                Circle().fill(.white).frame(width: 14, height: 14).background(Circle().fill(.white.opacity(0.3)).frame(width: 24, height: 24)).position(at(sun))
+                ForEach(f.n.five, id: \.index) { a in Circle().fill(a.at <= f.n.now ? f.accent : a == f.n.next ? f.ink : f.skin.ground[0].color).overlay(Circle().stroke(a.at <= f.n.now ? f.accent : f.ink.opacity(0.6), lineWidth: 1.5)).frame(width: 10, height: 10).position(at(place(a.at))) }
+                Circle().fill(f.ink).frame(width: 14, height: 14).background(Circle().fill(f.ink.opacity(0.3)).frame(width: 24, height: 24)).position(at(sun))
             }
         }
     }
@@ -173,7 +174,7 @@ struct Arc: View {
 struct ArcFace: View {
     let f: Face, family: WidgetFamily
     private func inside(_ number: CGFloat, _ text: CGFloat) -> some View {
-        VStack(spacing: 1) { Line(f.label, text, f.soft, .semibold); Left(f: f, size: number, color: .white, align: .center); Line(f.t.clock(f.n.next.at, half: true), text, f.accent, .semibold) }
+        VStack(spacing: 1) { Line(f.label, text, f.soft, .semibold); Left(f: f, size: number, color: f.ink, align: .center); Line(f.t.clock(f.n.next.at, half: true), text, f.accent, .semibold) }
     }
     var body: some View {
         switch family {
@@ -210,7 +211,7 @@ struct Tally: View {
     var body: some View {
         VStack(spacing: 4) {
             Line(Words.t(sure ? "اضغط مرة ثانية" : "التسبيح"), 13, sure ? (flat ? .white : skin.accent.color) : flat ? .white.opacity(0.75) : skin.soft.color, .semibold)
-            Text(verbatim: "\(count)").font(.system(size: 66, weight: .bold)).monospacedDigit().foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.3).frame(maxWidth: .infinity, maxHeight: .infinity).widgetAccentable()
+            Text(verbatim: "\(count)").font(.system(size: 66, weight: .bold)).monospacedDigit().foregroundColor(flat ? .white : skin.ink.color).lineLimit(1).minimumScaleFactor(0.3).frame(maxWidth: .infinity, maxHeight: .infinity).widgetAccentable()
             GeometryReader { g in ZStack(alignment: .leading) { Capsule().fill(flat ? .white.opacity(0.25) : skin.track.color); Capsule().fill(flat ? .white : skin.accent.color).frame(width: count == 0 ? 0 : max(5, g.size.width * CGFloat((count - 1) % 33 + 1) / 33)) } }.frame(height: 5).padding(.trailing, 46).frame(height: 34)
         }.padding(.horizontal, 15).padding(.top, 13).padding(.bottom, 9).frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -229,7 +230,7 @@ struct Placeless: View {
     var body: some View {
         switch family {
         case .accessoryInline, .accessoryCircular, .accessoryRectangular: Text(verbatim: Words.t("اختر مدينتك")).font(.system(size: 14, weight: .semibold)).multilineTextAlignment(.center).minimumScaleFactor(0.6)
-        default: VStack(spacing: 7) { Image(systemName: "location.circle.fill").font(.system(size: 30)).foregroundColor(skin.accent.color); Text(verbatim: Words.t("اختر مدينتك")).font(.system(size: 16, weight: .bold)).foregroundColor(.white); Text(verbatim: Words.t("افتح التطبيق وحدد مدينتك، أو اضغط هنا مطوّل ثم «تعديل الأداة»")).font(.system(size: 12)).foregroundColor(skin.soft.color).multilineTextAlignment(.center).minimumScaleFactor(0.7) }.padding(12)
+        default: VStack(spacing: 7) { Image(systemName: "location.circle.fill").font(.system(size: 30)).foregroundColor(skin.accent.color); Text(verbatim: Words.t("اختر مدينتك")).font(.system(size: 16, weight: .bold)).foregroundColor(skin.ink.color); Text(verbatim: Words.t("افتح التطبيق وحدد مدينتك، أو اضغط هنا مطوّل ثم «تعديل الأداة»")).font(.system(size: 12)).foregroundColor(skin.soft.color).multilineTextAlignment(.center).minimumScaleFactor(0.7) }.padding(12)
         }
     }
 }
