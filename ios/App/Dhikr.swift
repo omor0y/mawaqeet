@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The two doors on the first page: the adhkar of this hour, and the qibla.
+/// The doors on the first page: the adhkar that are needed most, all the others, and the qibla.
 struct Doors: View {
     @ObservedObject var m: Model; let skin: Skin
     static func progress(_ m: Model, _ list: Int) -> String? {
@@ -8,11 +8,20 @@ struct Doors: View {
         return done == 0 ? nil : done == said.count ? Words.t("خلصتها") : Words.t("قلت %d من %d", ["\(done)", "\(said.count)"])
     }
     var body: some View {
-        let list = Adhkar.now(m.store, m.store.times().now(Demo.now))
-        HStack(alignment: .top, spacing: 12) {
-            Door(skin: skin, icon: "book.fill", name: Words.t(Adhkar.names[list]), says: Doors.progress(m, list) ?? Words.t("صحيحة، مع مصادرها")) { m.list = list; m.dhikr = true }
-            Door(skin: skin, icon: "location.north.circle.fill", name: Words.t("القبلة"), says: Words.t("اتجاهها من مكانك")) { m.qibla = true }
-        }.fixedSize(horizontal: false, vertical: true)
+        let now = Adhkar.now(m.store, m.store.times().now(Demo.now))
+        VStack(spacing: 12) {
+            HStack(alignment: .top, spacing: 12) {
+                Door(skin: skin, icon: "book.fill", name: Words.t(Adhkar.names[Adhkar.after]), says: Doors.progress(m, Adhkar.after) ?? Words.t("صحيحة، مع مصادرها")) { m.list = Adhkar.after; m.dhikr = true }
+                Door(skin: skin, icon: "square.stack.fill", name: Words.t("كل الأذكار"), says: now == Adhkar.after ? Words.t("الصباح والمساء والنوم وغيرها") : Words.t("الحين وقت %s", Words.t(Adhkar.names[now]))) { m.list = nil; m.dhikr = true }
+            }.fixedSize(horizontal: false, vertical: true)
+            Button { m.qibla = true } label: {
+                HStack(spacing: 14) {
+                    Image(systemName: "location.north.circle.fill").font(.title2).foregroundColor(skin.accent.color)
+                    VStack(alignment: .leading, spacing: 4) { Text(verbatim: Words.t("القبلة")).font(.headline).foregroundColor(.white); Text(verbatim: Words.t("اتجاهها من مكانك")).font(.footnote).foregroundColor(skin.soft.color) }; Spacer(minLength: 4)
+                    Image(systemName: "chevron.forward").font(.footnote.bold()).foregroundColor(skin.soft.color)
+                }.padding(18).frame(maxWidth: .infinity).contentShape(Rectangle()).pane(skin, 24)
+            }.buttonStyle(.plain).accessibilityElement(children: .combine).accessibilityAddTraits(.isButton)
+        }
     }
 }
 struct Door: View {
@@ -47,112 +56,236 @@ struct DhikrPage: View {
         }
     }
 }
-/// A dhikr to a page. A press counts it, the last press leads on to the next that is not said yet, and a sweep or the buttons turn the pages.
-struct DhikrList: View {
-    @ObservedObject var m: Model; let skin: Skin, list: Int
-    @State private var said: [Int] = []
-    @State private var stamp = 0
-    @State private var at = 0
-    @State private var ahead = true
-    @State private var pull = CGFloat(0)
-    /// True while a finger draws the page aside. (The phone sets it back by itself, also when the scrolling takes the finger over and the sweep never ends.)
-    @GestureState private var sweeping = false
-    @State private var swept = Date.distantPast
-    @State private var calm = Date.distantPast
+/// One list while it is read: how often each dhikr was said, and which one is open. It keeps its own state, so that a press redraws the number and nothing else.
+@MainActor final class Reading: ObservableObject {
+    let list: Int, items: [Adhkar.Item]
+    private let m: Model, stamp: Int
+    @Published private(set) var said: [Int]
+    @Published private(set) var at = 0
+    /// Grows with every press: the number shows for a moment behind the words.
+    @Published private(set) var pressed = 0
     /// The dhikr that is said, but still heard: the page turns when the recording ends.
-    @State private var waits: Int?
-    static let sizes: [CGFloat] = [21, 24, 28, 32, 37, 43, 50]
-    private var items: [Adhkar.Item] { Adhkar.lists[list] }
-    private var all: Bool { !said.isEmpty && Adhkar.done(list, said) == items.count }
-    /// A press is a press, not the end of a sweep.
-    private var still: Bool { !sweeping && Date().timeIntervalSince(swept) > 0.15 }
-    private func left(_ i: Int) -> Int { items[i].times - (i < said.count ? said[i] : 0) }
-    private var before: Int? { at > 0 ? at - 1 : nil }
-    private var after: Int? { if at >= items.count { return nil }; if at + 1 < items.count { return at + 1 }; if all { return items.count }; let n = Adhkar.next(list, said, at); return n == at ? nil : n }
-    /// Which page this is, and how often its dhikr is still to be said: a long one hides the number at its foot.
-    private var place: String { at >= items.count ? " " : Words.t("%d من %d", ["\(at + 1)", "\(items.count)"]) + (items[at].times > 1 && left(at) > 0 ? "  ·  " + Words.t("باقي %d", ["\(left(at))"]) : "") }
-    private func turn(_ to: Int?) {
-        guard let to = to else { return }
-        waits = nil; if m.playing?.hasPrefix("voice") == true { m.quiet() }
-        ahead = to > at; withAnimation(.easeOut(duration: 0.22)) { at = to }
+    private var waits: Int?
+    private var calm = Date.distantPast
+    private let light = UIImpactFeedbackGenerator(style: .light), full = UINotificationFeedbackGenerator()
+
+    init(_ m: Model, _ list: Int) {
+        let t = m.store.times(), s = Adhkar.stamp(list, t, t.now(Demo.now)); self.m = m; self.list = list; items = Adhkar.lists[list]; stamp = s
+        said = Adhkar.said(m.store, list, s); at = Adhkar.next(list, said, -1); light.prepare()
     }
-    private func keep() { m.objectWillChange.send(); m.store.dhikr(list, [stamp] + said) }
-    private func tap(_ i: Int) {
-        guard i == at, i < said.count, still, Date() > calm else { return }
-        if left(i) <= 0 { said[i] = 0 }   // said already: it begins again
-        said[i] += 1; keep()
-        guard left(i) == 0 else { UIImpactFeedbackGenerator(style: .light).impactOccurred(); return }
-        UINotificationFeedbackGenerator().notificationOccurred(.success); calm = Date().addingTimeInterval(0.7)
+    func count(_ i: Int) -> Int { Adhkar.count(said[i]) }
+    func done(_ i: Int) -> Bool { said[i] >= items[i].times }
+    /// Left or begun again, and not finished.
+    func open(_ i: Int) -> Bool { said[i] < 0 }
+    var left: Int { items.count - Adhkar.done(list, said) }
+
+    private func set(_ i: Int, _ v: Int) { said[i] = v; m.store.dhikr(list, [stamp] + said) }
+    private func hush() { waits = nil; if m.playing?.hasPrefix("voice") == true { m.quiet() } }
+    func press() {
+        guard at < items.count, Date() > calm else { return }; let i = at
+        if done(i) { set(i, -1) }   // said already: it begins again
+        let n = count(i) + 1, all = n >= items[i].times
+        withAnimation(.spring(response: 0.32, dampingFraction: 0.72)) { set(i, all ? items[i].times : said[i] < 0 ? -n - 1 : n); pressed += 1 }
+        guard all else { light.impactOccurred(); light.prepare(); return }
+        full.notificationOccurred(.success); calm = Date().addingTimeInterval(0.75)
         if m.playing == "voice\(items[i].text)" { waits = i; return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.32) { if at == i { turn(Adhkar.next(list, said, i)) } }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { if self.at == i { self.on() } }
     }
+    /// To the next that is not finished, and after the last to the end of the list.
+    private func on() { let n = Adhkar.next(list, said, at); go(n > at ? n : items.count) }
+    private func go(_ to: Int) { hush(); withAnimation(.easeOut(duration: 0.25)) { at = to } }
+    func again() { waits = nil; withAnimation(.easeOut(duration: 0.2)) { set(at, -1) } }
+    /// The reader has gone on or back, by a button or by hand. Who goes on has said the dhikr; who goes back in the middle of one has not.
+    func turn(_ to: Int) {
+        guard to != at, to >= 0, to <= items.count else { return }
+        if at < items.count && !done(at) { if to > at { set(at, items[at].times) } else if count(at) > 0 && !open(at) { set(at, -count(at) - 1) } }
+        go(to)
+    }
+    func finish() { let n = Adhkar.next(list, said, -1); if n < items.count { go(n) } }
+    func restart() { said = items.map { _ in 0 }; m.store.dhikr(list, [stamp] + said); go(0) }
+    func heard() { if let i = waits { waits = nil; if at == i { on() } } }
+    func close() { hush(); m.objectWillChange.send() }
+}
+
+/// Pages side by side that follow the finger, as the phone's own do. The places are counted here and not left to the system: the language of the app may run the other way than that of the phone.
+struct Leaves<L: View>: UIViewControllerRepresentable {
+    let count: Int, at: Int, rtl: Bool, turned: (Int) -> Void; let leaf: (Int) -> L
+    func makeUIViewController(context: Context) -> LeavesController<L> { LeavesController(count, at, rtl, turned, leaf) }
+    func updateUIViewController(_ c: LeavesController<L>, context: Context) { c.go(at) }
+}
+final class LeavesController<L: View>: UIViewController, UIScrollViewDelegate {
+    private let count: Int, rtl: Bool, turned: (Int) -> Void, leaf: (Int) -> L, scroll = UIScrollView()
+    private var at: Int, leaves: [Int: UIHostingController<L>] = [:]
+    init(_ count: Int, _ at: Int, _ rtl: Bool, _ turned: @escaping (Int) -> Void, _ leaf: @escaping (Int) -> L) { self.count = count; self.at = at; self.rtl = rtl; self.turned = turned; self.leaf = leaf; super.init(nibName: nil, bundle: nil) }
+    required init?(coder: NSCoder) { nil }
+
+    override func viewDidLoad() {
+        super.viewDidLoad(); view.backgroundColor = .clear; view.semanticContentAttribute = .forceLeftToRight; scroll.semanticContentAttribute = .forceLeftToRight
+        scroll.isPagingEnabled = true; scroll.showsHorizontalScrollIndicator = false; scroll.showsVerticalScrollIndicator = false; scroll.contentInsetAdjustmentBehavior = .never; scroll.isDirectionalLockEnabled = true; scroll.delegate = self; scroll.scrollsToTop = false
+        view.addSubview(scroll)
+    }
+    private func x(_ i: Int) -> CGFloat { CGFloat(rtl ? count - 1 - i : i) * scroll.bounds.width }
+    private func page(_ x: CGFloat) -> Int { let w = max(1, scroll.bounds.width), i = max(0, min(count - 1, Int((x / w).rounded()))); return rtl ? count - 1 - i : i }
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews(); guard scroll.frame.size != view.bounds.size, view.bounds.width > 0 else { return }
+        scroll.frame = view.bounds; scroll.contentSize = CGSize(width: view.bounds.width * CGFloat(count), height: view.bounds.height)
+        for (i, c) in leaves { c.view.frame = frame(i) }; near(at); scroll.contentOffset.x = x(at)
+    }
+    private func frame(_ i: Int) -> CGRect { CGRect(x: x(i), y: 0, width: scroll.bounds.width, height: scroll.bounds.height) }
+    /// Only this page and its neighbours are drawn.
+    private func near(_ n: Int) {
+        guard scroll.bounds.width > 0 else { return }
+        for (i, c) in leaves where abs(i - n) > 2 { c.willMove(toParent: nil); c.view.removeFromSuperview(); c.removeFromParent(); leaves[i] = nil }
+        for i in max(0, n - 1)...min(count - 1, n + 1) where leaves[i] == nil {
+            let c = UIHostingController(rootView: leaf(i)); c.view.backgroundColor = .clear; addChild(c); c.view.frame = frame(i); scroll.addSubview(c.view); c.didMove(toParent: self); leaves[i] = c
+        }
+        for (i, c) in leaves { c.view.accessibilityElementsHidden = i != n }
+    }
+    func go(_ to: Int) {
+        guard to != at else { return }; let far = abs(to - at) > 1; at = to; near(to); guard scroll.bounds.width > 0 else { return }
+        if far || UIAccessibility.isReduceMotionEnabled { UIView.transition(with: scroll, duration: 0.28, options: [.transitionCrossDissolve, .allowUserInteraction]) { self.scroll.contentOffset.x = self.x(to) } }
+        else { UIView.animate(withDuration: 0.42, delay: 0, usingSpringWithDamping: 1, initialSpringVelocity: 0, options: [.allowUserInteraction, .beginFromCurrentState]) { self.scroll.contentOffset.x = self.x(to) } }
+    }
+    func scrollViewDidScroll(_ s: UIScrollView) { if s.isDragging || s.isDecelerating { let n = page(s.contentOffset.x); if leaves[n] == nil || leaves[max(0, n - 1)] == nil || leaves[min(count - 1, n + 1)] == nil { near(n) } } }
+    /// The number below follows as soon as the finger lets go.
+    func scrollViewWillEndDragging(_ s: UIScrollView, withVelocity v: CGPoint, targetContentOffset t: UnsafeMutablePointer<CGPoint>) { came(page(t.pointee.x)) }
+    func scrollViewDidEndDecelerating(_ s: UIScrollView) { came(page(s.contentOffset.x)) }
+    private func came(_ n: Int) { guard n != at else { return }; at = n; near(n); turned(n) }
+}
+
+/// A dhikr to a page. A press anywhere counts it, the last press leads on, and a sweep or the buttons turn the pages. The number stands still at the foot, however long the dhikr is.
+struct DhikrList: View {
+    @ObservedObject var m: Model; let skin: Skin
+    @StateObject private var r: Reading
+    static let sizes: [CGFloat] = [21, 24, 28, 32, 37, 43, 50]
+    static let red = Color(red: 0.96, green: 0.45, blue: 0.43)
+    init(m: Model, skin: Skin, list: Int) { self.m = m; self.skin = skin; _r = StateObject(wrappedValue: Reading(m, list)) }
+
     /// The letter that makes the adhkar larger or smaller.
     private func size(_ by: Int) -> some View {
         let end = by > 0 ? DhikrList.sizes.count - 1 : 0
-        return Button { m.objectWillChange.send(); m.store.reading += by } label: { Text(verbatim: "أ").font(.system(size: by > 0 ? 22 : 15, weight: .bold)).foregroundColor(.white).frame(width: 48, height: 44).background(Capsule().fill(skin.chip.color)).contentShape(Capsule()) }
+        return Button { m.objectWillChange.send(); m.store.reading += by } label: { Text(verbatim: "أ").font(.system(size: by > 0 ? 22 : 15, weight: .bold)).foregroundColor(.white).frame(width: 46, height: 44).background(Capsule().fill(skin.chip.color)).contentShape(Capsule()) }
             .buttonStyle(.plain).opacity(m.store.reading == end ? 0.4 : 1).disabled(m.store.reading == end).accessibilityLabel(Words.t(by > 0 ? "كبّر الخط" : "صغّر الخط"))
     }
-    /// Two suras stand apart by less than an empty line.
-    private func words(_ x: Adhkar.Item) -> some View {
-        VStack(alignment: .leading, spacing: 14) { ForEach(Array(x.words.components(separatedBy: "\n\n").enumerated()), id: \.offset) { _, t in
-            Text(verbatim: t).font(.custom("AwanNaskh-Regular", size: DhikrList.sizes[m.store.reading])).foregroundColor(.white).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
-        } }.environment(\.layoutDirection, .rightToLeft).environment(\.locale, Locale(identifier: "ar"))
-    }
-    private func voice(_ x: Adhkar.Item) -> some View {
-        let on = m.playing == "voice\(x.text)"
-        return Button { if still { m.hear(x) } } label: { Image(systemName: on ? "stop.fill" : "play.fill").font(.headline).foregroundColor(.white).frame(width: 48, height: 48).background(Circle().fill(skin.chip.color)).contentShape(Circle()) }.buttonStyle(.plain).accessibilityLabel(Words.t(on ? "وقّف" : "استمع")).padding(14)
-    }
-    private func card(_ i: Int) -> some View {
-        let x = items[i], n = max(0, left(i))
-        return Button { tap(i) } label: {
-            VStack(alignment: .leading, spacing: 10) {
-                if n == 0 { Label { Text(verbatim: Words.t("قلته كامل")) } icon: { Image(systemName: "checkmark.circle.fill") }.font(.subheadline.weight(.semibold)).foregroundColor(skin.accent.color) }
-                if !x.note.isEmpty { Text(verbatim: Words.t(x.note)).font(.footnote.weight(.semibold)).foregroundColor(skin.accent.color).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true) }
-                words(x).opacity(n == 0 ? 0.6 : 1)
-                Spacer(minLength: 6)
-                HStack(spacing: 10) {
-                    if x.voice != nil { Color.clear.frame(width: 44, height: 44) }
-                    Text(verbatim: x.source).font(.caption).foregroundColor(skin.soft.color).multilineTextAlignment(.leading); Spacer(minLength: 6)
-                    if n == 0 { Color.clear.frame(width: 72, height: 44) } else { Text(verbatim: "\(n)").font(.title3.bold()).monospacedDigit().foregroundColor(skin.onMain.color).frame(minWidth: 66, minHeight: 46).background(Capsule().fill(skin.main.color)) }
+    private var head: some View {
+        VStack(spacing: 12) {
+            HStack(spacing: 10) {
+                Button { m.list = nil } label: { Image(systemName: "chevron.backward").font(.headline).foregroundColor(.white).frame(width: 44, height: 44).background(Circle().fill(skin.chip.color)).contentShape(Circle()) }.buttonStyle(.plain).accessibilityLabel(Words.t("رجوع"))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: Words.t(Adhkar.names[r.list])).font(.title3.bold()).foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.65)
+                    Text(verbatim: r.at < r.items.count ? Words.t("%d من %d", ["\(r.at + 1)", "\(r.items.count)"]) : " ").font(.footnote.weight(.semibold)).monospacedDigit().foregroundColor(skin.soft.color)
                 }
-            }.padding(18).frame(maxWidth: .infinity, minHeight: UIScreen.main.bounds.height * 0.42, alignment: .topLeading).contentShape(Rectangle()).pane(skin, 24)
-        }.buttonStyle(.plain).accessibilityElement(children: .ignore).accessibilityLabel(x.words).accessibilityValue(n == 0 ? Words.t("قلته كامل") : Words.t("باقي %d", ["\(n)"])).accessibilityAddTraits(.isButton)
-            .overlay(alignment: .bottomLeading) { if x.voice != nil { voice(x) } }
-            .overlay(alignment: .bottomTrailing) { if n == 0 { Button { if still && Date() > calm { waits = nil; said[i] = 0; keep() } } label: { Text(verbatim: Words.t("أعده")).font(.subheadline.weight(.semibold)).foregroundColor(.white).padding(.horizontal, 16).frame(minHeight: 46).background(Capsule().fill(skin.chip.color)).contentShape(Capsule()) }.buttonStyle(.plain).padding(16) } }
-    }
-    private var bars: some View {
-        HStack(spacing: 4) { ForEach(items.indices, id: \.self) { i in Capsule().fill(left(i) <= 0 ? skin.accent.color : i == at ? .white : .white.opacity(0.22)).frame(height: i == at ? 8 : 5) } }.frame(height: 8).padding(.horizontal, 6).accessibilityHidden(true)
-    }
-    private func aside(_ g: DragGesture.Value) -> Bool { abs(g.translation.width) > 1.5 * abs(g.translation.height) }
-    private var sweep: some Gesture {
-        DragGesture(minimumDistance: 18, coordinateSpace: .global)
-            .updating($sweeping) { g, on, _ in if aside(g) { on = true } }
-            .onChanged { g in if sweeping || aside(g) { pull = g.translation.width * 0.5 } }
-            .onEnded { g in
-                let w = g.translation.width; guard pull != 0 || aside(g) else { return }
-                swept = Date(); if abs(w) > 56 { turn(Words.rtl == (w > 0) ? after : before) }
-                withAnimation(.easeOut(duration: 0.2)) { pull = 0 }
+                Spacer(minLength: 4); size(-1); size(1)
             }
+            HStack(spacing: 4) { ForEach(r.items.indices, id: \.self) { i in Capsule().fill(r.done(i) ? skin.accent.color : r.open(i) ? DhikrList.red : i == r.at ? .white : .white.opacity(0.22)).frame(height: i == r.at ? 9 : 5) } }.frame(height: 9).accessibilityHidden(true)
+        }.padding(.horizontal, 18).padding(.top, 16)
+    }
+    private func turn(_ name: String, _ icon: String, _ to: Int, _ main: Bool) -> some View {
+        Button { r.turn(to) } label: {
+            VStack(spacing: 5) { Image(systemName: icon).font(.title3.bold()); Text(verbatim: Words.t(name)).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7) }
+                .foregroundColor(.white).padding(.horizontal, 6).frame(maxWidth: 104, minHeight: 72).background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(skin.chip.color)).contentShape(Rectangle())
+        }.buttonStyle(.plain).accessibilityLabel(Words.t(name))
+    }
+    private var dock: some View {
+        let over = r.at >= r.items.count
+        return VStack(spacing: 10) {
+            HStack(spacing: 14) {
+                turn("السابق", "chevron.backward", r.at - 1, false).opacity(r.at == 0 ? 0.35 : 1).disabled(r.at == 0); Spacer(minLength: 0)
+                Ring(r: r, skin: skin).opacity(over ? 0 : 1).disabled(over).accessibilityHidden(over); Spacer(minLength: 0)
+                turn("التالي", "chevron.forward", r.at + 1, true).opacity(over ? 0 : 1).disabled(over).accessibilityHidden(over)
+            }
+            Text(verbatim: Words.t("اضغط في أي مكان كل ما قلته. و«التالي» يحسبه مكتمل.")).font(.footnote).foregroundColor(skin.soft.color).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).opacity(over ? 0 : 1)
+        }.padding(.horizontal, 18).padding(.bottom, 10)
     }
     var body: some View {
-        ScrollViewReader { p in
-            Page(skin: skin, title: Words.t(Adhkar.names[list]), about: [place], back: { m.list = nil }, tools: AnyView(HStack(spacing: 8) { size(-1); size(1) })) {
-                bars
-                Group {
-                    if at < items.count { card(at) } else {
-                        Card(skin: skin, title: "خلصت، تقبّل الله منك") { Chip(skin: skin, text: Words.t("ابدأ من جديد")) { said = items.map { _ in 0 }; keep(); turn(0) } }
-                    }
-                }.id(at).transition(.asymmetric(insertion: .move(edge: ahead ? .trailing : .leading).combined(with: .opacity), removal: .opacity)).offset(x: pull)
-                HStack(spacing: 12) {
-                    Chip(skin: skin, text: Words.t("السابق")) { turn(before) }.opacity(before == nil ? 0.35 : 1).disabled(before == nil)
-                    Chip(skin: skin, text: Words.t("التالي")) { turn(after) }.opacity(after == nil ? 0.35 : 1).disabled(after == nil)
-                }.fixedSize(horizontal: false, vertical: true)
-                if Adhkar.done(list, said) == 0 { Text(verbatim: Words.t("اضغط الذكر كل ما قلته، واسحب يمين أو يسار للتقليب")).font(.footnote).foregroundColor(skin.soft.color).multilineTextAlignment(.center).frame(maxWidth: .infinity) }
-            }.simultaneousGesture(sweep).onChange(of: at) { _ in p.scrollTo("head", anchor: .top) }.onChange(of: sweeping) { on in if !on { swept = Date(); withAnimation(.easeOut(duration: 0.2)) { pull = 0 } } }
+        ZStack {
+            Night(skin: skin)
+            VStack(spacing: 12) {
+                head
+                Leaves(count: r.items.count + 1, at: r.at, rtl: Words.rtl, turned: r.turn) { i in Leaf(r: r, m: m, skin: skin, i: i) }
+                dock
+            }.frame(maxWidth: 680)
         }
-        .onAppear { let t = m.store.times(); stamp = Adhkar.stamp(list, t, t.now(Demo.now)); said = Adhkar.said(m.store, list, stamp); at = Adhkar.next(list, said, -1) }
-        .onChange(of: m.playing) { v in if v == nil, let i = waits { waits = nil; if at == i { turn(Adhkar.next(list, said, i)) } } }
-        .onDisappear { if m.playing?.hasPrefix("voice") == true { m.quiet() } }
+        .onChange(of: m.playing) { v in if v == nil { r.heard() } }
+        .onDisappear { r.close() }
+    }
+}
+
+/// How often it was said: large, and round it how much of it is done.
+struct Ring: View {
+    @ObservedObject var r: Reading; let skin: Skin
+    var body: some View {
+        let i = min(r.at, r.items.count - 1), n = r.count(i), all = r.items[i].times, done = r.done(i), tone = done ? skin.accent.color : r.open(i) ? DhikrList.red : skin.accent.color
+        Button { r.press() } label: {
+            ZStack {
+                Circle().fill(skin.main.color); Circle().stroke(.white.opacity(0.16), lineWidth: 8).padding(-9)
+                Circle().trim(from: 0, to: CGFloat(done ? all : n) / CGFloat(all)).stroke(tone, style: StrokeStyle(lineWidth: 8, lineCap: .round)).rotationEffect(.degrees(-90)).padding(-9)
+                if done { Image(systemName: "checkmark").font(.system(size: 42, weight: .heavy)).transition(.scale(scale: 0.5).combined(with: .opacity)) }
+                else {
+                    VStack(spacing: -2) {
+                        Text(verbatim: "\(n)").font(.system(size: 46, weight: .bold, design: .rounded)).monospacedDigit().contentTransition(.numericText()).lineLimit(1).minimumScaleFactor(0.6)
+                        Text(verbatim: Words.t("من %d", ["\(all)"])).font(.footnote.weight(.semibold)).opacity(0.85).lineLimit(1).minimumScaleFactor(0.7)
+                    }.padding(.horizontal, 10).transition(.opacity)
+                }
+            }.foregroundColor(skin.onMain.color).frame(width: 104, height: 104).padding(12).contentShape(Circle())
+        }.buttonStyle(Give()).accessibilityLabel(Words.t("عدّ")).accessibilityValue(done ? Words.t("قلته كامل") : Words.t("%d من %d", ["\(n)", "\(all)"]))
+    }
+}
+/// Gives way a little under the finger.
+struct Give: ButtonStyle { func makeBody(configuration c: Configuration) -> some View { c.label.scaleEffect(c.isPressed ? 0.94 : 1).animation(.spring(response: 0.25, dampingFraction: 0.6), value: c.isPressed) } }
+
+/// One page: the words, how it stands with them, and where they come from.
+struct Leaf: View {
+    @ObservedObject var r: Reading; @ObservedObject var m: Model; let skin: Skin, i: Int
+    /// Two suras stand apart by less than an empty line. A few words stand in the middle, many begin at the side.
+    private func words(_ x: Adhkar.Item) -> some View {
+        let few = x.words.count < 90
+        return VStack(alignment: few ? .center : .leading, spacing: 14) { ForEach(Array(x.words.components(separatedBy: "\n\n").enumerated()), id: \.offset) { _, t in
+            Text(verbatim: t).font(.custom("AwanNaskh-Regular", size: DhikrList.sizes[m.store.reading])).foregroundColor(.white).multilineTextAlignment(few ? .center : .leading).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: few ? .center : .leading)
+        } }.environment(\.layoutDirection, .rightToLeft).environment(\.locale, Locale(identifier: "ar"))
+    }
+    private func state(_ text: String, _ icon: String, _ c: Color) -> some View { Label { Text(verbatim: Words.t(text)) } icon: { Image(systemName: icon) }.font(.subheadline.weight(.semibold)).foregroundColor(c) }
+    private func card(_ x: Adhkar.Item) -> some View {
+        let done = r.done(i), open = r.open(i), on = m.playing == "voice\(x.text)"
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                if done { state("قلته كامل", "checkmark.circle.fill", skin.accent.color) } else if open { state("ما كمّلته", "circle.dashed", DhikrList.red) }
+                else if !x.note.isEmpty { note(x) }
+                Spacer(minLength: 6)
+                if done || r.count(i) > 0 { Button { if i == r.at { r.again() } } label: { Label { Text(verbatim: Words.t("أعده")) } icon: { Image(systemName: "arrow.counterclockwise") }.font(.subheadline.weight(.semibold)).foregroundColor(.white).padding(.horizontal, 14).frame(minHeight: 40).background(Capsule().fill(skin.chip.color)).contentShape(Capsule()) }.buttonStyle(.plain).transition(.opacity) }
+            }.frame(minHeight: 40)
+            if (done || open) && !x.note.isEmpty { note(x) }
+            GeometryReader { g in ScrollView(showsIndicators: false) { words(x).opacity(done ? 0.62 : 1).padding(.vertical, 8).frame(minHeight: g.size.height) }.mask(edges) }
+            HStack(spacing: 12) {
+                if x.voice != nil { Button { m.hear(x) } label: { Image(systemName: on ? "stop.fill" : "play.fill").font(.headline).foregroundColor(.white).frame(width: 46, height: 46).background(Circle().fill(skin.chip.color)).contentShape(Circle()) }.buttonStyle(.plain).accessibilityLabel(Words.t(on ? "وقّف" : "استمع")) }
+                Text(verbatim: x.source).font(.caption).foregroundColor(skin.soft.color).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true); Spacer(minLength: 0)
+            }
+        }.padding(16).frame(maxWidth: .infinity, maxHeight: .infinity).background(Flash(r: r, i: i)).contentShape(Rectangle()).onTapGesture { if i == r.at { r.press() } }.pane(skin, 26)
+    }
+    private func note(_ x: Adhkar.Item) -> some View { Text(verbatim: Words.t(x.note)).font(.footnote.weight(.semibold)).foregroundColor(skin.accent.color).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true) }
+    private var edges: some View { VStack(spacing: 0) { LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: 10); Color.black; LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 18) } }
+    private var end: some View {
+        VStack(spacing: 16) {
+            Spacer(minLength: 0)
+            Image(systemName: r.left == 0 ? "checkmark.circle.fill" : "circle.dashed").font(.system(size: 64)).foregroundColor(r.left == 0 ? skin.accent.color : DhikrList.red)
+            Text(verbatim: r.left == 0 ? Words.t("خلصت، تقبّل الله منك") : Words.t("باقي %d ما كمّلتها", ["\(r.left)"])).font(.title2.bold()).foregroundColor(.white).multilineTextAlignment(.center)
+            Spacer(minLength: 0)
+            if r.left > 0 { Chip(skin: skin, text: Words.t("كمّلها"), on: true) { r.finish() }.fixedSize(horizontal: false, vertical: true) }
+            Chip(skin: skin, text: Words.t("كل الأذكار"), on: r.left == 0) { m.list = nil }.fixedSize(horizontal: false, vertical: true)
+            Chip(skin: skin, text: Words.t("ابدأ من جديد")) { r.restart() }.fixedSize(horizontal: false, vertical: true)
+        }.padding(20).frame(maxWidth: .infinity, maxHeight: .infinity).pane(skin, 26)
+    }
+    var body: some View {
+        Group { if i < r.items.count { card(r.items[i]) } else { end } }.padding(.horizontal, 16).padding(.vertical, 2).environment(\.layoutDirection, Words.rtl ? .rightToLeft : .leftToRight).environment(\.colorScheme, .dark)
+    }
+}
+/// The number, large for a moment behind the words.
+struct Flash: View {
+    @ObservedObject var r: Reading; let i: Int
+    @State private var shown = 0.0
+    var body: some View {
+        Text(verbatim: "\(i < r.items.count ? r.count(i) : 0)").font(.system(size: 230, weight: .bold, design: .rounded)).minimumScaleFactor(0.4).lineLimit(1).foregroundColor(.white).opacity(shown * 0.2).scaleEffect(1.12 - 0.12 * shown).accessibilityHidden(true)
+            .onChange(of: r.pressed) { _ in guard i == r.at else { return }; shown = 1; withAnimation(.easeOut(duration: 0.75)) { shown = 0 } }
     }
 }
 

@@ -18,11 +18,12 @@ enum Adhkar {
     }
     /// What the count belongs to: this prayer, or this day.
     static func stamp(_ list: Int, _ t: Times, _ n: Times.Now) -> Int { list == after ? Int(n.prev.at.timeIntervalSince1970 / 60) : t.day(of: n.now.addingTimeInterval(list == morning ? 0 : -6 * 3600)) }
-    /// How many times each has been said. An old count starts again.
+    /// How many times each has been said. One that was left or begun again without being finished is kept below zero: -1 is none, -2 is one. An old count starts again.
     static func said(_ s: Store, _ list: Int, _ stamp: Int) -> [Int] {
         let l = s.dhikr(list), items = lists[list]; guard l.count == items.count + 1, l[0] == stamp else { return items.map { _ in 0 } }
-        return zip(items, l.dropFirst()).map { max(0, min($0.times, $1)) }
+        return zip(items, l.dropFirst()).map { max(-$0.times, min($0.times, $1)) }
     }
+    static func count(_ v: Int) -> Int { v < 0 ? -v - 1 : v }
     /// The next that is not said yet, after this one and then from the start. When all are said: the end of the list.
     static func next(_ list: Int, _ l: [Int], _ from: Int) -> Int { let n = lists[list].count; for i in 1...n { let k = (from + i) % n; if (k < l.count ? l[k] : 0) < lists[list][k].times { return k } }; return n }
     static func done(_ list: Int, _ said: [Int]) -> Int { zip(lists[list], said).filter { $1 >= $0.times }.count }

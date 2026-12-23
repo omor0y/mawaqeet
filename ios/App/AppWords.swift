@@ -176,13 +176,26 @@ enum AppWords {
         ["صغّر الخط", "Smaller text", "حروف چھوٹے کریں", "अक्षर छोटे करें", "Paliitin ang titik"],
         ["النصوص من كتب الحديث الستة، ومصدر كل ذكر تحته. والصوت قراءة حمد الدريهم، من موقع دار الإسلام IslamHouse.com", "The texts are from the six books of hadith, with the source under each. Read aloud by Hamad ad-Durayhim, from IslamHouse.com.", "متن حدیث کی چھ کتابوں سے ہیں، ہر ذکر کا حوالہ اس کے نیچے ہے۔ آواز: حمد الدریہم، از IslamHouse.com", "पाठ हदीस की छह किताबों से हैं, हर ज़िक्र का हवाला उसके नीचे है। आवाज़: हमद अद-दुरैहिम, IslamHouse.com से", "Ang mga teksto ay mula sa anim na aklat ng hadith, nasa ilalim ang pinagmulan ng bawat isa. Binasa ni Hamad ad-Durayhim, mula sa IslamHouse.com."],
         ["ما قدرت أشغّل الصوت", "Could not play the sound", "آواز نہیں چل سکی", "आवाज़ नहीं चल सकी", "Hindi napatunog ang audio"],
-        ["اضغط الذكر كل ما قلته، واسحب يمين أو يسار للتقليب", "Tap the dhikr each time you say it. Swipe left or right to turn the page.", "ہر بار پڑھ کر ذکر کو دبائیں۔ صفحہ پلٹنے کے لیے دائیں یا بائیں سوائپ کریں۔", "हर बार पढ़कर ज़िक्र को दबाएँ। पन्ना पलटने के लिए दाएँ या बाएँ स्वाइप करें।", "I-tap ang dhikr tuwing sasabihin. Mag-swipe pakaliwa o pakanan para lumipat."],
         ["السابق", "Previous", "پچھلا", "पिछला", "Nakaraan"],
         ["%d من %d", "%d of %d", "%d از %d", "%d / %d", "%d sa %d"],
         ["قلته كامل", "Said in full", "مکمل پڑھ لیا", "पूरा पढ़ लिया", "Nasabi nang buo"],
         ["أعده", "Repeat", "دوبارہ", "दोबारा", "Ulitin"],
         ["أيقونة التطبيق", "App icon", "ایپ کا آئیکن", "ऐप का आइकन", "Icon ng app"],
         ["الأيقونة رقم %d", "Icon %d", "آئیکن %d", "आइकन %d", "Icon %d"],
-        ["متجرك ما يسمح بتغيير الأيقونة", "Your store does not allow the icon to change", "آپ کا اسٹور آئیکن بدلنے کی اجازت نہیں دیتا", "आपका स्टोर आइकन बदलने नहीं देता", "Hindi pinapayagan ng store mo na palitan ang icon"]
+        ["متجرك ما يسمح بتغيير الأيقونة", "Your store does not allow the icon to change", "آپ کا اسٹور آئیکن بدلنے کی اجازت نہیں دیتا", "आपका स्टोर आइकन बदलने नहीं देता", "Hindi pinapayagan ng store mo na palitan ang icon"],
+        ["كل الأذكار", "All adhkar", "تمام اذکار", "सभी अज़कार", "Lahat ng adhkar"],
+        ["الصباح والمساء والنوم وغيرها", "Morning, evening, sleep and more", "صبح، شام، نیند اور مزید", "सुबह, शाम, नींद और अन्य", "Umaga, gabi, pagtulog at iba pa"],
+        ["الحين وقت %s", "Now: %s", "ابھی: %s", "अभी: %s", "Ngayon: %s"],
+        ["عدّ", "Count", "گنیں", "गिनें", "Bilangin"],
+        ["ما كمّلته", "Not finished", "نامکمل", "अधूरा", "Hindi pa tapos"],
+        ["من %d", "of %d", "/ %d", "/ %d", "sa %d"],
+        ["اضغط في أي مكان كل ما قلته. و«التالي» يحسبه مكتمل.", "Tap anywhere each time you say it. “Next” counts it as finished.", "ہر بار پڑھ کر کہیں بھی دبائیں۔ «اگلا» اسے مکمل شمار کرتا ہے۔", "हर बार पढ़कर कहीं भी दबाएँ। «अगला» इसे पूरा गिनता है।", "I-tap kahit saan tuwing sasabihin. Bibilangin ng “Susunod” na tapos na ito."],
+        ["باقي %d ما كمّلتها", "%d not finished", "%d نامکمل ہیں", "%d अधूरे हैं", "%d ang hindi pa tapos"],
+        ["كمّلها", "Finish them", "انہیں مکمل کریں", "इन्हें पूरा करें", "Tapusin ang mga ito"],
+        ["الفرق بين البوصلة والشمس %s، وهذا كبير. متأكد إن راس الجوال للشمس؟", "The compass and the sun are %s apart, which is a lot. Is the top of the phone really pointing at the sun?", "کمپاس اور سورج میں %s کا فرق ہے، جو زیادہ ہے۔ کیا فون کا سرا واقعی سورج کی طرف ہے؟", "कंपास और सूरज में %s का अंतर है, जो ज़्यादा है। क्या फ़ोन का सिरा सच में सूरज की ओर है?", "%s ang pagitan ng compass at ng araw, malaki ito. Nakatutok ba talaga sa araw ang dulo ng phone?"],
+        ["إيه، صحّحها", "Yes, correct it", "ہاں، درست کریں", "हाँ, ठीक करें", "Oo, itama"],
+        ["لا", "No", "نہیں", "नहीं", "Hindi"],
+        ["لفّينا البوصلة %s عشان تطابق الشمس. إذا ما كان راس الجوال للشمس فعلاً، ألغه.", "The compass was turned by %s to match the sun. If the phone was not pointing at the sun, undo it.", "سورج سے ملانے کے لیے کمپاس %s گھمایا گیا۔ اگر فون سورج کی طرف نہیں تھا تو اسے واپس کریں۔", "सूरज से मिलाने के लिए कंपास %s घुमाया गया। अगर फ़ोन सूरज की ओर नहीं था तो इसे वापस करें।", "Inikot ang compass nang %s para tumugma sa araw. Kung hindi nakatutok sa araw ang phone, i-undo ito."],
+        ["ألغ تصحيح الشمس", "Undo the sun correction", "سورج کی درستی واپس کریں", "सूरज का सुधार हटाएँ", "I-undo ang pagtatama sa araw"]
     ]
 }

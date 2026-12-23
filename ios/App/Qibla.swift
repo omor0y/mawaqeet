@@ -42,6 +42,8 @@ enum Qibla {
     @Published var heading: Double?
     @Published var spot: Spot?
     @Published var bySun = false
+    /// By how much the sun was used to turn the compass. It lasts as long as the page is open, and can be taken back.
+    @Published private(set) var turned = 0.0
     @Published var refused = false
     private var offset = 0.0
     private let m = CLLocationManager()
@@ -63,7 +65,11 @@ enum Qibla {
     }
     func take(_ now: Double, _ s: State) { let to = Qibla.turn(now + offset); heading = (heading ?? to) + Qibla.apart(Qibla.turn(heading ?? to), to); if state != s { state = s } }
     /// The phone's head points at the sun now: from here on that is what counts.
-    func sun(_ la: Double, _ lo: Double) { guard let h = heading else { return }; let way = Qibla.sun(la, lo, Demo.now).way, d = Qibla.apart(Qibla.turn(h), way); offset = Qibla.turn(offset + d); heading = h + d; bySun = true }
+    func sun(_ la: Double, _ lo: Double) { guard let h = heading else { return }; let d = off(la, lo); offset = Qibla.turn(offset + d); heading = h + d; bySun = true; turned = Qibla.apart(0, offset) }
+    /// How far the compass and the sun are apart, if the phone's head points at the sun now.
+    func off(_ la: Double, _ lo: Double) -> Double { Qibla.apart(Qibla.turn(heading ?? 0), Qibla.sun(la, lo, Demo.now).way) }
+    /// Back to the phone's own compass.
+    func back() { if let h = heading { heading = h - turned }; offset = 0; turned = 0; bySun = false }
     var known: Bool { heading != nil && (state != .none || bySun) }
     var sure: Bool { known && (bySun || state == .good) }
 
@@ -124,6 +130,8 @@ struct Dial: View {
 struct QiblaPage: View {
     @ObservedObject var m: Model; let skin: Skin
     @StateObject private var c = Compass()
+    /// The sun and the compass are so far apart that the person is asked first.
+    @State private var doubt: Double?
     private struct Base { let lat: Double, lng: Double, km: Double, own: Bool }
     private var base: Base? {
         if let s = c.spot { return Base(lat: s.lat, lng: s.lng, km: s.km, own: true) }
@@ -147,15 +155,23 @@ struct QiblaPage: View {
         Card(skin: skin, title: "تأكد بالشمس") {
             Text(verbatim: fit ? Words.t(off > 0 ? "الحين الشمس على يمين القبلة بـ %s." : "الحين الشمس على يسار القبلة بـ %s.", "\u{200E}\(Int(abs(off).rounded()))°") + " " + Words.t("إذا علامة الشمس في الدائرة باتجاه الشمس الحقيقية، فالبوصلة صحيحة. وإذا لا: وجّه راس الجوال للشمس، عكس ظلك، واضغط الزر. لا تطالع الشمس بعينك.")
                  : Words.t(sun.high <= 0 ? "الشمس غايبة الحين. جرّبها في النهار." : sun.high < 10 ? "الشمس قريبة من الأفق الحين. جرّبها في النهار." : "الشمس فوق راسك الحين. جرّبها بعد العصر أو الصباح.")).font(.subheadline).foregroundColor(skin.soft.color).fixedSize(horizontal: false, vertical: true)
-            if fit && c.heading != nil { Chip(skin: skin, text: Words.t("راس الجوال باتجاه الشمس")) { c.sun(b.lat, b.lng); UINotificationFeedbackGenerator().notificationOccurred(.success) } }
+            if let d = doubt, fit {
+                Text(verbatim: Words.t("الفرق بين البوصلة والشمس %s، وهذا كبير. متأكد إن راس الجوال للشمس؟", "\u{200E}\(Int(abs(d).rounded()))°")).font(.subheadline.weight(.semibold)).foregroundColor(.white).fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 10) { Chip(skin: skin, text: Words.t("إيه، صحّحها"), on: true) { fix(b) }; Chip(skin: skin, text: Words.t("لا")) { doubt = nil } }.fixedSize(horizontal: false, vertical: true)
+            } else if fit && c.heading != nil { Chip(skin: skin, text: Words.t("راس الجوال باتجاه الشمس")) { let d = c.off(b.lat, b.lng); if abs(d) > 20 { doubt = d } else { fix(b) } } }
         }
     }
+    private func fix(_ b: Base) { doubt = nil; c.sun(b.lat, b.lng); UINotificationFeedbackGenerator().notificationOccurred(.success) }
     @ViewBuilder private func compass(_ b: Base) -> some View {
         let kaaba = Qibla.from(b.lat, b.lng), d = Qibla.apart(Qibla.turn(c.heading ?? 0), kaaba), there = c.sure && abs(d) < 3, sun = Qibla.sun(b.lat, b.lng, Demo.now)
         VStack(spacing: 12) {
             Dial(skin: skin, heading: c.heading ?? 0, kaaba: kaaba, sun: sun, sure: c.sure, there: there)
             Text(verbatim: big(d, there)).font(.title.bold()).foregroundColor(there ? skin.accent.color : .white); Text(verbatim: Words.t(small)).font(.subheadline).foregroundColor(skin.soft.color).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-            if c.state == .placeless { Chip(skin: skin, text: Words.t("استخدم موقعي الحالي"), on: true) { c.ask() } }
+            if c.bySun {
+                Text(verbatim: Words.t("لفّينا البوصلة %s عشان تطابق الشمس. إذا ما كان راس الجوال للشمس فعلاً، ألغه.", "\u{200E}\(Int(abs(c.turned).rounded()))°")).font(.footnote).foregroundColor(skin.soft.color).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                Chip(skin: skin, text: Words.t("ألغ تصحيح الشمس")) { withAnimation(.easeOut(duration: 0.25)) { c.back() } }
+            }
+            if c.state == .placeless && !c.bySun { Chip(skin: skin, text: Words.t("استخدم موقعي الحالي"), on: true) { c.ask() } }
         }.padding(18).frame(maxWidth: .infinity).pane(skin).onChange(of: there) { if $0 { UINotificationFeedbackGenerator().notificationOccurred(.success) } }
         sunny(b, kaaba, sun)
         Card(skin: skin) { HStack(spacing: 12) {

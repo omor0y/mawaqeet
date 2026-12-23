@@ -40,6 +40,21 @@ final class MawaqeetTests: XCTestCase {
         }
         XCTAssertEqual(Icons.all.count, 27); for n in Icons.all { XCTAssertEqual(try XCTUnwrap(UIImage(named: "Icon\(n)"), "\(n)").size.width, 60) }
     }
+    /// Next counts a dhikr as finished; one that is left backwards or begun again is not, until it is.
+    @MainActor func testReading() {
+        let m = Model(), l = Adhkar.after; m.store.dhikr(l, []); let r = Reading(m, l), all = r.items[0].times
+        XCTAssertEqual(r.at, 0); XCTAssertEqual(all, 3); r.press(); r.press(); XCTAssertEqual(r.count(0), 2); XCTAssertFalse(r.open(0))
+        r.turn(1); XCTAssertTrue(r.done(0)); XCTAssertEqual(r.at, 1); XCTAssertEqual(r.left, r.items.count - 1)
+        r.turn(0); XCTAssertFalse(r.open(1), "not begun, not red"); r.again(); XCTAssertTrue(r.open(0)); XCTAssertEqual(r.count(0), 0); r.press(); XCTAssertTrue(r.open(0)); XCTAssertEqual(r.count(0), 1); XCTAssertEqual(r.left, r.items.count)
+        XCTAssertEqual(Reading(m, l).said, r.said, "kept"); XCTAssertEqual(Reading(m, l).at, 0)
+        r.turn(1); for i in 2...r.items.count { r.turn(i) }; XCTAssertEqual(r.left, 0); XCTAssertEqual(r.at, r.items.count); XCTAssertEqual(Reading(m, l).at, r.items.count)
+        r.restart(); XCTAssertEqual(r.left, r.items.count); XCTAssertEqual(r.at, 0); m.store.dhikr(l, [])
+    }
+    /// The sun's correction and the way back.
+    @MainActor func testSun() {
+        let c = Compass(); c.take(200, .good); let way = Qibla.sun(23.5, 46.8, Demo.now).way; c.sun(23.5, 46.8); XCTAssertEqual(Qibla.turn(c.heading!), way, accuracy: 0.01); c.take(210, .good); XCTAssertEqual(Qibla.turn(c.heading!), Qibla.turn(way + 10), accuracy: 0.01)
+        c.back(); XCTAssertFalse(c.bySun); XCTAssertEqual(Qibla.turn(c.heading!), 210, accuracy: 0.01); c.take(215, .good); XCTAssertEqual(Qibla.turn(c.heading!), 215, accuracy: 0.01)
+    }
     func testColorsHoldTheirWords() {
         for s in Skin.Style.allCases { for c in Skin.swatches.map({ ($0.hue, $0.k) }) + stride(from: 0.0, to: 360, by: 24).flatMap({ [($0, 0.5), ($0, 1.0)] }) { for black in [false, true] {
             let h = "\(c) \(black)", k = Skin(style: s, hue: c.0, k: c.1, black: black)
