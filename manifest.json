@@ -1,0 +1,53 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "C64CD6DE-06DF-4E9D-9CE0-084F51672E89",
+        "deviceName" : "iPhone 17",
+        "exportedFileName" : "6A5D7BED-E468-469E-A26C-8159A945D4CD",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-23 at 07.37.43 PM",
+        "timestamp" : 1798054663.535
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "C64CD6DE-06DF-4E9D-9CE0-084F51672E89",
+        "deviceName" : "iPhone 17",
+        "exportedFileName" : "89839B27-CDC4-4E59-BD95-CB0B6E01F424.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "App UI hierarchy for com.mawaqeet_1_BCDF984F-A736-4DE2-9C0F-1EB5D15BCBC5.app",
+        "timestamp" : 1798054719.632
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "C64CD6DE-06DF-4E9D-9CE0-084F51672E89",
+        "deviceName" : "iPhone 17",
+        "exportedFileName" : "907DA053-B4D5-4250-B97C-5BB29ADD4AC3",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-23 at 07.38.39 PM",
+        "timestamp" : 1798054719.632
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "C64CD6DE-06DF-4E9D-9CE0-084F51672E89",
+        "deviceName" : "iPhone 17",
+        "exportedFileName" : "AB13A166-5C1F-4427-BD9A-BB98219824CE.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "doors_0_F58BF9AD-09A8-4E2A-8B60-75B2EF428503.png",
+        "timestamp" : 1798054637.345
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "C64CD6DE-06DF-4E9D-9CE0-084F51672E89",
+        "deviceName" : "iPhone 17",
+        "exportedFileName" : "F0FD120B-DC0F-4726-B7BB-D6CA62EAACD9.mp4",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Screen Recording 2026-12-23 at 07.36.22 PM.mp4",
+        "timestamp" : 1798054582.945
+      }
+    ],
+    "testIdentifier" : "Pictures/test5Dhikr()",
+    "testIdentifierURL" : "test://com.apple.xcode/Mawaqeet/MawaqeetUITests/Pictures/test5Dhikr"
+  }
+]
