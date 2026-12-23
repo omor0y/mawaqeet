@@ -14,7 +14,7 @@ extension View { func pane(_ s: Skin, _ r: CGFloat = 26, lit: Bool = false) -> s
 
 /// What stands behind a page: the person's color or pure black, and the ornament at its head.
 struct Night: View {
-    let skin: Skin
+    let skin: Skin; var calm = false   // calm: nothing at the head, where words and buttons stand close together
     var body: some View {
         GeometryReader { g in
             let w = g.size.width, h = g.size.height
@@ -26,7 +26,7 @@ struct Night: View {
                     RadialGradient(colors: [Tone(0.36, 0.15 * skin.k, skin.hue + 38).color, .clear], center: UnitPoint(x: 0.7, y: 1), startRadius: 0, endRadius: h * 0.45)
                 } else { skin.back }
                 let low = skin.ornament > 0 && [.band, .foot].contains(Ornament.all[skin.ornament - 1].kind)   // at the foot of the page, or at its head
-                Adorn(i: skin.ornament, color: skin.accent.color.opacity(low ? 0.26 : 0.30), both: false, size: low ? 300 : 190).frame(height: low ? 260 : 164).padding(.top, low ? max(0, h - 260) : 46)
+                if low || !calm { Adorn(i: skin.ornament, color: skin.accent.color.opacity(low ? 0.26 : 0.30), both: false, size: low ? 300 : 190).frame(height: low ? 260 : 164).padding(.top, low ? max(0, h - 260) : 46) }
             }
         }.ignoresSafeArea().environment(\.layoutDirection, .leftToRight)
     }

@@ -117,7 +117,10 @@ final class Store {
     func on(_ k: Alert.Kind, _ i: Int) -> Bool { bool("on\(k.rawValue)_\(i)", true) }
     func on(_ k: Alert.Kind, _ i: Int, _ v: Bool) { set("on\(k.rawValue)_\(i)", v) }
     /// The minutes that the person sets: before the adhan, off the adhan, from the adhan to the iqama, or before the iqama.
-    func gap(_ k: Alert.Kind, _ i: Int) -> Int { int("gap\(k.rawValue)_\(i)", [10, 0, [25, 20, 20, 10, 20][i], 5][k.rawValue]) }
+    /// What the minutes were before anyone changed them.
+    static func first(_ k: Alert.Kind, _ i: Int) -> Int { [10, 0, [25, 20, 20, 10, 20][i], 5][k.rawValue] }
+    func plain(_ k: Alert.Kind) -> Bool { (0..<5).allSatisfy { gap(k, $0) == Store.first(k, $0) } }
+    func gap(_ k: Alert.Kind, _ i: Int) -> Int { int("gap\(k.rawValue)_\(i)", Store.first(k, i)) }
     func gap(_ k: Alert.Kind, _ i: Int, _ v: Int) { let r = [1...90, -60...60, 1...90, 1...45][k.rawValue]; set("gap\(k.rawValue)_\(i)", max(r.lowerBound, min(r.upperBound, v))) }
     /// Minutes from the adhan to the alert: below zero is before it.
     func at(_ k: Alert.Kind, _ i: Int) -> Int { k == .before ? -gap(k, i) : k == .near ? max(1, gap(.iqama, i) - gap(.near, i)) : gap(k, i) }

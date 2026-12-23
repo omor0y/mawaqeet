@@ -217,7 +217,7 @@ struct Alerts: View {
     @ViewBuilder private var which: some View { if both { HStack(spacing: 8) { ForEach([main, before], id: \.rawValue) { x in Chip(skin: skin, text: Words.t(x.name), on: k == x) { m.quiet(); early = x == before } } } } }
     private func rows(_ k: Alert.Kind, minutes: Bool, switches: Bool) -> some View {
         let t = s.times(), five = t.of(t.day(of: Demo.now))
-        return ForEach(five, id: \.index) { a in
+        return VStack(spacing: 14) { ForEach(five, id: \.index) { a in
             let on = s.on(k, a.index) || !switches
             HStack(spacing: 8) {
                 VStack(alignment: .leading, spacing: 3) { Line(Words.t(Times.names[a.index]), 16, .white, .semibold); Line(t.clock(Alert(s, k, a).at, half: true), 13, skin.soft.color) }; Spacer(minLength: 2)
@@ -225,6 +225,7 @@ struct Alerts: View {
                 if switches { Toggle("", isOn: Binding(get: { on }, set: { v in m.change { s.on(k, a.index, v) } })).toggleStyle(Switch(skin: skin, word: false)).accessibilityLabel(Words.t(Times.names[a.index])) }
             }
         }
+        if minutes && !s.plain(k) { Chip(skin: skin, text: Words.t("رجّع الأوقات الأصلية")) { m.change { for i in 0..<5 { s.gap(k, i, Store.first(k, i)) } } }.fixedSize(horizontal: false, vertical: true) } }
     }
     @ViewBuilder private var sounds: some View {
         Text(verbatim: Words.t("اضغط الصوت تسمعه، واضغطه مرة ثانية يوقف.")).font(.footnote).foregroundColor(skin.soft.color)
@@ -317,6 +318,7 @@ struct Settings: View {
                         Steps(skin: skin, name: Words.t(Times.names[a.index]), value: signed(m.store.shift(a.index)), lit: m.store.shift(a.index) != 0) { d in m.change { m.store.shift(a.index, m.store.shift(a.index) + d) } }
                     }
                 }
+                if (0..<5).contains(where: { m.store.shift($0) != 0 }) { Chip(skin: skin, text: Words.t("رجّع الأوقات الأصلية")) { m.change { for i in 0..<5 { m.store.shift(i, 0) } } }.fixedSize(horizontal: false, vertical: true) }
             } }
             Card(skin: skin) { Fold(skin: skin, title: "مزايا التطبيق") { Features(m: m, skin: skin) } }
             Card(skin: skin) { About(m: m, skin: skin) }
@@ -354,7 +356,7 @@ struct Adding: View {
     private func step(_ n: Int, _ s: String) -> some View { HStack(alignment: .top, spacing: 12) { Text(verbatim: "\(n)").font(.subheadline.bold()).foregroundColor(skin.onMain.color).frame(width: 28, height: 28).background(Circle().fill(skin.main.color)); Text(verbatim: Words.t(s)).font(.body).foregroundColor(.white).fixedSize(horizontal: false, vertical: true).padding(.top, 3) } }
     var body: some View {
         let t = m.store.times(), f = Face(t: t, n: t.now(Demo.now), skin: skin, place: m.store.place)
-        Page(skin: skin, title: Words.t("أضف ودجت")) {
+        Page(skin: skin, title: Words.t("أضف ودجت"), back: { m.adding = false }) {
             ScrollView(.horizontal, showsIndicators: false) { HStack(alignment: .top, spacing: 14) {
                 sample(338, 158, "كلاسيك", Classic(f: f, family: .systemMedium)); sample(158, 158, "التاريخ", DateFace(f: f, family: .systemSmall)); sample(158, 158, "التسبيح", ZStack(alignment: .bottomTrailing) { Tally(count: m.store.count, sure: false, skin: skin); ZeroButton(sure: false, skin: skin) }); sample(338, 158, "قوس اليوم", ArcFace(f: f, family: .systemMedium)); sample(158, 158, "زهرة", Flower(f: f)); sample(338, 158, "التاريخ", DateFace(f: f, family: .systemMedium))
             }.padding(.horizontal, 16) }.padding(.horizontal, -16)

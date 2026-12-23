@@ -12,7 +12,7 @@ struct Doors: View {
         VStack(spacing: 12) {
             HStack(alignment: .top, spacing: 12) {
                 Door(skin: skin, icon: "book.fill", name: Words.t(Adhkar.names[Adhkar.after]), says: Doors.progress(m, Adhkar.after) ?? Words.t("صحيحة، مع مصادرها")) { m.list = Adhkar.after; m.dhikr = true }
-                Door(skin: skin, icon: "square.stack.fill", name: Words.t("كل الأذكار"), says: now == Adhkar.after ? Words.t("الصباح والمساء والنوم وغيرها") : Words.t("الحين وقت %s", Words.t(Adhkar.names[now]))) { m.list = nil; m.dhikr = true }
+                Door(skin: skin, icon: "books.vertical.fill", name: Words.t("كل الأذكار"), says: now == Adhkar.after ? Words.t("الصباح والمساء والنوم وغيرها") : Words.t("الحين وقت %s", Words.t(Adhkar.names[now]))) { m.list = nil; m.dhikr = true }
             }.fixedSize(horizontal: false, vertical: true)
             Button { m.qibla = true } label: {
                 HStack(spacing: 14) {
@@ -77,6 +77,7 @@ struct DhikrPage: View {
     func done(_ i: Int) -> Bool { said[i] >= items[i].times }
     /// Left or begun again, and not finished.
     func open(_ i: Int) -> Bool { said[i] < 0 }
+    var begun: Bool { said.contains { $0 != 0 } }
     var left: Int { items.count - Adhkar.done(list, said) }
 
     private func set(_ i: Int, _ v: Int) { said[i] = v; m.store.dhikr(list, [stamp] + said) }
@@ -121,7 +122,7 @@ final class LeavesController<L: View>: UIViewController, UIScrollViewDelegate {
 
     override func viewDidLoad() {
         super.viewDidLoad(); view.backgroundColor = .clear; view.semanticContentAttribute = .forceLeftToRight; scroll.semanticContentAttribute = .forceLeftToRight
-        scroll.isPagingEnabled = true; scroll.showsHorizontalScrollIndicator = false; scroll.showsVerticalScrollIndicator = false; scroll.contentInsetAdjustmentBehavior = .never; scroll.isDirectionalLockEnabled = true; scroll.delegate = self; scroll.scrollsToTop = false
+        scroll.decelerationRate = .fast; scroll.showsHorizontalScrollIndicator = false; scroll.showsVerticalScrollIndicator = false; scroll.contentInsetAdjustmentBehavior = .never; scroll.isDirectionalLockEnabled = true; scroll.delegate = self; scroll.scrollsToTop = false
         view.addSubview(scroll)
     }
     private func x(_ i: Int) -> CGFloat { CGFloat(rtl ? count - 1 - i : i) * scroll.bounds.width }
@@ -135,28 +136,33 @@ final class LeavesController<L: View>: UIViewController, UIScrollViewDelegate {
     /// Only this page and its neighbours are drawn.
     private func near(_ n: Int) {
         guard scroll.bounds.width > 0 else { return }
-        for (i, c) in leaves where abs(i - n) > 2 { c.willMove(toParent: nil); c.view.removeFromSuperview(); c.removeFromParent(); leaves[i] = nil }
+        for (i, c) in leaves where abs(i - n) > 3 { c.willMove(toParent: nil); c.view.removeFromSuperview(); c.removeFromParent(); leaves[i] = nil }
         for i in max(0, n - 1)...min(count - 1, n + 1) where leaves[i] == nil {
             let c = UIHostingController(rootView: leaf(i)); c.view.backgroundColor = .clear; addChild(c); c.view.frame = frame(i); scroll.addSubview(c.view); c.didMove(toParent: self); leaves[i] = c
         }
         for (i, c) in leaves { c.view.accessibilityElementsHidden = i != n }
     }
+    /// By a button. What the scrolling tells meanwhile is not the hand's doing.
     func go(_ to: Int) {
-        guard to != at else { return }; let far = abs(to - at) > 1; at = to; near(to); guard scroll.bounds.width > 0 else { return }
+        guard to != at else { return }; let far = abs(to - at) > 1; at = to; near(to); guard scroll.bounds.width > 0 else { return }; busy = true; defer { busy = false }
         if far || UIAccessibility.isReduceMotionEnabled { UIView.transition(with: scroll, duration: 0.28, options: [.transitionCrossDissolve, .allowUserInteraction]) { self.scroll.contentOffset.x = self.x(to) } }
-        else { UIView.animate(withDuration: 0.42, delay: 0, usingSpringWithDamping: 1, initialSpringVelocity: 0, options: [.allowUserInteraction, .beginFromCurrentState]) { self.scroll.contentOffset.x = self.x(to) } }
+        else { scroll.setContentOffset(CGPoint(x: x(to), y: 0), animated: true) }
     }
-    func scrollViewDidScroll(_ s: UIScrollView) { if s.isDragging || s.isDecelerating { let n = page(s.contentOffset.x); if leaves[n] == nil || leaves[max(0, n - 1)] == nil || leaves[min(count - 1, n + 1)] == nil { near(n) } } }
-    /// The number below follows as soon as the finger lets go.
-    func scrollViewWillEndDragging(_ s: UIScrollView, withVelocity v: CGPoint, targetContentOffset t: UnsafeMutablePointer<CGPoint>) { came(page(t.pointee.x)) }
-    func scrollViewDidEndDecelerating(_ s: UIScrollView) { came(page(s.contentOffset.x)) }
-    private func came(_ n: Int) { guard n != at else { return }; at = n; near(n); turned(n) }
+    private var busy = false
+    func scrollViewDidScroll(_ s: UIScrollView) { if s.isDragging { let n = page(s.contentOffset.x); if leaves[n] == nil || leaves[max(0, n - 1)] == nil || leaves[min(count - 1, n + 1)] == nil { near(n) } } }
+    /// One page for one sweep, however quick it is: the place to come to rest is worked out here and given to the phone, which glides there. The number below follows as soon as the finger lets go.
+    func scrollViewWillEndDragging(_ s: UIScrollView, withVelocity v: CGPoint, targetContentOffset t: UnsafeMutablePointer<CGPoint>) {
+        let w = max(1, s.bounds.width), raw = s.contentOffset.x / w, pos = rtl ? CGFloat(count - 1) - raw : raw, speed = rtl ? -v.x : v.x, d = pos - CGFloat(at); var to = at
+        if speed > 0.2 { if d > -0.02 { to = at + 1 } } else if speed < -0.2 { if d < 0.02 { to = at - 1 } } else if abs(d) > 0.35 { to = at + (d > 0 ? 1 : -1) }
+        to = max(0, min(count - 1, to)); t.pointee.x = x(to); guard to != at, !busy else { return }; at = to; near(to); turned(to)
+    }
 }
 
 /// A dhikr to a page. A press anywhere counts it, the last press leads on, and a sweep or the buttons turn the pages. The number stands still at the foot, however long the dhikr is.
 struct DhikrList: View {
     @ObservedObject var m: Model; let skin: Skin
     @StateObject private var r: Reading
+    @State private var sure = false
     static let sizes: [CGFloat] = [21, 24, 28, 32, 37, 43, 50]
     static let red = Color(red: 0.96, green: 0.45, blue: 0.43)
     init(m: Model, skin: Skin, list: Int) { self.m = m; self.skin = skin; _r = StateObject(wrappedValue: Reading(m, list)) }
@@ -173,7 +179,12 @@ struct DhikrList: View {
                 Button { m.list = nil } label: { Image(systemName: "chevron.backward").font(.headline).foregroundColor(.white).frame(width: 44, height: 44).background(Circle().fill(skin.chip.color)).contentShape(Circle()) }.buttonStyle(.plain).accessibilityLabel(Words.t("رجوع"))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: Words.t(Adhkar.names[r.list])).font(.title3.bold()).foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.65)
-                    Text(verbatim: r.at < r.items.count ? Words.t("%d من %d", ["\(r.at + 1)", "\(r.items.count)"]) : " ").font(.footnote.weight(.semibold)).monospacedDigit().foregroundColor(skin.soft.color)
+                    HStack(spacing: 10) {
+                        Text(verbatim: r.at < r.items.count ? Words.t("%d من %d", ["\(r.at + 1)", "\(r.items.count)"]) : " ").font(.footnote.weight(.semibold)).monospacedDigit().foregroundColor(skin.soft.color)
+                        if r.begun && r.at < r.items.count {
+                            Button { if sure { sure = false; r.restart() } else { sure = true; Task { try? await Task.sleep(nanoseconds: 3_500_000_000); sure = false } } } label: { Text(verbatim: Words.t(sure ? "متأكد؟ اضغط ثاني" : "من البداية")).font(.footnote.weight(.semibold)).foregroundColor(sure ? DhikrList.red : skin.accent.color).lineLimit(1).minimumScaleFactor(0.7).frame(minHeight: 30).contentShape(Rectangle()) }.buttonStyle(.plain)
+                        }
+                    }
                 }
                 Spacer(minLength: 4); size(-1); size(1)
             }
@@ -199,7 +210,7 @@ struct DhikrList: View {
     }
     var body: some View {
         ZStack {
-            Night(skin: skin)
+            Night(skin: skin, calm: true)
             VStack(spacing: 12) {
                 head
                 Leaves(count: r.items.count + 1, at: r.at, rtl: Words.rtl, turned: r.turn) { i in Leaf(r: r, m: m, skin: skin, i: i) }
@@ -237,6 +248,9 @@ struct Give: ButtonStyle { func makeBody(configuration c: Configuration) -> some
 /// One page: the words, how it stands with them, and where they come from.
 struct Leaf: View {
     @ObservedObject var r: Reading; @ObservedObject var m: Model; let skin: Skin, i: Int
+    /// There is more of the dhikr under what is seen: it is said in words, so that nobody takes the last line in sight for its end.
+    @State private var below = false
+    private struct Foot: PreferenceKey { static let defaultValue = CGFloat(0); static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) } }
     /// Two suras stand apart by less than an empty line. A few words stand in the middle, many begin at the side.
     private func words(_ x: Adhkar.Item) -> some View {
         let few = x.words.count < 90
@@ -255,7 +269,11 @@ struct Leaf: View {
                 if done || r.count(i) > 0 { Button { if i == r.at { r.again() } } label: { Label { Text(verbatim: Words.t("أعده")) } icon: { Image(systemName: "arrow.counterclockwise") }.font(.subheadline.weight(.semibold)).foregroundColor(.white).padding(.horizontal, 14).frame(minHeight: 40).background(Capsule().fill(skin.chip.color)).contentShape(Capsule()) }.buttonStyle(.plain).transition(.opacity) }
             }.frame(minHeight: 40)
             if (done || open) && !x.note.isEmpty { note(x) }
-            GeometryReader { g in ScrollView(showsIndicators: false) { words(x).opacity(done ? 0.62 : 1).padding(.vertical, 8).frame(minHeight: g.size.height) }.mask(edges) }
+            GeometryReader { g in
+                ScrollView(showsIndicators: false) { words(x).opacity(done ? 0.62 : 1).padding(.vertical, 8).frame(minHeight: g.size.height).background(GeometryReader { c in Color.clear.preference(key: Foot.self, value: c.frame(in: .named("leaf\(i)")).maxY - g.size.height) }) }
+                    .coordinateSpace(name: "leaf\(i)").mask(edges).onPreferenceChange(Foot.self) { v in let m = v > 24; if m != below { below = m } }
+                    .overlay(alignment: .bottom) { if below { Label { Text(verbatim: Words.t("كمّل تحت")) } icon: { Image(systemName: "chevron.down") }.font(.footnote.weight(.bold)).foregroundColor(skin.onMain.color).padding(.horizontal, 14).padding(.vertical, 8).background(Capsule().fill(skin.main.color)).allowsHitTesting(false).transition(.opacity) } }.animation(.easeOut(duration: 0.18), value: below)
+            }
             HStack(spacing: 12) {
                 if x.voice != nil { Button { m.hear(x) } label: { Image(systemName: on ? "stop.fill" : "play.fill").font(.headline).foregroundColor(.white).frame(width: 46, height: 46).background(Circle().fill(skin.chip.color)).contentShape(Circle()) }.buttonStyle(.plain).accessibilityLabel(Words.t(on ? "وقّف" : "استمع")) }
                 Text(verbatim: x.source).font(.caption).foregroundColor(skin.soft.color).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true); Spacer(minLength: 0)

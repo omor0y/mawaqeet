@@ -194,3 +194,7 @@
 لا | No | نہیں | नहीं | Hindi
 لفّينا البوصلة %s عشان تطابق الشمس. إذا ما كان راس الجوال للشمس فعلاً، ألغه. | The compass was turned by %s to match the sun. If the phone was not pointing at the sun, undo it. | سورج سے ملانے کے لیے کمپاس %s گھمایا گیا۔ اگر فون سورج کی طرف نہیں تھا تو اسے واپس کریں۔ | सूरज से मिलाने के लिए कंपास %s घुमाया गया। अगर फ़ोन सूरज की ओर नहीं था तो इसे वापस करें। | Inikot ang compass nang %s para tumugma sa araw. Kung hindi nakatutok sa araw ang phone, i-undo ito.
 ألغ تصحيح الشمس | Undo the sun correction | سورج کی درستی واپس کریں | सूरज का सुधार हटाएँ | I-undo ang pagtatama sa araw
+رجّع الأوقات الأصلية | Back to the original times | اصل اوقات پر واپس جائیں | मूल समय पर लौटें | Ibalik ang orihinal na oras
+من البداية | From the start | شروع سے | शुरू से | Mula sa simula
+متأكد؟ اضغط ثاني | Sure? Tap again | یقین ہے؟ پھر دبائیں | पक्का? फिर दबाएँ | Sigurado? I-tap ulit
+كمّل تحت | More below | نیچے مزید ہے | नीचे और है | May kasunod sa ibaba
