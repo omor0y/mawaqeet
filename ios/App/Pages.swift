@@ -5,6 +5,7 @@ import WidgetKit
 struct Root: View {
     @ObservedObject var m: Model
     @Environment(\.colorScheme) private var scheme
+    @State private var ticks = 0
     var body: some View {
         let skin = Skin(m.store, light: scheme == .light)
         ZStack(alignment: .bottom) {
@@ -29,7 +30,7 @@ struct Root: View {
             }
         }.animation(.easeOut(duration: 0.25), value: m.offered || m.asking).sheet(item: $m.over) { o in
             Group { switch o { case .dhikr: DhikrPage(m: m, skin: skin); case .qibla: QiblaPage(m: m, skin: skin); case .adding: Adding(m: m, skin: skin) } }.environment(\.layoutDirection, Words.rtl ? .rightToLeft : .leftToRight)
-        }.environment(\.layoutDirection, Words.rtl ? .rightToLeft : .leftToRight).id(Words.lang.rawValue).background { if !CommandLine.arguments.contains("-nodress") { Dress(mode: m.store.mode) } }.onReceive(Timer.publish(every: 3, on: .main, in: .common).autoconnect()) { _ in let w = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first; NSLog("LOOK mode %d scheme %@ screen %d scene %d windows %@", m.store.mode.rawValue, "\(scheme)", UIScreen.main.traitCollection.userInterfaceStyle.rawValue, w?.traitCollection.userInterfaceStyle.rawValue ?? -1, (w?.windows ?? []).map { "\(type(of: $0)) over \($0.overrideUserInterfaceStyle.rawValue) is \($0.traitCollection.userInterfaceStyle.rawValue) root \($0.rootViewController?.overrideUserInterfaceStyle.rawValue ?? -1)" }.joined(separator: "; ")) }
+        }.environment(\.layoutDirection, Words.rtl ? .rightToLeft : .leftToRight).id(Words.lang.rawValue).background { if !CommandLine.arguments.contains("-nodress") { Dress(mode: m.store.mode) } }.onReceive(Timer.publish(every: 3, on: .main, in: .common).autoconnect()) { _ in let w = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first; if CommandLine.arguments.contains("-then") { ticks += 1; if ticks == 5 { m.change { m.store.mode = .auto } } }; NSLog("LOOK mode %d scheme %@ screen %d scene %d windows %@", m.store.mode.rawValue, "\(scheme)", UIScreen.main.traitCollection.userInterfaceStyle.rawValue, w?.traitCollection.userInterfaceStyle.rawValue ?? -1, (w?.windows ?? []).map { "\(type(of: $0)) over \($0.overrideUserInterfaceStyle.rawValue) is \($0.traitCollection.userInterfaceStyle.rawValue) root \($0.rootViewController?.overrideUserInterfaceStyle.rawValue ?? -1)" }.joined(separator: "; ")) }
     }
 }
 /// Puts the window, with its bars and sheets, into the light or the dark look, or leaves that to the phone.
