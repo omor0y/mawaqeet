@@ -1,14 +1,14 @@
 {
-  "code": 9,
-  "name": "1.5 Beta 4",
+  "code": 10,
+  "name": "1.5 Beta 5",
   "url": "https://github.com/omor0y/mawaqeet/raw/main/beta/Awan-Android.apk",
-  "sha256": "a99dde1062dabe689ab65ef7393ead87614f600c69bb1236232351a7f5d2322d",
+  "sha256": "13a69ed042bfb711ee449d0923eae1b71360106f61e1bd9d08d9c764dcf9fd13",
   "about": {
-    "ar": "اسم جديد: أوان. أزرق هادي وألوان وزينات أكثر، زر للخلفية السوداء مع أي لون، صفحات أبسط، وصفحة تشرح المزايا.",
-    "en": "A new name: Awan. Calm blue, more colors and ornaments, a black background with any color, simpler pages, and a page that explains the features.",
-    "ur": "نیا نام: اوان۔ پرسکون نیلا، مزید رنگ اور سجاوٹ، ہر رنگ کے ساتھ سیاہ پس منظر، آسان صفحات، اور خوبیوں کا صفحہ۔",
-    "hi": "नया नाम: अवान। शांत नीला, ज़्यादा रंग और सजावट, हर रंग के साथ काला बैकग्राउंड, आसान पन्ने, और ख़ूबियों का पन्ना।",
-    "fil": "Bagong pangalan: Awan. Kalmadong asul, mas maraming kulay at palamuti, itim na background sa kahit anong kulay, mas simpleng mga pahina, at pahinang nagpapaliwanag ng mga tampok."
+    "ar": "أذكار صحيحة بمصادرها، بخط كبير وبصوت شيخ. قبلة دقيقة تتأكد منها بالشمس. أذان كامل مع زر إيقاف. وتذكيرات الصيام والجمعة.",
+    "en": "Authentic adhkar with sources, in large type and read aloud. An exact qibla that you can check by the sun. The full adhan with a stop button. Fasting and Friday reminders.",
+    "ur": "حوالوں کے ساتھ صحیح اذکار، بڑے حروف میں اور آواز کے ساتھ۔ درست قبلہ جسے سورج سے جانچ سکتے ہیں۔ بند کرنے کے بٹن کے ساتھ مکمل اذان۔ روزے اور جمعہ کی یاد دہانیاں۔",
+    "hi": "हवालों के साथ सहीह अज़कार, बड़े अक्षरों में और आवाज़ के साथ। सही क़िबला जिसे सूरज से जाँच सकते हैं। बंद करने के बटन के साथ पूरी अज़ान। रोज़े और जुमे की याद।",
+    "fil": "Tunay na adhkar na may pinagmulan, malaki ang titik at may pagbasa. Eksaktong qibla na masusuri sa araw. Buong adhan na may pindutang Ihinto. Mga paalala sa ayuno at Biyernes."
   },
   "ios": {
     "code": 4,

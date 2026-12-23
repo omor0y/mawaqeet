@@ -21,9 +21,12 @@ A light app for the five daily prayers on Android and iPhone: prayer times, widg
 
 - العربية · English · اردو · हिन्दी · Filipino
 - المواقيت على حساب أم القرى · Times by the Umm al-Qura method
+- أذكار من كتب الحديث الستة، ومصدر كل ذكر تحته · Adhkar from the six books of hadith, with the source under each
+- القبلة من مكانك، وتتأكد منها بالشمس · The qibla from where you are, to be checked by the sun
 
 ## المصادر · Sources
 
 - Adhan and iqamah recordings of Makkah and Madinah: Internet Archive, dedicated to the public domain by their uploaders ([1](https://archive.org/details/2ndFeb2011MakkahMaghribAzanBySheikhNaif), [2](https://archive.org/details/12thAug2009MakkahFajrAzan), [3](https://archive.org/details/MadinahAzanByFaisalNoman), [4](https://archive.org/details/MadinahFajrAzan), [5](https://archive.org/details/Iqamah-makkah))
 - Spoken alerts: Piper voices kareem (Arabic), john (English), fasih (Urdu)
-- Font: IBM Plex, SIL Open Font License
+- Adhkar: texts from Bukhari, Muslim, Abu Dawud, Tirmidhi, Nasai and Ibn Majah. Read aloud by Hamad ad-Durayhim, [Hisn al-Muslim, IslamHouse.com](https://islamhouse.com/ar/audios/263352/)
+- Fonts: IBM Plex, SIL Open Font License. Awan Naskh, trimmed from a font of SIL Global, SIL Open Font License
