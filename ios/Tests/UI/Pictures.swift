@@ -34,7 +34,9 @@ final class Pictures: XCTestCase {
     func test5Dhikr() {
         let a = start(["-demo", "-lang", "1"]); sleep(2); shot("doors"); find(a.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Morning adhkar'")).firstMatch, a).tap(); sleep(2); shot("dhikr_open")
         let left = { (v: String) in a.buttons.matching(NSPredicate(format: "value == %@", v)).firstMatch }
-        XCTAssertTrue(left("3 left").waitForExistence(timeout: 8)); left("3 left").tap(); sleep(1); left("2 left").tap(); sleep(1); shot("dhikr_two"); left("1 left").tap(); XCTAssertTrue(a.staticTexts["2 of 10"].waitForExistence(timeout: 6), "the next page comes by itself")
+        XCTAssertTrue(left("3 left").waitForExistence(timeout: 8))
+        let press = { a.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6)).tap() }   // on the words, wherever the button ends
+        press(); XCTAssertTrue(left("2 left").waitForExistence(timeout: 6), "the first press counts"); shot("dhikr_one"); a.swipeUp(); sleep(2); shot("dhikr_low"); press(); XCTAssertTrue(left("1 left").waitForExistence(timeout: 6), "and the second, after scrolling"); shot("dhikr_two"); press(); XCTAssertTrue(a.staticTexts["2 of 10"].waitForExistence(timeout: 6), "the next page comes by itself")
         a.swipeRight(); XCTAssertTrue(a.staticTexts["1 of 10"].waitForExistence(timeout: 6), "a sweep leads back"); sleep(1); shot("dhikr_done"); XCTAssertTrue(left("Said in full").exists)
         find(a.buttons["Repeat"].firstMatch, a).tap(); sleep(1); XCTAssertTrue(left("3 left").exists, "it can be said again"); a.swipeLeft(); XCTAssertTrue(a.staticTexts["2 of 10"].waitForExistence(timeout: 6), "a sweep leads on"); sleep(1); shot("dhikr_next")
         a.swipeDown(velocity: .fast); sleep(2); a.buttons["Larger text"].tap(); a.buttons["Larger text"].tap(); sleep(1); shot("dhikr_large"); a.buttons["Smaller text"].tap(); a.buttons["Smaller text"].tap()

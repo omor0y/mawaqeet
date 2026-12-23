@@ -34,6 +34,7 @@ jobs:
       matrix:
         os: [macos-15]
         part: [first, pages, widget]
+        include: [{ os: macos-26-intel, part: pages }, { os: macos-26-intel, part: first }]   # these machines are free sooner
     steps:
       - uses: actions/checkout@v5
       - run: curl -sSL "$XCODEGEN" -o /tmp/x.zip && unzip -q /tmp/x.zip -d /tmp && cd ios && /tmp/xcodegen/bin/xcodegen

@@ -55,13 +55,17 @@ struct DhikrList: View {
     @State private var at = 0
     @State private var ahead = true
     @State private var pull = CGFloat(0)
-    @State private var swept = false
+    /// True while a finger draws the page aside. (The phone sets it back by itself, also when the scrolling takes the finger over and the sweep never ends.)
+    @GestureState private var sweeping = false
+    @State private var swept = Date.distantPast
     @State private var calm = Date.distantPast
     /// The dhikr that is said, but still heard: the page turns when the recording ends.
     @State private var waits: Int?
     static let sizes: [CGFloat] = [21, 24, 28, 32, 37, 43, 50]
     private var items: [Adhkar.Item] { Adhkar.lists[list] }
     private var all: Bool { !said.isEmpty && Adhkar.done(list, said) == items.count }
+    /// A press is a press, not the end of a sweep.
+    private var still: Bool { !sweeping && Date().timeIntervalSince(swept) > 0.15 }
     private func left(_ i: Int) -> Int { items[i].times - (i < said.count ? said[i] : 0) }
     private var before: Int? { at > 0 ? at - 1 : nil }
     private var after: Int? { if at >= items.count { return nil }; if at + 1 < items.count { return at + 1 }; if all { return items.count }; let n = Adhkar.next(list, said, at); return n == at ? nil : n }
@@ -72,7 +76,7 @@ struct DhikrList: View {
     }
     private func keep() { m.objectWillChange.send(); m.store.dhikr(list, [stamp] + said) }
     private func tap(_ i: Int) {
-        guard i == at, i < said.count, !swept, Date() > calm else { return }
+        guard i == at, i < said.count, still, Date() > calm else { return }
         if left(i) <= 0 { said[i] = 0 }   // said already: it begins again
         said[i] += 1; keep()
         guard left(i) == 0 else { UIImpactFeedbackGenerator(style: .light).impactOccurred(); return }
@@ -94,7 +98,7 @@ struct DhikrList: View {
     }
     private func voice(_ x: Adhkar.Item) -> some View {
         let on = m.playing == "voice\(x.text)"
-        return Button { if !swept { m.hear(x) } } label: { Image(systemName: on ? "stop.fill" : "play.fill").font(.headline).foregroundColor(.white).frame(width: 48, height: 48).background(Circle().fill(skin.chip.color)).contentShape(Circle()) }.buttonStyle(.plain).accessibilityLabel(Words.t(on ? "وقّف" : "استمع")).padding(14)
+        return Button { if still { m.hear(x) } } label: { Image(systemName: on ? "stop.fill" : "play.fill").font(.headline).foregroundColor(.white).frame(width: 48, height: 48).background(Circle().fill(skin.chip.color)).contentShape(Circle()) }.buttonStyle(.plain).accessibilityLabel(Words.t(on ? "وقّف" : "استمع")).padding(14)
     }
     private func card(_ i: Int) -> some View {
         let x = items[i], n = max(0, left(i))
@@ -112,17 +116,20 @@ struct DhikrList: View {
             }.padding(18).frame(maxWidth: .infinity, minHeight: UIScreen.main.bounds.height * 0.42, alignment: .topLeading).contentShape(Rectangle()).pane(skin, 24)
         }.buttonStyle(.plain).accessibilityElement(children: .ignore).accessibilityLabel(x.words).accessibilityValue(n == 0 ? Words.t("قلته كامل") : Words.t("باقي %d", ["\(n)"])).accessibilityAddTraits(.isButton)
             .overlay(alignment: .bottomLeading) { if x.voice != nil { voice(x) } }
-            .overlay(alignment: .bottomTrailing) { if n == 0 { Button { if !swept && Date() > calm { waits = nil; said[i] = 0; keep() } } label: { Text(verbatim: Words.t("أعده")).font(.subheadline.weight(.semibold)).foregroundColor(.white).padding(.horizontal, 16).frame(minHeight: 46).background(Capsule().fill(skin.chip.color)).contentShape(Capsule()) }.buttonStyle(.plain).padding(16) } }
+            .overlay(alignment: .bottomTrailing) { if n == 0 { Button { if still && Date() > calm { waits = nil; said[i] = 0; keep() } } label: { Text(verbatim: Words.t("أعده")).font(.subheadline.weight(.semibold)).foregroundColor(.white).padding(.horizontal, 16).frame(minHeight: 46).background(Capsule().fill(skin.chip.color)).contentShape(Capsule()) }.buttonStyle(.plain).padding(16) } }
     }
     private var bars: some View {
         HStack(spacing: 4) { ForEach(items.indices, id: \.self) { i in Capsule().fill(left(i) <= 0 ? skin.accent.color : i == at ? .white : .white.opacity(0.22)).frame(height: i == at ? 8 : 5) } }.frame(height: 8).padding(.horizontal, 6).accessibilityHidden(true)
     }
+    private func aside(_ g: DragGesture.Value) -> Bool { abs(g.translation.width) > 1.5 * abs(g.translation.height) }
     private var sweep: some Gesture {
         DragGesture(minimumDistance: 18, coordinateSpace: .global)
-            .onChanged { g in if swept || abs(g.translation.width) > 1.5 * abs(g.translation.height) { swept = true; pull = g.translation.width * 0.5 } }
+            .updating($sweeping) { g, on, _ in if aside(g) { on = true } }
+            .onChanged { g in if sweeping || aside(g) { pull = g.translation.width * 0.5 } }
             .onEnded { g in
-                let w = g.translation.width; if swept && abs(w) > 56 { turn(Words.rtl == (w > 0) ? after : before) }
-                withAnimation(.easeOut(duration: 0.2)) { pull = 0 }; DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { swept = false }
+                let w = g.translation.width; guard pull != 0 || aside(g) else { return }
+                swept = Date(); if abs(w) > 56 { turn(Words.rtl == (w > 0) ? after : before) }
+                withAnimation(.easeOut(duration: 0.2)) { pull = 0 }
             }
     }
     var body: some View {
@@ -139,7 +146,7 @@ struct DhikrList: View {
                     Chip(skin: skin, text: Words.t("التالي")) { turn(after) }.opacity(after == nil ? 0.35 : 1).disabled(after == nil)
                 }.fixedSize(horizontal: false, vertical: true)
                 if Adhkar.done(list, said) == 0 { Text(verbatim: Words.t("اضغط الذكر كل ما قلته، واسحب يمين أو يسار للتقليب")).font(.footnote).foregroundColor(skin.soft.color).multilineTextAlignment(.center).frame(maxWidth: .infinity) }
-            }.simultaneousGesture(sweep).onChange(of: at) { _ in p.scrollTo("head", anchor: .top) }
+            }.simultaneousGesture(sweep).onChange(of: at) { _ in p.scrollTo("head", anchor: .top) }.onChange(of: sweeping) { on in if !on { swept = Date(); withAnimation(.easeOut(duration: 0.2)) { pull = 0 } } }
         }
         .onAppear { let t = m.store.times(); stamp = Adhkar.stamp(list, t, t.now(Demo.now)); said = Adhkar.said(m.store, list, stamp); at = Adhkar.next(list, said, -1) }
         .onChange(of: m.playing) { v in if v == nil, let i = waits { waits = nil; if at == i { turn(Adhkar.next(list, said, i)) } } }
