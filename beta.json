@@ -11,15 +11,15 @@
     "fil": "Banayad na paalala kapag naka-off ang mga alerto, at ayos sa update window pagbukas."
   },
   "ios": {
-    "code": 1,
-    "name": "1.0 Beta 1",
-    "url": "https://github.com/omor0y/mawaqeet/raw/main/beta/Mawaqeet-iPhone-1.0-beta1.ipa",
+    "code": 2,
+    "name": "1.0 Beta 2",
+    "url": "https://github.com/omor0y/mawaqeet/raw/main/beta/Mawaqeet-iPhone-1.0-beta2.ipa",
     "about": {
-      "ar": "أول نسخة للآيفون.",
-      "en": "The first version for iPhone.",
-      "ur": "آئی فون کا پہلا ورژن۔",
-      "hi": "आईफ़ोन के लिए पहला संस्करण।",
-      "fil": "Unang bersyon para sa iPhone."
+      "ar": "زر إيقاف أوضح للأذان مثل المنبّه، واسم الصلاة ما ينقطع فيه.",
+      "en": "A clearer stop button for the adhan as an alarm, and the prayer's name is no longer cut.",
+      "ur": "اذان کے الارم میں روکنے کا واضح بٹن، اور نماز کا نام اب نہیں کٹتا۔",
+      "hi": "अज़ान के अलार्म में रोकने का साफ़ बटन, और नमाज़ का नाम अब नहीं कटता।",
+      "fil": "Mas malinaw na stop button sa adhan bilang alarm, at hindi na napuputol ang pangalan ng dasal."
     }
   }
 }
