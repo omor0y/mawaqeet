@@ -55,7 +55,7 @@ enum Alarms {
     #if canImport(AlarmKit)
     @available(iOS 26.0, *) @discardableResult @MainActor private static func ring(_ id: UUID, _ a: Alert, _ at: Date, _ s: Store) async -> Bool {
         let stop = AlarmButton(text: LocalizedStringResource(stringLiteral: Words.t("وقّف")), textColor: .white, systemImageName: "stop.fill")
-        let look = AlarmAttributes<Ringing>(presentation: AlarmPresentation(alert: AlarmPresentation.Alert(title: LocalizedStringResource(stringLiteral: a.title), stopButton: stop)), metadata: Ringing(title: a.title, stop: Words.t("وقّف")), tintColor: Skin(s).accent.color)
+        let look = AlarmAttributes<Ringing>(presentation: AlarmPresentation(alert: AlarmPresentation.Alert(title: LocalizedStringResource(stringLiteral: a.adhan.name), stopButton: stop)), metadata: Ringing(title: a.title, stop: Words.t("وقّف")), tintColor: Skin(s).accent.color)
         let f = Sounds.fileName(s.sound(a.kind), a.kind, a.adhan)
         return (try? await AlarmManager.shared.schedule(id: id, configuration: .alarm(schedule: .fixed(at), attributes: look, sound: f.map { .named($0) } ?? .default))) != nil
     }
