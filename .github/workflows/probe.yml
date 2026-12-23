@@ -1,0 +1,29 @@
+name: Probe
+on: { push: { branches: [probe] } }
+permissions: { contents: write }
+jobs:
+  look:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { os: [macos-15, macos-26-intel] } }
+    steps:
+      - uses: actions/checkout@v5
+      - run: curl -sSL https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip -o /tmp/x.zip && unzip -q /tmp/x.zip -d /tmp && cd ios && /tmp/xcodegen/bin/xcodegen
+      - run: |
+          cd ios
+          xcodebuild -version | head -1 | grep -q "Xcode 1" && sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"; xcodebuild -version
+          D=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; r=[(k,x['udid']) for k in sorted(d) if 'iOS-26' in k for x in d[k] if x['name'] in ('iPhone 17','iPhone 16')]; print(r[-1][1])")
+          xcrun simctl boot $D & 
+          xcodebuild build -project Mawaqeet.xcodeproj -scheme Mawaqeet -destination "id=$D" -derivedDataPath sim CODE_SIGN_IDENTITY=- SWIFT_ACTIVE_COMPILATION_CONDITIONS=DEBUG 2>&1 | grep -E "error:|BUILD"
+          xcrun simctl bootstatus $D -b | tail -1
+          xcrun simctl install $D sim/Build/Products/Debug-iphonesimulator/Mawaqeet.app
+          mkdir -p keep; s() { xcrun simctl io $D screenshot /tmp/$1.png >/dev/null 2>&1; sips -Z 700 -s format jpeg /tmp/$1.png --out keep/$1.jpg >/dev/null; echo "SHOT $1 $(date -u +%T) $(xcrun simctl ui $D appearance)"; }
+          run() { xcrun simctl launch --terminate-running-process $D "$@"; sleep 15; }
+          xcrun simctl ui $D appearance light; run com.mawaqeet.app -demo -mode 0 -lang 0; s a_light
+          xcrun simctl ui $D appearance dark; sleep 8; s b_turned_dark
+          run com.mawaqeet.app -demo -mode 0 -lang 0; s c_new_dark
+          run com.mawaqeet.app -demo -mode 0 -lang 0 -nodress; s d_nodress_dark
+          run com.apple.Preferences; s e_settings_dark
+          xcrun simctl ui $D appearance light; sleep 8; s f_settings_light
+          xcrun simctl spawn $D log show --last 5m --style compact --predicate 'process == "Mawaqeet"' | grep "LOOK " | cut -c1-300 | tee keep/log.txt
+          cd keep && git init -q -b build && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Probe $GITHUB_SHA" && git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "build:build-probe-${{ matrix.os }}"
