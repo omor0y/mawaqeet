@@ -1,14 +1,14 @@
 {
-  "code": 8,
-  "name": "1.5 Beta 3",
-  "url": "https://github.com/omor0y/mawaqeet/raw/main/beta/Mawaqeet-1.5-beta3.apk",
-  "sha256": "0518a39142580ea19a89d18d6f8634204059b02b6ab9740b5a99393282451f4d",
+  "code": 9,
+  "name": "1.5 Beta 4",
+  "url": "https://github.com/omor0y/mawaqeet/raw/main/beta/Awan-1.5-beta4.apk",
+  "sha256": "a99dde1062dabe689ab65ef7393ead87614f600c69bb1236232351a7f5d2322d",
   "about": {
-    "ar": "تذكير خفيف إذا كانت التنبيهات مقفولة، وإصلاح نافذة التحديث اللي تطلع أول ما ينفتح التطبيق.",
-    "en": "A gentle reminder when alerts are off, and a fix for the update window that comes up at opening.",
-    "ur": "اطلاعات بند ہوں تو ہلکی یاد دہانی، اور کھلتے وقت آنے والی اپ ڈیٹ ونڈو کی درستی۔",
-    "hi": "सूचनाएँ बंद हों तो हल्की याद, और खुलते वक़्त आने वाली अपडेट विंडो ठीक।",
-    "fil": "Banayad na paalala kapag naka-off ang mga alerto, at ayos sa update window pagbukas."
+    "ar": "اسم جديد: أوان. أزرق هادي وألوان وزينات أكثر، زر للخلفية السوداء مع أي لون، صفحات أبسط، وصفحة تشرح المزايا.",
+    "en": "A new name: Awan. Calm blue, more colors and ornaments, a black background with any color, simpler pages, and a page that explains the features.",
+    "ur": "نیا نام: اوان۔ پرسکون نیلا، مزید رنگ اور سجاوٹ، ہر رنگ کے ساتھ سیاہ پس منظر، آسان صفحات، اور خوبیوں کا صفحہ۔",
+    "hi": "नया नाम: अवान। शांत नीला, ज़्यादा रंग और सजावट, हर रंग के साथ काला बैकग्राउंड, आसान पन्ने, और ख़ूबियों का पन्ना।",
+    "fil": "Bagong pangalan: Awan. Kalmadong asul, mas maraming kulay at palamuti, itim na background sa kahit anong kulay, mas simpleng mga pahina, at pahinang nagpapaliwanag ng mga tampok."
   },
   "ios": {
     "code": 3,
