@@ -45,7 +45,9 @@ final class Pictures: XCTestCase {
         let b = start(["-demo", "-lang", "0", "-dhikr", "2"]); XCTAssertTrue(b.staticTexts["1 من 11"].waitForExistence(timeout: 10)); b.swipeRight(); XCTAssertTrue(b.staticTexts["2 من 11"].waitForExistence(timeout: 6), "in Arabic the next page comes from the left"); sleep(1); shot("dhikr_ar")
     }
     private func find(_ e: XCUIElement, _ a: XCUIApplication, down: Bool = false) -> XCUIElement {
-        for i in 0..<14 where !e.exists || !e.isHittable || e.frame.maxY > a.frame.maxY - 100 || e.frame.minY < 90 { (i < 7) == down ? a.swipeDown(velocity: .slow) : a.swipeUp(velocity: .slow) }
+        // Room for the bar at the foot, where there is one. (Else a button at the end of a sheet never counts as found, the page is pushed back, and the press falls on a page that still moves.)
+        let bar = a.tabBars.firstMatch, low: CGFloat = bar.exists && bar.isHittable ? 100 : 24
+        for i in 0..<14 where !e.exists || !e.isHittable || e.frame.maxY > a.frame.maxY - low || e.frame.minY < 90 { (i < 7) == down ? a.swipeDown(velocity: .slow) : a.swipeUp(velocity: .slow) }
         return e
     }
     /// The real widget on the Home Screen, added as a person does.
