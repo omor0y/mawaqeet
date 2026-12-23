@@ -1,14 +1,14 @@
 {
-  "code": 17,
-  "name": "1.5 Beta 12",
+  "code": 18,
+  "name": "1.5 Beta 13",
   "url": "https://github.com/omor0y/mawaqeet/raw/4712e2c3c950e38e43a67a206336cae5d6798021/beta/Awan-Android.apk",
-  "sha256": "01c381f241ec1f95dd78eaccdc69d39fa6898204e506d0a04aa229035ce92845",
+  "sha256": "8ac0d18bf2cf1abfc4ec3d11a3159a6b111f0a258f4974707d8e86175bb69c2e",
   "about": {
-    "ar": "المنبّه صار لصلوات تختارها، مثل الفجر بس، والباقي تنبيه عادي. أصوات جديدة: نغمات أوضح، ونغمة جوالك نفسها، وصوتين جداد يقولون اسم الصلاة. وصوت كل تنبيه تختاره من أول إعداد. وزر التحديث صار أقوى، ويوريك السبب إذا ما زبط.",
-    "en": "The alarm can be for chosen prayers, such as Fajr alone; the others stay ordinary alerts. New sounds: clearer tones, your phone’s own sound, and two more voices that name the prayer. Each alert’s sound can be chosen in the first setup. Updating is sturdier, and says why if it fails.",
-    "ur": "الارم اب صرف منتخب نمازوں کے لیے ہو سکتا ہے، جیسے صرف فجر، باقی عام اطلاع۔ نئی آوازیں: زیادہ واضح ٹونز، آپ کے فون کی اپنی ٹون، اور نماز کا نام بولنے والی دو نئی آوازیں۔ ہر اطلاع کی آواز پہلی ترتیب ہی میں چنیں۔ اپ ڈیٹ زیادہ مضبوط ہے، اور ناکام ہو تو وجہ بتاتی ہے۔",
-    "hi": "अलार्म अब चुनी हुई नमाज़ों के लिए हो सकता है, जैसे सिर्फ़ फ़ज्र, बाक़ी आम सूचना। नई आवाज़ें: ज़्यादा साफ़ टोन, आपके फ़ोन की अपनी टोन, और नमाज़ का नाम बोलने वाली दो नई आवाज़ें। हर सूचना की आवाज़ पहली सेटिंग में ही चुनें। अपडेट ज़्यादा मज़बूत है, और न हो तो वजह बताता है।",
-    "fil": "Maaaring alarm para lang sa mga piling dasal, gaya ng Fajr, at karaniwang alerto ang iba. Mga bagong tunog: mas malinaw na tono, ang sariling tunog ng phone mo, at dalawa pang boses na nagsasabi ng dasal. Mapipili ang tunog ng bawat alerto sa unang setup. Mas matibay ang pag-update, at sinasabi kung bakit kapag pumalya."
+    "ar": "القبلة تهز لك الجوال أول ما توجّه لها، حتى لو البوصلة مو مضبوطة تماماً. و«كم مضى على الصلاة» صار في الودجات اللي ما كانت فيها. المنبّه صار لصلوات تختارها، مثل الفجر بس، والباقي تنبيه عادي.",
+    "en": "The phone vibrates again when it points at the qibla, even if the compass is a little off. And the time since the last prayer is now in the widgets that lacked it. The alarm can be for chosen prayers, such as Fajr alone; the others stay ordinary alerts.",
+    "ur": "قبلہ کی طرف رخ کرتے ہی فون تھرتھراتا ہے، چاہے کمپاس بالکل درست نہ ہو۔ اور پچھلی نماز کو کتنا وقت گزرا، اب ان ویجٹس میں بھی ہے جن میں نہیں تھا۔ الارم اب صرف منتخب نمازوں کے لیے ہو سکتا ہے، جیسے صرف فجر، باقی عام اطلاع۔",
+    "hi": "क़िबले की ओर होते ही फ़ोन थरथराता है, चाहे कम्पास पूरी तरह सही न हो। और पिछली नमाज़ को कितना समय हुआ, अब उन विजेट में भी है जिनमें नहीं था। अलार्म अब चुनी हुई नमाज़ों के लिए हो सकता है, जैसे सिर्फ़ फ़ज्र, बाक़ी आम सूचना।",
+    "fil": "Nagvi-vibrate muli ang phone kapag nakaharap sa qibla, kahit hindi gaanong tama ang compass. At nasa mga widget na rin na wala pa nito ang oras mula sa huling dasal. Maaaring alarm para lang sa mga piling dasal, gaya ng Fajr, at karaniwang alerto ang iba."
   },
   "ios": {
     "code": 6,
