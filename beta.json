@@ -1,14 +1,14 @@
 {
-  "code": 10,
-  "name": "1.5 Beta 5",
+  "code": 11,
+  "name": "1.5 Beta 6",
   "url": "https://github.com/omor0y/mawaqeet/raw/main/beta/Awan-Android.apk",
-  "sha256": "13a69ed042bfb711ee449d0923eae1b71360106f61e1bd9d08d9c764dcf9fd13",
+  "sha256": "74c348f1be6e08b4ff65529a936917b41ff9fb607aa2de51f481677c3024d97d",
   "about": {
-    "ar": "أذكار صحيحة بمصادرها، بخط كبير وبصوت شيخ. قبلة دقيقة تتأكد منها بالشمس. أذان كامل مع زر إيقاف. وتذكيرات الصيام والجمعة.",
-    "en": "Authentic adhkar with sources, in large type and read aloud. An exact qibla that you can check by the sun. The full adhan with a stop button. Fasting and Friday reminders.",
-    "ur": "حوالوں کے ساتھ صحیح اذکار، بڑے حروف میں اور آواز کے ساتھ۔ درست قبلہ جسے سورج سے جانچ سکتے ہیں۔ بند کرنے کے بٹن کے ساتھ مکمل اذان۔ روزے اور جمعہ کی یاد دہانیاں۔",
-    "hi": "हवालों के साथ सहीह अज़कार, बड़े अक्षरों में और आवाज़ के साथ। सही क़िबला जिसे सूरज से जाँच सकते हैं। बंद करने के बटन के साथ पूरी अज़ान। रोज़े और जुमे की याद।",
-    "fil": "Tunay na adhkar na may pinagmulan, malaki ang titik at may pagbasa. Eksaktong qibla na masusuri sa araw. Buong adhan na may pindutang Ihinto. Mga paalala sa ayuno at Biyernes."
+    "ar": "أذكار صحيحة بمصادرها، بخط كبير وبصوت شيخ. قبلة دقيقة تتأكد منها بالشمس. أذان كامل مع زر إيقاف. وتذكيرات الصيام والجمعة. و27 أيقونة تختار منها.",
+    "en": "Authentic adhkar with sources, in large type and read aloud. An exact qibla that you can check by the sun. The full adhan with a stop button. Fasting and Friday reminders. And 27 app icons to choose from.",
+    "ur": "حوالوں کے ساتھ صحیح اذکار، بڑے حروف میں اور آواز کے ساتھ۔ درست قبلہ جسے سورج سے جانچ سکتے ہیں۔ بند کرنے کے بٹن کے ساتھ مکمل اذان۔ روزے اور جمعہ کی یاد دہانیاں۔ اور چننے کے لیے 27 آئیکن۔",
+    "hi": "हवालों के साथ सहीह अज़कार, बड़े अक्षरों में और आवाज़ के साथ। सही क़िबला जिसे सूरज से जाँच सकते हैं। बंद करने के बटन के साथ पूरी अज़ान। रोज़े और जुमे की याद। और चुनने के लिए 27 आइकन।",
+    "fil": "Tunay na adhkar na may pinagmulan, malaki ang titik at may pagbasa. Eksaktong qibla na masusuri sa araw. Buong adhan na may pindutang Ihinto. Mga paalala sa ayuno at Biyernes. At 27 na icon na mapagpipilian."
   },
   "ios": {
     "code": 4,
