@@ -42,6 +42,16 @@ struct Gone: View {
         Text(timerInterval: f.n.prev.at...max(f.n.prev.at.addingTimeInterval(1), f.n.next.at), countsDown: false).font(.system(size: size, weight: .bold)).monospacedDigit().foregroundColor(color).multilineTextAlignment(align).lineLimit(1).minimumScaleFactor(0.5)
     }
 }
+/// How long ago the last adhan was, with its name before it. A running text takes all the room that it gets, so it is given its own width.
+struct Since: View {
+    let f: Face; var size = CGFloat(12), long = false, apart = false; var words: Color?, number: Color?
+    var body: some View {
+        HStack(spacing: 5) {
+            Line(Words.t(long ? "مضى على %s" : "منذ %s", f.n.prev.name), size, words ?? f.soft); if apart { Spacer(minLength: 0) }
+            Gone(f: f, size: size, color: number ?? .white, align: apart ? .trailing : .leading).frame(width: size * 4.15, alignment: apart ? .trailing : .leading)
+        }.accessibilityElement(children: .combine)
+    }
+}
 struct Way: View {
     let f: Face, color: Color
     var body: some View {
@@ -99,17 +109,20 @@ struct Classic: View {
                 .padding(.horizontal, 12).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading).background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(f.second))
         }
     }
+    private func small(_ city: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Line(f.label, 14, f.soft, .semibold)
+            Left(f: f, size: 31, color: .white).padding(.top, 2)
+            Way(f: f, color: f.accent).padding(.top, 4)
+            Since(f: f, apart: true).padding(.top, 5)
+            Spacer(minLength: 4)
+            HStack { Line(f.n.next.name, 15, .white, .semibold); Spacer(minLength: 4); Line(f.t.clock(f.n.next.at), 17, f.accent, .bold).widgetAccentable() }
+            if city { Line(f.place, 11, f.soft).padding(.top, 4) }
+        }
+    }
     var body: some View {
         switch family {
-        case .systemSmall:
-            VStack(alignment: .leading, spacing: 0) {
-                Line(f.label, 14, f.soft, .semibold)
-                Left(f: f, size: 32, color: .white).padding(.top, 4)
-                Way(f: f, color: f.accent).padding(.top, 6)
-                Spacer(minLength: 6)
-                HStack { Line(f.n.next.name, 15, .white, .semibold); Spacer(minLength: 4); Line(f.t.clock(f.n.next.at), 17, f.accent, .bold).widgetAccentable() }
-                Line(f.place, 11, f.soft).padding(.top, 5)
-            }.padding(15)
+        case .systemSmall: ViewThatFits(in: .vertical) { small(true); small(false) }.padding(14)   // the smallest phones have no room for the city
         case .systemMedium:
             VStack(spacing: 7) { Head(f: f); boxes(21).frame(height: 50); Five(f: f) }.padding(13)
         default:
@@ -124,7 +137,7 @@ struct DateFace: View {
     private var date: some View {
         let d = f.t.day(of: f.n.now), h = Times.hijri(d)
         return VStack(alignment: .leading, spacing: 0) {
-            Line(Words.day(Times.weekday(d)), 14, f.accent, .semibold).widgetAccentable()
+            HStack(spacing: 6) { Line(Words.day(Times.weekday(d)), 14, f.accent, .semibold).widgetAccentable(); Spacer(minLength: 0); Line(f.place, 11, f.soft) }
             Line("\(h.day) " + Words.hijri(h.month), 24, .white, .bold).padding(.top, 2)
             Line(Times.gregorianText(d), 12, f.soft).padding(.top, 2)
             Spacer(minLength: 6)
@@ -132,7 +145,7 @@ struct DateFace: View {
                 HStack { Line(f.n.next.name, 14, .white, .semibold); Spacer(minLength: 4); Line(f.t.clock(f.n.next.at), 14, .white, .bold) }
                 Left(f: f, size: 19, color: f.accent)
             }.padding(.horizontal, 10).padding(.vertical, 7).background(RoundedRectangle(cornerRadius: 13, style: .continuous).fill(f.second))
-            Line(f.place, 11, f.soft).padding(.top, 6)
+            Since(f: f, size: 11.5, apart: true).padding(.top, 6)
         }
     }
     var body: some View { if family == .systemSmall { date.padding(14) } else { HStack(spacing: 14) { date.frame(maxWidth: .infinity); Rows(f: f).frame(width: 140) }.padding(14) } }
@@ -164,9 +177,9 @@ struct ArcFace: View {
     }
     var body: some View {
         switch family {
-        case .systemSmall: ZStack(alignment: .bottom) { Arc(f: f).frame(height: 76); inside(24, 12).padding(.horizontal, 20) }.frame(maxHeight: .infinity).padding(12)
-        case .systemMedium: HStack(spacing: 12) { ZStack(alignment: .bottom) { Arc(f: f).frame(height: 92); inside(25, 12).padding(.horizontal, 26) }.frame(maxWidth: .infinity, maxHeight: .infinity); Rows(f: f).frame(width: 128) }.padding(13)
-        default: VStack(spacing: 10) { Head(f: f, size: 14); ZStack(alignment: .bottom) { Arc(f: f); inside(38, 15).padding(.horizontal, 50) }; Five(f: f, name: 13, time: 16).frame(height: 62); Extras(f: f) }.padding(16)
+        case .systemSmall: VStack(spacing: 8) { ZStack(alignment: .bottom) { Arc(f: f).frame(height: 76); inside(24, 12).padding(.horizontal, 20) }; Since(f: f) }.frame(maxHeight: .infinity).padding(12)
+        case .systemMedium: HStack(spacing: 12) { VStack(spacing: 7) { ZStack(alignment: .bottom) { Arc(f: f).frame(height: 92); inside(25, 12).padding(.horizontal, 26) }; Since(f: f, long: true) }.frame(maxWidth: .infinity, maxHeight: .infinity); Rows(f: f).frame(width: 128) }.padding(13)
+        default: VStack(spacing: 10) { Head(f: f, size: 14); ZStack(alignment: .bottom) { Arc(f: f); inside(38, 15).padding(.horizontal, 50) }; Since(f: f, size: 14, long: true); Five(f: f, name: 13, time: 16).frame(height: 62); Extras(f: f) }.padding(16)
         }
     }
 }
@@ -186,7 +199,7 @@ struct Flower: View {
     var body: some View {
         ZStack {
             Petals().fill(f.main).widgetAccentable()
-            VStack(spacing: 2) { Line(f.label, 13, f.softMain, .semibold); Left(f: f, size: 27, color: f.onMain, align: .center); Line(f.t.clock(f.n.next.at, half: true), 13, f.softMain) }.padding(.horizontal, 20)
+            VStack(spacing: 2) { Line(f.label, 13, f.softMain, .semibold).padding(.horizontal, 8); Left(f: f, size: 26, color: f.onMain, align: .center); Line(f.t.clock(f.n.next.at, half: true), 12, f.softMain); Since(f: f, size: 10.5, words: f.softMain, number: f.onMain).padding(.top, 1) }.padding(.horizontal, 20)
         }.padding(7)
     }
 }
@@ -233,11 +246,16 @@ struct LockThree: View {
         } }
     }
 }
+/// The time since the last adhan where there is no room for its name.
+struct Passed: View {
+    let f: Face; var size = CGFloat(12)
+    var body: some View { HStack(spacing: 3) { Line(Words.t("مضى"), size, .white.opacity(0.75)); Gone(f: f, size: size, color: .white.opacity(0.9)).frame(width: size * 4.15, alignment: .leading) }.fixedSize(horizontal: true, vertical: false) }
+}
 struct LockDate: View {
     let f: Face
     var body: some View {
         let d = f.t.day(of: f.n.now)
-        VStack(alignment: .leading, spacing: 1) { Line(Times.hijriText(d), 15, .white, .semibold).widgetAccentable(); Line(f.n.next.name + "  " + f.t.clock(f.n.next.at, half: true), 15, .white.opacity(0.85)); Left(f: f, size: 19, color: .white) }.frame(maxWidth: .infinity, alignment: .leading)
+        VStack(alignment: .leading, spacing: 1) { Line(Times.hijriText(d), 15, .white, .semibold).widgetAccentable(); Line(f.n.next.name + "  " + f.t.clock(f.n.next.at, half: true), 15, .white.opacity(0.85)); HStack(alignment: .firstTextBaseline, spacing: 4) { Left(f: f, size: 19, color: .white).frame(width: 82, alignment: .leading); Spacer(minLength: 0); Passed(f: f) } }.frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 struct Lock: View {
@@ -253,7 +271,7 @@ struct Lock: View {
             VStack(alignment: .leading, spacing: 1) {
                 HStack { Line(f.label, 14, .white, .semibold).widgetAccentable(); Spacer(minLength: 4); Line(f.t.clock(f.n.next.at), 14, .white.opacity(0.8), .semibold) }
                 Left(f: f, size: 25, color: .white)
-                Way(f: f, color: .white)
+                HStack(spacing: 6) { Passed(f: f); Way(f: f, color: .white) }
             }
         }
     }

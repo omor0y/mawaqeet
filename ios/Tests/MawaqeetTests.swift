@@ -1,5 +1,6 @@
 import AVFoundation
 import SwiftUI
+import WidgetKit
 import XCTest
 @testable import Mawaqeet
 
@@ -147,6 +148,34 @@ final class MawaqeetTests: XCTestCase {
     }
     /// The trigger must ring at exactly this moment, wherever the phone is.
     @MainActor func testTriggers() { let d = Date(timeIntervalSince1970: (Date().timeIntervalSince1970 / 60).rounded() * 60 + 7260); XCTAssertEqual(Model.trigger(d).nextTriggerDate(), d) }
+    /// The needle of the compass against the World Magnetic Model itself, and nothing where the short formula was not made for.
+    func testNeedle() throws {
+        for (la, lo, d) in [(23.52, 46.84, 2.88), (24.71, 46.68, 3.08), (21.42, 39.83, 3.49), (25.2, 55.3, 2.24), (28.4, 36.6, 4.52)] { XCTAssertEqual(try XCTUnwrap(Qibla.needle(la, lo)), d, accuracy: 0.25) }
+        XCTAssertNil(Qibla.needle(51.5, 0)); XCTAssertNil(Qibla.needle(-6, 107))
+    }
+    /// One knock at arriving, none while it trembles there, and one again after turning away.
+    @MainActor func testKnock() {
+        let k = Knock(); XCTAssertEqual([180, 40, 12, 3.4, 2.8, 0.2, 3.6, 2.5, 4.9, 1, 7, 4, 2.9, 180, 1].map { k.at($0) }, [false, false, false, false, true, false, false, false, false, false, false, false, true, false, true])
+    }
+    @MainActor private static func tile<V: View>(_ w: CGFloat, _ h: CGFloat, _ v: V) -> AnyView { AnyView(v.frame(width: w, height: h).background(Color(red: 0.05, green: 0.09, blue: 0.16)).clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous)).words()) }
+    @MainActor private static func column(_ f: Face, _ z: CGFloat) -> AnyView {
+        AnyView(VStack(spacing: 10) { tile(z, z, Classic(f: f, family: .systemSmall)); tile(z, z, DateFace(f: f, family: .systemSmall)); tile(z, z, ArcFace(f: f, family: .systemSmall)); tile(z, z, Flower(f: f)) })
+    }
+    @MainActor private static func wide(_ f: Face) -> AnyView {
+        let lock = HStack(spacing: 10) { tile(160, 72, Lock(f: f, family: .accessoryRectangular)); tile(160, 72, LockDate(f: f)) }
+        return AnyView(VStack(alignment: .leading, spacing: 10) { tile(338, 158, Classic(f: f, family: .systemMedium)); tile(338, 158, DateFace(f: f, family: .systemMedium)); tile(321, 148, ArcFace(f: f, family: .systemMedium)); lock })
+    }
+    /// Every widget as the phone would draw it, for the eye: also in the sizes of the smallest and the largest phones.
+    @MainActor func testFaces() {
+        let s = store()
+        for (l, m) in [(Words.Lang.ar, 620.0), (.ar, 1090), (.fil, 400)] {
+            Words.lang = l; let t = s.times(), now = Date(timeIntervalSince1970: 1_798_096_800 + (m - 620) * 60), f = Face(t: t, n: t.now(now), skin: Skin(style: .glass, hue: 250, k: 0.8, black: false, ornament: 0), place: "حوطة بني تميم"); var bad = [String]()
+            let small = HStack(alignment: .top, spacing: 10) { MawaqeetTests.column(f, 148); MawaqeetTests.column(f, 158); MawaqeetTests.column(f, 170) }
+            let all = VStack(alignment: .leading, spacing: 10) { small; MawaqeetTests.wide(f); MawaqeetTests.tile(338, 354, ArcFace(f: f, family: .systemLarge)) }.padding(12).background(Color(red: 0.35, green: 0.45, blue: 0.3)).environment(\.colorScheme, .dark)
+            let r = ImageRenderer(content: all); r.scale = 2; if let i = r.uiImage { let a = XCTAttachment(image: i); a.name = "faces_\(l.rawValue)_\(Int(m))"; a.lifetime = .keepAlways; add(a) } else { bad.append("\(l)") }; XCTAssertEqual(bad, [])
+        }
+        Words.lang = .ar
+    }
     /// Every sound is there for every prayer and language, and short enough: the system plays its own sound for one of thirty seconds.
     func testSounds() throws {
         let t = store().times(), day = t.of(20811) + [t.of(20812)[1]]

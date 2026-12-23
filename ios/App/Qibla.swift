@@ -24,6 +24,12 @@ enum Qibla {
     /// By how many degrees the direction may be wrong when the place is known only to within so many km.
     static func doubt(_ la: Double, _ lo: Double, _ km: Double) -> Double { asin(min(1, km / max(0.001, far(la, lo)))) * 180 / .pi }
 
+    /// How far the needle of a compass stands from true north in and around Arabia: the World Magnetic Model of 2025, to a quarter of a degree until 2030. Elsewhere the phone itself must say it.
+    static func needle(_ la: Double, _ lo: Double) -> Double? {
+        guard la >= 12, la <= 33, lo >= 34, lo <= 60 else { return nil }
+        let a = la - 23, b = lo - 46, straight = 2.90953 + 0.14801 * a - 0.10916 * b, bent = 0.00139 * a * a + 0.00427 * a * b + 0.00004 * b * b
+        return straight + bent
+    }
     /// The sun's direction and its height over the horizon.
     static func sun(_ la: Double, _ lo: Double, _ at: Date) -> (way: Double, high: Double) {
         let d = at.timeIntervalSince1970 / 86400 - 10957.5, g = 357.529 + 0.98560028 * d, q = 280.459 + 0.98564736 * d, l = q + 1.915 * sin(g) + 0.02 * sin(2 * g), e = 23.439 - 0.00000036 * d
@@ -45,6 +51,8 @@ enum Qibla {
     /// By how much the sun was used to turn the compass. It lasts as long as the page is open, and can be taken back.
     @Published private(set) var turned = 0.0
     @Published var refused = false
+    /// The place that the qibla is worked out for. With it the compass stands on true north even while the phone may not say where it is.
+    var home: (lat: Double, lng: Double)?
     private var offset = 0.0
     private let m = CLLocationManager()
 
@@ -80,7 +88,8 @@ enum Qibla {
         Task { @MainActor in
             let o = (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.interfaceOrientation ?? .portrait
             self.m.headingOrientation = o == .landscapeLeft ? .landscapeRight : o == .landscapeRight ? .landscapeLeft : o == .portraitUpsideDown ? .portraitUpsideDown : .portrait
-            self.take(real >= 0 ? real : plain, real < 0 ? .placeless : off < 0 || off > 25 ? .weak : .good)
+            let turn = real < 0 ? self.home.flatMap { Qibla.needle($0.lat, $0.lng) } : nil
+            self.take(real >= 0 ? real : plain + (turn ?? 0), real < 0 && turn == nil ? .placeless : off < 0 || off > 25 ? .weak : .good)
         }
     }
     nonisolated func locationManager(_ m: CLLocationManager, didUpdateLocations l: [CLLocation]) {
@@ -88,6 +97,19 @@ enum Qibla {
         Task { @MainActor in if self.spot == nil || s.km < self.spot!.km || Store.far(s.lat, s.lng, self.spot!.lat, self.spot!.lng) > 0.2 { self.spot = s } }
     }
     nonisolated func locationManager(_ m: CLLocationManager, didFailWithError e: Error) {}
+}
+
+/// A knock in the hand once the phone points at the qibla. It comes again only after the phone was turned away, not with every tremble at the edge.
+@MainActor final class Knock {
+    private(set) var on = false
+    private let done = UINotificationFeedbackGenerator(), hard = UIImpactFeedbackGenerator(style: .heavy); private var warm = Date.distantPast
+    /// How far off it is, in degrees. True at the moment of arriving.
+    @discardableResult func at(_ off: Double) -> Bool {
+        if on { if off > 5 { on = false }; return false }
+        if off < 25, Date().timeIntervalSince(warm) > 1 { warm = Date(); done.prepare(); hard.prepare() }
+        guard off < 3 else { return false }
+        on = true; hard.impactOccurred(intensity: 1); done.notificationOccurred(.success); return true
+    }
 }
 
 /// The Kaaba and the sun stand on the dial where they really are, and it turns with the phone.
@@ -130,6 +152,7 @@ struct Dial: View {
 struct QiblaPage: View {
     @ObservedObject var m: Model; let skin: Skin
     @StateObject private var c = Compass()
+    @State private var knock = Knock()
     /// The sun and the compass are so far apart that the person is asked first.
     @State private var doubt: Double?
     private struct Base { let lat: Double, lng: Double, km: Double, own: Bool }
@@ -140,7 +163,7 @@ struct QiblaPage: View {
     private func place(_ title: String, _ about: String, _ button: Bool = true) -> some View {
         Card(skin: skin, title: title, about: about) { if button { Chip(skin: skin, text: Words.t("استخدم موقعي الحالي"), on: true) { c.ask() } }; if c.refused { Text(verbatim: Words.t("القبلة تحتاج إذن الموقع من إعدادات التطبيق")).font(.footnote).foregroundColor(skin.soft.color); Chip(skin: skin, text: Words.t("افتح الإعدادات")) { UIApplication.shared.open(URL(string: UIApplication.openSettingsURLString)!) } } }
     }
-    private func big(_ d: Double, _ there: Bool) -> String { !c.known ? Words.t(c.state == .none ? "اضبطها بالشمس" : "حرّك الجوال شوي") : there ? Words.t("هذي القبلة") : Words.t(d > 0 ? "لف يمين %s" : "لف يسار %s", "\u{200E}\(Int(abs(d).rounded()))°") }
+    private func big(_ d: Double, _ there: Bool) -> String { !c.known ? Words.t(c.state == .none ? "اضبطها بالشمس" : "حرّك الجوال شوي") : there ? Words.t("هذي القبلة") : abs(d) < 3 ? Words.t("هنا تقريباً") : Words.t(d > 0 ? "لف يمين %s" : "لف يسار %s", "\u{200E}\(Int(abs(d).rounded()))°") }
     private var small: String {
         if c.bySun { return "مضبوطة بالشمس. خل الجوال مسطّح." }
         switch c.state {
@@ -172,7 +195,7 @@ struct QiblaPage: View {
                 Chip(skin: skin, text: Words.t("ألغ تصحيح الشمس")) { withAnimation(.easeOut(duration: 0.25)) { c.back() } }
             }
             if c.state == .placeless && !c.bySun { Chip(skin: skin, text: Words.t("استخدم موقعي الحالي"), on: true) { c.ask() } }
-        }.padding(18).frame(maxWidth: .infinity).pane(skin).onChange(of: there) { if $0 { UINotificationFeedbackGenerator().notificationOccurred(.success) } }
+        }.padding(18).frame(maxWidth: .infinity).pane(skin).onChange(of: c.heading) { h in knock.at(h != nil && c.known ? abs(Qibla.apart(Qibla.turn(h ?? 0), kaaba)) : 180) }
         sunny(b, kaaba, sun)
         Card(skin: skin) { HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 5) {
@@ -188,6 +211,6 @@ struct QiblaPage: View {
                 else if b.own && Qibla.far(b.lat, b.lng) < 0.4 { place("أنت عند الكعبة", "استقبلها مباشرة.", false) }
                 else { place("نحتاج موقعك بالضبط", b.own ? "الموقع اللي وصلنا تقريبي، وأنت قريب من مكة. فعّل «الموقع الدقيق» للتطبيق وجرّب مرة ثانية." : "أنت قريب من مكة، وكم شارع يغيّر اتجاه القبلة. موقعك يبقى في جوالك.") }
             } else { place("حدد موقعك", "عشان نعرف اتجاه القبلة من مكانك. موقعك يبقى في جوالك.") }
-        }.onAppear { c.start() }.onDisappear { c.stop() }
+        }.onAppear { c.home = base.map { ($0.lat, $0.lng) }; c.start() }.onDisappear { c.stop() }
     }
 }

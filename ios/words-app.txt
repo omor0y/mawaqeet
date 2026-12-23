@@ -143,6 +143,7 @@
 اضبطها بالشمس | Set it by the sun | سورج سے درست کریں | सूरज से ठीक करें | Itakda gamit ang araw
 حرّك الجوال شوي | Move your phone a little | فون کو ذرا ہلائیں | फ़ोन को ज़रा हिलाएँ | Igalaw nang kaunti ang telepono
 هذي القبلة | This is the qibla | یہ قبلہ ہے | यह क़िबला है | Ito ang qibla
+هنا تقريباً | About here | تقریباً یہیں | लगभग यहीं | Dito, humigit-kumulang
 لف يمين %s | Turn right %s | دائیں مڑیں %s | दाएँ मुड़ें %s | Lumiko sa kanan %s
 لف يسار %s | Turn left %s | بائیں مڑیں %s | बाएँ मुड़ें %s | Lumiko sa kaliwa %s
 جهازك ما فيه بوصلة. الشمس تكفي: شوف الطريقة تحت. | Your device has no compass. The sun is enough: see below. | آپ کے آلے میں قطب نما نہیں۔ سورج کافی ہے: نیچے دیکھیں۔ | आपके डिवाइस में कंपास नहीं। सूरज काफ़ी है: नीचे देखें। | Walang compass ang device mo. Sapat na ang araw: tingnan sa ibaba.
