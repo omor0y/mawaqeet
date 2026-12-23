@@ -11,15 +11,15 @@
     "fil": "Bagong pangalan: Awan. Kalmadong asul, mas maraming kulay at palamuti, itim na background sa kahit anong kulay, mas simpleng mga pahina, at pahinang nagpapaliwanag ng mga tampok."
   },
   "ios": {
-    "code": 3,
-    "name": "1.0 Beta 3",
-    "url": "https://github.com/omor0y/mawaqeet/raw/main/beta/Awan-iPhone-1.0-beta3.ipa",
+    "code": 4,
+    "name": "1.0 Beta 4",
+    "url": "https://github.com/omor0y/mawaqeet/raw/main/beta/Awan-iPhone.ipa",
     "about": {
-      "ar": "اسم جديد: أوان. الودجت يتبع مدينتك ولونك مع أي متجر، ألوان وزينات أكثر، وصفحات أبسط.",
-      "en": "A new name: Awan. The widget follows your city and color with any store, more colors and ornaments, simpler pages.",
-      "ur": "نیا نام: اوان۔ وجیٹ ہر اسٹور کے ساتھ آپ کے شہر اور رنگ کے مطابق، مزید رنگ اور سجاوٹ، آسان صفحات۔",
-      "hi": "नया नाम: अवान। विजेट हर स्टोर के साथ आपके शहर और रंग के मुताबिक़, ज़्यादा रंग और सजावट, आसान पन्ने।",
-      "fil": "Bagong pangalan: Awan. Sumusunod ang widget sa iyong lungsod at kulay sa kahit anong store, mas maraming kulay at palamuti, mas simpleng mga pahina."
+      "ar": "صفحة تشرح المزايا مع الإعداد الأول، وتلقاها كمان في الإعدادات.",
+      "en": "A page that explains the features at first setup, and in the settings.",
+      "ur": "پہلی سیٹنگ کے ساتھ خوبیوں کا صفحہ، جو ترتیبات میں بھی ملے گا۔",
+      "hi": "पहले सेटअप के साथ ख़ूबियों का पन्ना, जो सेटिंग्स में भी मिलेगा।",
+      "fil": "Pahinang nagpapaliwanag ng mga tampok sa unang setup, at nasa Settings din."
     }
   }
 }
