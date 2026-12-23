@@ -166,7 +166,7 @@ import WidgetKit
 
     // UPDATES
     struct News: Equatable { let code: Int, name: String, url: URL, about: String }
-    static let file = "https://raw.githubusercontent.com/omor0y/mawaqeet/main/version.json", trial = "https://raw.githubusercontent.com/omor0y/mawaqeet/main/beta.json", from = "https://github.com/omor0y/mawaqeet/"
+    static let file = "version.json", trial = "beta.json", from = "https://github.com/omor0y/mawaqeet/"
     static var mine: Int { Int(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "") ?? .max }
     static var version: String { Bundle.main.object(forInfoDictionaryKey: "MawaqeetVersion") as? String ?? "" }
     static func read(_ d: Data?) -> News? {
@@ -183,10 +183,14 @@ import WidgetKit
             if let n = news, asked || !store.waits(n.code) { offered = store.asked }
         } catch { if asked { say("ما قدرت أوصل للتحديث، تأكد من النت وجرب بعدين") } }
     }
-    private static func get(_ s: String) async throws -> Data {
-        var r = URLRequest(url: URL(string: s)!); r.cachePolicy = .reloadIgnoringLocalCacheData; r.timeoutInterval = 15
-        let (d, a) = try await URLSession.shared.data(for: r); guard (a as? HTTPURLResponse)?.statusCode == 200, (try? JSONSerialization.jsonObject(with: d)) != nil else { throw URLError(.badServerResponse) }
-        return d
+    /// The same file in three places: a network that keeps one of them away seldom keeps all.
+    static func places(_ f: String) -> [String] { ["https://raw.githubusercontent.com/omor0y/mawaqeet/main/" + f, "https://api.github.com/repos/omor0y/mawaqeet/contents/" + f + "?ref=main", "https://cdn.jsdelivr.net/gh/omor0y/mawaqeet@main/" + f] }
+    private static func get(_ f: String) async throws -> Data {
+        for u in places(f) {
+            var r = URLRequest(url: URL(string: u)!); r.cachePolicy = .reloadIgnoringLocalCacheData; r.timeoutInterval = 12; r.setValue("application/vnd.github.raw+json", forHTTPHeaderField: "Accept")
+            if let (d, a) = try? await URLSession.shared.data(for: r), (a as? HTTPURLResponse)?.statusCode == 200, read(d) != nil || (try? JSONSerialization.jsonObject(with: d)) is [String: Any] { return d }
+        }
+        throw URLError(.badServerResponse)
     }
     /// A new version comes up over whatever page is open. "Later" keeps it away for a day.
     @Published var offered = false

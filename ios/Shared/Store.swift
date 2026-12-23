@@ -111,7 +111,9 @@ final class Store {
     }
 
     // ALERTS
-    var asked: Bool { get { bool("asked", false) } set { if newValue { lang = lang }; set("asked", newValue) } }
+    var asked: Bool { get { bool("asked", false) } set { if newValue { lang = lang; if !asked { set("fresh", true) } }; set("asked", newValue) } }
+    /// Installed since the alerts sound differently at first. Who had the app before hears what he always heard.
+    private var fresh: Bool { bool("fresh", !asked) }
     func runs(_ k: Alert.Kind) -> Bool { bool("runs\(k.rawValue)", k != .iqama) }
     func runs(_ k: Alert.Kind, _ v: Bool) { set("runs\(k.rawValue)", v) }
     func on(_ k: Alert.Kind, _ i: Int) -> Bool { bool("on\(k.rawValue)_\(i)", true) }
@@ -124,7 +126,7 @@ final class Store {
     func gap(_ k: Alert.Kind, _ i: Int, _ v: Int) { let r = [1...90, -60...60, 1...90, 1...45][k.rawValue]; set("gap\(k.rawValue)_\(i)", max(r.lowerBound, min(r.upperBound, v))) }
     /// Minutes from the adhan to the alert: below zero is before it.
     func at(_ k: Alert.Kind, _ i: Int) -> Int { k == .before ? -gap(k, i) : k == .near ? max(1, gap(.iqama, i) - gap(.near, i)) : gap(k, i) }
-    func sound(_ k: Alert.Kind) -> String { p.string(forKey: key("sound\(k.rawValue)")) ?? Sounds.first(k) }
+    func sound(_ k: Alert.Kind) -> String { p.string(forKey: key("sound\(k.rawValue)")) ?? (fresh ? Sounds.first(k) : Sounds.first) }
     func sound(_ k: Alert.Kind, _ id: String) { set("sound\(k.rawValue)", id) }
     func ownName(_ k: Alert.Kind) -> String? { p.string(forKey: key("own\(k.rawValue)")) }
     func ownName(_ k: Alert.Kind, _ v: String) { set("own\(k.rawValue)", v) }

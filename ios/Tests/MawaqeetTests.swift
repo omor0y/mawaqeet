@@ -62,7 +62,7 @@ final class MawaqeetTests: XCTestCase {
             XCTAssertEqual(go(0, on * 0.2), x(2), "not far enough"); s.contentOffset.x = x(2); XCTAssertEqual(go(0, on * 0.5), x(3)); s.contentOffset.x = x(3)
             XCTAssertEqual(go(on * 2, on * -0.3), x(3), "thrown back"); s.contentOffset.x = x(3); XCTAssertEqual(go(on * -2, on * -0.3), x(2)); s.contentOffset.x = x(2); XCTAssertEqual(told, [2, 3, 2])
             for i in 3...9 { XCTAssertEqual(go(on * 9, on * 0.7), x(i)); s.contentOffset.x = x(i) }; XCTAssertEqual(go(on * 9, on * 0.2), x(9), "the last one"); XCTAssertEqual(told.last, 9); XCTAssertEqual(told.count, 10)
-            c.ask(1); XCTAssertEqual(s.contentOffset.x, x(9), "an old wish told again changes nothing"); c.ask(4); XCTAssertEqual(s.contentOffset.x, x(4)); XCTAssertEqual(told.count, 10, "a button is not told again"); w.isHidden = true
+            s.contentOffset.x = x(9); c.ask(1); XCTAssertEqual(s.contentOffset.x, x(9), "an old wish told again changes nothing"); c.ask(4); XCTAssertEqual(s.contentOffset.x, x(4)); XCTAssertEqual(told.count, 10, "a button is not told again"); w.isHidden = true
         }
     }
     /// The sun's correction and the way back.
@@ -80,7 +80,8 @@ final class MawaqeetTests: XCTestCase {
     }
     func testAlertsAreOnFromTheStart() {
         let s = store(); XCTAssertTrue(s.runs(.before)); XCTAssertTrue(s.runs(.adhan)); XCTAssertTrue(s.runs(.near)); XCTAssertFalse(s.runs(.iqama))
-        XCTAssertEqual(s.at(.before, 0), -10); XCTAssertEqual(s.at(.near, 0), 20); XCTAssertEqual(s.at(.iqama, 3), 10); XCTAssertEqual(s.sound(.adhan), "adhan_makkah_one"); XCTAssertEqual(s.sound(.near), "say"); XCTAssertEqual(s.sound(.before), "tone_simple"); XCTAssertEqual(s.sound(.iqama), "tone_simple")
+        XCTAssertEqual(s.at(.before, 0), -10); XCTAssertEqual(s.at(.near, 0), 20); XCTAssertEqual(s.at(.iqama, 3), 10); XCTAssertEqual(s.sound(.adhan), "adhan_makkah_one"); XCTAssertEqual(s.sound(.near), "say"); XCTAssertEqual(s.sound(.before), "tone_simple"); XCTAssertEqual(s.sound(.iqama), "tone_simple"); s.asked = true; XCTAssertEqual(s.sound(.adhan), "adhan_makkah_one", "and it stays so")
+        let n = "old"; UserDefaults().removePersistentDomain(forName: n); let u = UserDefaults(suiteName: n)!; u.set(true, forKey: "mawaqeet.asked"); for k in Alert.Kind.allCases { XCTAssertEqual(Store(u).sound(k), "tone_simple", "who had the app before keeps his sound") }
     }
     /// Never more than the phone keeps, nothing missing in the next day, and the adhan itself for most of a week.
     func testPlanFitsIntoThePhone() {
