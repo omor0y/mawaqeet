@@ -1,14 +1,14 @@
 {
-  "code": 15,
-  "name": "1.5 Beta 10",
+  "code": 16,
+  "name": "1.5 Beta 11",
   "url": "https://github.com/omor0y/mawaqeet/raw/80931d893260dbbf0f0f783b80705646ba03c670/beta/Awan-Android.apk",
-  "sha256": "aabcce3baf6a3ada2888d490f946d10f1616cd1cfe2218e44f686dd4da384778",
+  "sha256": "8b31a2d2a2b18f412fadd05ef3dbbb8cea76d97de97ffc70b6c4208adb3fb7f6",
   "about": {
-    "ar": "صفحة أذكار جديدة: تقليب ناعم، وعدّاد كبير يبان دايم، و«التالي» يحسب الذكر مكتمل. زر لأذكار بعد الصلاة وزر لكل الأذكار. وتقدر تلغي تصحيح القبلة بالشمس، وترجّع الأوقات الأصلية بضغطة.",
-    "en": "A new adhkar page: pages that follow your finger, a large counter that stays in sight, and Next counts a dhikr as finished. One button for the adhkar after prayer and one for all. Undo the qibla’s sun correction, and restore the original times in one tap.",
-    "ur": "اذکار کا نیا صفحہ: انگلی کے ساتھ پلٹتے صفحات، ہمیشہ نظر آنے والا بڑا کاؤنٹر، اور «اگلا» ذکر کو مکمل شمار کرتا ہے۔ نماز کے بعد کے اذکار اور تمام اذکار کے الگ بٹن۔ قبلے کی سورج والی درستی واپس کریں، اور اصل اوقات ایک دباؤ سے بحال کریں۔",
-    "hi": "अज़कार का नया पन्ना: उँगली के साथ पलटते पन्ने, हमेशा दिखने वाला बड़ा काउंटर, और «अगला» ज़िक्र को पूरा गिनता है। नमाज़ के बाद के अज़कार और सभी अज़कार के अलग बटन। क़िबले का सूरज वाला सुधार हटाएँ, और मूल समय एक दबाव से लौटाएँ।",
-    "fil": "Bagong pahina ng adhkar: sumusunod sa daliri ang mga pahina, may malaking bilang na laging kita, at binibilang ng Susunod na tapos na ang dhikr. May pindutan para sa adhkar pagkatapos ng dasal at para sa lahat. Mai-undo ang pagtatama ng qibla sa araw, at maibabalik ang orihinal na oras sa isang tap."
+    "ar": "أصوات جديدة: نغمات أوضح، ونغمة جوالك نفسها، وصوتين جداد يقولون اسم الصلاة. وصوت كل تنبيه تختاره من أول إعداد. وزر التحديث صار أقوى، ويوريك السبب إذا ما زبط.",
+    "en": "New sounds: clearer tones, your phone’s own sound, and two more voices that name the prayer. Each alert’s sound can be chosen in the first setup. Updating is sturdier, and says why if it fails.",
+    "ur": "نئی آوازیں: زیادہ واضح ٹونز، آپ کے فون کی اپنی ٹون، اور نماز کا نام بولنے والی دو نئی آوازیں۔ ہر اطلاع کی آواز پہلی ترتیب ہی میں چنیں۔ اپ ڈیٹ زیادہ مضبوط ہے، اور ناکام ہو تو وجہ بتاتی ہے۔",
+    "hi": "नई आवाज़ें: ज़्यादा साफ़ टोन, आपके फ़ोन की अपनी टोन, और नमाज़ का नाम बोलने वाली दो नई आवाज़ें। हर सूचना की आवाज़ पहली सेटिंग में ही चुनें। अपडेट ज़्यादा मज़बूत है, और न हो तो वजह बताता है।",
+    "fil": "Mga bagong tunog: mas malinaw na tono, ang sariling tunog ng phone mo, at dalawa pang boses na nagsasabi ng dasal. Mapipili ang tunog ng bawat alerto sa unang setup. Mas matibay ang pag-update, at sinasabi kung bakit kapag pumalya."
   },
   "ios": {
     "code": 5,
