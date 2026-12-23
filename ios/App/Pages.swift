@@ -204,7 +204,7 @@ struct About: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(verbatim: Words.t("المصادر")).font(.footnote.weight(.semibold)).foregroundColor(skin.soft.color)
                 ForEach(sources, id: \.self) { Link($0, destination: URL(string: "https://archive.org/details/" + $0)!).font(.caption2).lineLimit(1).tint(skin.accent.color) }
-                Text(verbatim: "Piper: kareem, john, fasih\nAwan Naskh: a font of SIL Global, trimmed, OFL 1.1").font(.caption2).foregroundColor(skin.soft.color)
+                Text(verbatim: "Voices, made by a computer: Piper (kareem, john, fasih), Supertonic 3 (Supertone Inc., OpenRAIL-M)\nTones: Android Open Source Project, Apache License 2.0, made equally loud\nAwan Naskh: a font of SIL Global, trimmed, OFL 1.1").font(.caption2).foregroundColor(skin.soft.color)
             }
         }
     }

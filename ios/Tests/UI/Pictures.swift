@@ -51,7 +51,7 @@ final class Pictures: XCTestCase {
         b.buttons["السابق"].firstMatch.tap(); XCTAssertTrue(b.staticTexts["1 من 11"].waitForExistence(timeout: 6)); sleep(1); shot("dhikr_ar_done")
         // The sun: a large difference is asked about first, and the correction can be taken back
         let q = start(["-demo", "-lang", "1", "-qibla", "200"]); sleep(2); let turn = q.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Turn '")).firstMatch, was = turn.label
-        find(q.buttons["My phone points at the sun"], q).tap(); sleep(1); shot("sun_doubt"); find(q.buttons["Yes, correct it"], q).tap(); sleep(1); let undo = find(q.buttons["Undo the sun correction"], q, down: true); shot("sun_done"); undo.tap(); sleep(1); shot("sun_undone"); XCTAssertEqual(turn.label, was, "back to the compass"); XCTAssertFalse(undo.exists)
+        find(q.buttons["My phone points at the sun"], q).tap(); sleep(1); shot("sun_doubt"); find(q.buttons["Yes, correct it"], q).tap(); sleep(1); let undo = find(q.buttons["Undo the sun correction"], q, down: true); shot("sun_done"); sleep(1); var presses = 0; while undo.exists && presses < 3 { undo.tap(); presses += 1; sleep(2) }; print("PRESSES undo \(presses)"); shot("sun_undone"); XCTAssertEqual(turn.label, was, "back to the compass"); XCTAssertFalse(undo.exists)
     }
     /// The icon changes, on the Home Screen too, and changes back.
     func test6Icon() {

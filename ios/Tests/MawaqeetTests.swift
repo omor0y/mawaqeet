@@ -152,7 +152,7 @@ final class MawaqeetTests: XCTestCase {
         Words.lang = .ar
         for id in ["adhan_makkah", "adhan_madinah"] { for i in [0, 1] { let n = try XCTUnwrap(Sounds.full(id, .adhan, day[i])); XCTAssertGreaterThan(try AVAudioPlayer(contentsOf: Sounds.url(n, "m4a")!).duration, 120) } }
         XCTAssertNil(Sounds.full("tone_simple", .adhan, day[1]))
-        XCTAssertEqual(Sounds.of(.voice, .near).map(\.id), ["say", "say2", "say3"]); XCTAssertFalse(Sounds.of(.tones, .near).contains { $0.old }); XCTAssertTrue(Sounds.of(.tones, .near, now: "tone_calm").contains { $0.id == "tone_calm" }, "who chose an old one still finds it")
+        for k in Alert.Kind.allCases { XCTAssertEqual(Sounds.of(.voice, k).map(\.id), ["say", "say2", "say3"]) }; XCTAssertFalse(Sounds.of(.tones, .near).contains { $0.old }); XCTAssertTrue(Sounds.of(.tones, .near, now: "tone_calm").contains { $0.id == "tone_calm" }, "who chose an old one still finds it")
         Words.lang = .ur; XCTAssertEqual(Sounds.of(.voice, .near).map(\.id), ["say"]); XCTAssertEqual(Sounds.name("say2", .near, day[1]), "say_ur_near_\(day[1].index)", "a voice that lacks the language gives way to one that has it"); Words.lang = .ar
     }
     @MainActor func testNews() {
