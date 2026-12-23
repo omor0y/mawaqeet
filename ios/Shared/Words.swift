@@ -19,6 +19,8 @@ enum Words {
         return .en
     }
     static func knows(_ ar: String) -> Bool { all[ar] != nil }
+    /// The name of a version ("1.0 Beta 5") keeps its order inside Arabic words.
+    static func ltr(_ s: String) -> String { "\u{2066}" + s + "\u{2069}" }
     static func t(_ ar: String) -> String { lang == .ar ? ar : all[ar]?[lang.rawValue] ?? ar }
     /// Fills %s and %d one after the other.
     static func t(_ ar: String, _ with: [String]) -> String { with.reduce(t(ar)) { s, x in guard let r = s.range(of: "%[sd]", options: .regularExpression) else { return s }; return s.replacingCharacters(in: r, with: x) } }

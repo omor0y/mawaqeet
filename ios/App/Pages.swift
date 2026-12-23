@@ -174,7 +174,7 @@ struct NewsWords: View {
     let n: Model.News, skin: Skin
     var body: some View {
         VStack(alignment: .leading, spacing: 9) {
-            Text(verbatim: Words.t("تحديث جديد %s", n.name)).font(.title3.bold()).foregroundColor(.white)
+            Text(verbatim: Words.t("تحديث جديد %s", Words.ltr(n.name))).font(.title3.bold()).foregroundColor(.white)
             if !n.about.isEmpty { Text(verbatim: n.about).font(.subheadline).foregroundColor(skin.soft.color).fixedSize(horizontal: false, vertical: true) }
             Text(verbatim: Words.t("ينزل الملف من المتصفح، وثبّته من نفس متجرك")).font(.footnote).foregroundColor(skin.soft.color).fixedSize(horizontal: false, vertical: true)
         }.frame(maxWidth: .infinity, alignment: .leading)
@@ -184,9 +184,9 @@ struct About: View {
     @ObservedObject var m: Model; let skin: Skin
     private let sources = ["2ndFeb2011MakkahMaghribAzanBySheikhNaif", "12thAug2009MakkahFajrAzan", "MadinahAzanByFaisalNoman", "MadinahFajrAzan", "Iqamah-makkah"]
     var body: some View {
-        Fold(skin: skin, title: "عن التطبيق", value: Model.version) {
+        Fold(skin: skin, title: "عن التطبيق", value: Words.ltr(Model.version)) {
             Text(verbatim: Words.t("التطبيق ما يجمع عنك شي. النت للتحديث، ولاسم مكانك إذا استخدمت موقعك.")).font(.subheadline).foregroundColor(skin.soft.color).fixedSize(horizontal: false, vertical: true)
-            HStack { Text(verbatim: Words.t("الإصدار %s", Model.version)).font(.subheadline).foregroundColor(.white); Spacer(); Chip(skin: skin, text: m.news.map { Words.t("حدّث إلى %s", $0.name) } ?? Words.t(m.looking ? "أبحث…" : "ابحث عن تحديث"), on: m.news != nil, wide: false) { if m.news != nil { m.offered = true } else { Task { await m.look(true) } } } }
+            HStack { Text(verbatim: Words.t("الإصدار %s", Words.ltr(Model.version))).font(.subheadline).foregroundColor(.white); Spacer(); Chip(skin: skin, text: m.news.map { Words.t("حدّث إلى %s", Words.ltr($0.name)) } ?? Words.t(m.looking ? "أبحث…" : "ابحث عن تحديث"), on: m.news != nil, wide: false) { if m.news != nil { m.offered = true } else { Task { await m.look(true) } } } }
             Toggle(isOn: Binding(get: { m.store.beta }, set: { v in m.objectWillChange.send(); m.store.beta = v; m.store.news = nil; m.known(); Task { await m.look(true) } })) { VStack(alignment: .leading, spacing: 4) { Text(verbatim: Words.t("النسخ التجريبية")).font(.body.weight(.semibold)).foregroundColor(.white); Text(verbatim: Words.t("يوصلك الجديد قبل غيرك، وممكن تلقى فيه أخطاء")).font(.footnote).foregroundColor(skin.soft.color) } }.toggleStyle(Switch(skin: skin))
             VStack(alignment: .leading, spacing: 4) {
                 Text(verbatim: Words.t("المصادر")).font(.footnote.weight(.semibold)).foregroundColor(skin.soft.color)
