@@ -1,14 +1,14 @@
 {
-  "code": 13,
-  "name": "1.5 Beta 8",
+  "code": 14,
+  "name": "1.5 Beta 9",
   "url": "https://github.com/omor0y/mawaqeet/raw/main/beta/Awan-Android.apk",
-  "sha256": "0cc83ba90f175da7adf134c7e6c7e9ff4979d4b9eec2f3c20a2ca4b140ce5e54",
+  "sha256": "661e98391b58e1164fc6e96d0328e1a0c6fa855f9cfe681e6cdc31754016062e",
   "about": {
-    "ar": "صفحة أذكار جديدة: تقليب ناعم، وعدّاد كبير يبان دايم، و«التالي» يحسب الذكر مكتمل. زر لأذكار بعد الصلاة وزر لكل الأذكار. وتقدر تلغي تصحيح القبلة بالشمس، وترجّع الأوقات الأصلية بضغطة.",
-    "en": "A new adhkar page: pages that follow your finger, a large counter that stays in sight, and Next counts a dhikr as finished. One button for the adhkar after prayer and one for all. Undo the qibla’s sun correction, and restore the original times in one tap.",
-    "ur": "اذکار کا نیا صفحہ: انگلی کے ساتھ پلٹتے صفحات، ہمیشہ نظر آنے والا بڑا کاؤنٹر، اور «اگلا» ذکر کو مکمل شمار کرتا ہے۔ نماز کے بعد کے اذکار اور تمام اذکار کے الگ بٹن۔ قبلے کی سورج والی درستی واپس کریں، اور اصل اوقات ایک دباؤ سے بحال کریں۔",
-    "hi": "अज़कार का नया पन्ना: उँगली के साथ पलटते पन्ने, हमेशा दिखने वाला बड़ा काउंटर, और «अगला» ज़िक्र को पूरा गिनता है। नमाज़ के बाद के अज़कार और सभी अज़कार के अलग बटन। क़िबले का सूरज वाला सुधार हटाएँ, और मूल समय एक दबाव से लौटाएँ।",
-    "fil": "Bagong pahina ng adhkar: sumusunod sa daliri ang mga pahina, may malaking bilang na laging kita, at binibilang ng Susunod na tapos na ang dhikr. May pindutan para sa adhkar pagkatapos ng dasal at para sa lahat. Mai-undo ang pagtatama ng qibla sa araw, at maibabalik ang orihinal na oras sa isang tap."
+    "ar": "صفحة أذكار جديدة: تقليب ناعم، وعدّاد كبير يبان دايم، و«التالي» يحسب الذكر مكتمل. زر لأذكار بعد الصلاة وزر لكل الأذكار. وتقدر تلغي تصحيح القبلة بالشمس، وترجّع الأوقات الأصلية بضغطة. الأذان بتكبيرة وحدة، وقبل الإقامة صوت يقول اسم الصلاة، وتختار تنبيهاتك من أول فتح.",
+    "en": "A new adhkar page: pages that follow your finger, a large counter that stays in sight, and Next counts a dhikr as finished. One button for the adhkar after prayer and one for all. Undo the qibla’s sun correction, and restore the original times in one tap. One takbir at the adhan, a voice that names the prayer before the iqamah, and you choose your alerts at the first opening.",
+    "ur": "اذکار کا نیا صفحہ: انگلی کے ساتھ پلٹتے صفحات، ہمیشہ نظر آنے والا بڑا کاؤنٹر، اور «اگلا» ذکر کو مکمل شمار کرتا ہے۔ نماز کے بعد کے اذکار اور تمام اذکار کے الگ بٹن۔ قبلے کی سورج والی درستی واپس کریں، اور اصل اوقات ایک دباؤ سے بحال کریں۔ اذان پر ایک تکبیر، اقامت سے پہلے نماز کا نام لینے والی آواز، اور پہلی بار کھولنے پر اپنی اطلاعات چنیں۔",
+    "hi": "अज़कार का नया पन्ना: उँगली के साथ पलटते पन्ने, हमेशा दिखने वाला बड़ा काउंटर, और «अगला» ज़िक्र को पूरा गिनता है। नमाज़ के बाद के अज़कार और सभी अज़कार के अलग बटन। क़िबले का सूरज वाला सुधार हटाएँ, और मूल समय एक दबाव से लौटाएँ। अज़ान पर एक तकबीर, इक़ामत से पहले नमाज़ का नाम लेने वाली आवाज़, और पहली बार खोलने पर अपनी सूचनाएँ चुनें।",
+    "fil": "Bagong pahina ng adhkar: sumusunod sa daliri ang mga pahina, may malaking bilang na laging kita, at binibilang ng Susunod na tapos na ang dhikr. May pindutan para sa adhkar pagkatapos ng dasal at para sa lahat. Mai-undo ang pagtatama ng qibla sa araw, at maibabalik ang orihinal na oras sa isang tap. Isang takbir sa adhan, boses na nagsasabi ng dasal bago ang iqamah, at pipiliin mo ang mga alerto sa unang bukas."
   },
   "ios": {
     "code": 5,
