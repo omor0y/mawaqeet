@@ -24,7 +24,7 @@ struct Alert {
 
     /// An iPhone keeps only 64 alerts of an app at a time. So the coming days get all kinds, and the days after them only the most important one.
     static let room = 62
-    static func plan(_ s: Store, _ t: Times, _ now: Date) -> [Alert] {
+    static func plan(_ s: Store, _ t: Times, _ now: Date, less: Int = 0) -> [Alert] {
         let kinds = Kind.order.filter(s.runs); guard s.placed, let chief = kinds.contains(.adhan) ? .adhan : kinds.first else { return [] }
         let today = t.day(of: now)
         var l: [(Alert, Double)] = []
@@ -32,6 +32,6 @@ struct Alert {
             let x = Alert(s, k, a), left = x.at.timeIntervalSince(now)
             if left > 2 { l.append((x, k == chief ? left : left * 3)) }
         } } }
-        return l.sorted { $0.1 < $1.1 }.prefix(room).map(\.0).sorted { $0.at < $1.at }
+        return l.sorted { $0.1 < $1.1 }.prefix(room - less).map(\.0).sorted { $0.at < $1.at }
     }
 }

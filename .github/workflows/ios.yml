@@ -47,7 +47,7 @@ jobs:
           (xcrun simctl boot $D; xcrun simctl bootstatus $D -b) | tail -2
           U=MawaqeetUITests/Pictures
           [ "${{ matrix.part }}" = widget ] && ALONE=ALONE   # as if the store had taken the common group away
-          case "${{ matrix.part }}" in first) T="-only-testing:MawaqeetTests -only-testing:$U/test1First";; pages) T="-only-testing:$U/test2Pages -only-testing:$U/test4More";; widget) T="-only-testing:$U/test3Widget";; esac
+          case "${{ matrix.part }}" in first) T="-only-testing:MawaqeetTests -only-testing:$U/test5Dhikr -only-testing:$U/test1First";; pages) T="-only-testing:$U/test2Pages -only-testing:$U/test4More";; widget) T="-only-testing:$U/test3Widget";; esac
           xcodebuild test -project Mawaqeet.xcodeproj -scheme Mawaqeet -destination "id=$D" -derivedDataPath sim -resultBundlePath r.xcresult CODE_SIGN_IDENTITY=- "SWIFT_ACTIVE_COMPILATION_CONDITIONS=DEBUG $ALONE" $T 2>&1 | grep -E "error:|Test Case.*(passed|failed)|Executed|TEST" | tail -60 || R=1
           [ "${{ matrix.part }}" = first ] && xcrun simctl spawn $D log show --last 6m --style compact --predicate 'subsystem CONTAINS[c] "alarm" OR process == "mobiletimerd"' 2>/dev/null | grep AlarmKit | sed -E 's/[0-9A-F]{8}-[0-9A-F-]{27}/ID/g; s/^.*AlarmKitCore/A/; s/20[0-9-]+ [0-9:]+ .0000/TIME/g' | cut -c1-200 | sort | uniq -c | sort -rn | head -40
           if [ "${{ matrix.part }}" = first ]; then xcrun simctl launch $D com.mawaqeet.app; sleep 20; P=$(pgrep -f 'Mawaqeet.app/Mawaqeet' | head -1); echo "BUSY $(ps -o time= -p $P)"; sleep 60; echo "BUSY after a minute on the first page $(ps -o time= -p $P)"; for x in MawaqeetWidget; do ps -Ao time=,comm= | grep $x; done; fi

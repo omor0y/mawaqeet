@@ -26,7 +26,7 @@ struct Root: View {
                     Chip(skin: skin, text: Words.t("فعّلها"), on: true) { Task { await m.turnOn() } }; Chip(skin: skin, text: Words.t("لا تذكرني")) { m.store.silence = true; m.asking = false }
                 }
             }
-        }.animation(.easeOut(duration: 0.25), value: m.offered || m.asking).sheet(isPresented: $m.adding) { Adding(m: m, skin: skin).preferredColorScheme(.dark).environment(\.layoutDirection, Words.rtl ? .rightToLeft : .leftToRight) }.environment(\.layoutDirection, Words.rtl ? .rightToLeft : .leftToRight).id(Words.lang.rawValue)
+        }.animation(.easeOut(duration: 0.25), value: m.offered || m.asking).sheet(isPresented: $m.dhikr) { DhikrPage(m: m, skin: skin).preferredColorScheme(.dark).environment(\.layoutDirection, Words.rtl ? .rightToLeft : .leftToRight) }.sheet(isPresented: $m.qibla) { QiblaPage(m: m, skin: skin).preferredColorScheme(.dark).environment(\.layoutDirection, Words.rtl ? .rightToLeft : .leftToRight) }.sheet(isPresented: $m.adding) { Adding(m: m, skin: skin).preferredColorScheme(.dark).environment(\.layoutDirection, Words.rtl ? .rightToLeft : .leftToRight) }.environment(\.layoutDirection, Words.rtl ? .rightToLeft : .leftToRight).id(Words.lang.rawValue)
     }
 }
 
@@ -95,6 +95,7 @@ struct Features: View {
             sample
             HStack(spacing: 12) { VStack(alignment: .leading, spacing: 4) { Text(verbatim: Words.t("الودجت")).font(.body.weight(.semibold)).foregroundColor(.white); Text(verbatim: Words.t("المواقيت والعداد على شاشتك")).font(.footnote).foregroundColor(skin.soft.color).fixedSize(horizontal: false, vertical: true) }; Spacer(minLength: 4); Chip(skin: skin, text: Words.t("أضف ودجت"), wide: false) { m.adding = true } }
             line("bell.fill", "تنبيه الأذان والإقامة", "قبلهم وبوقتهم، بنغمة أو بصوت الأذان")
+            line("book.fill", "الأذكار والقبلة", "أذكار صحيحة بمصادرها، والقبلة من مكانك")
             line("lock.fill", "شاشة القفل", "الصلاة الجاية والعداد تحت الساعة")
             line("hand.tap.fill", "ودجت التسبيح", "سبّح من شاشتك، والعدد ينحفظ لحاله")
             line("building.2.fill", "ودجت لمدينة ثانية", "تابع مواقيت مدينة أهلك مع مدينتك")
@@ -129,13 +130,14 @@ struct Today: View {
     @ObservedObject var m: Model; let skin: Skin
     var body: some View {
         let t = m.store.times(), day = t.day(of: Demo.now)
-        Page(skin: skin, title: m.store.place, about: [Times.hijriText(day, year: true) + "  ·  " + Times.gregorianText(day)]) {
+        Page(skin: skin, title: m.store.place, about: [Times.hijriText(day, year: true) + "  ·  " + Times.gregorianText(day)] + (Days.of(m.store, day + 1).map { [Words.t($0.title)] } ?? [])) {
             if let n = m.news { Card(skin: skin) { NewsWords(n: n, skin: skin); Chip(skin: skin, text: Words.t("نزّل التحديث"), on: true) { UIApplication.shared.open(n.url) } } }
             if m.allowed == .denied { Card(skin: skin) { HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 5) { Text(verbatim: Words.t("التنبيهات مقفولة")).font(.headline).foregroundColor(.white); Text(verbatim: Words.t("ما بيوصلك تنبيه الأذان ولا الإقامة")).font(.footnote).foregroundColor(skin.soft.color).fixedSize(horizontal: false, vertical: true) }; Spacer(minLength: 0)
                 Chip(skin: skin, text: Words.t("فعّلها"), on: true, wide: false) { Task { await m.turnOn() } }
             } } }
             TimelineView(.periodic(from: .now, by: 1)) { x in Hero(t: t, n: t.now(Demo.on ? Demo.now : x.date), skin: skin) }
+            Doors(m: m, skin: skin)
             Card(skin: skin) { HStack(spacing: 12) {
                 Image(systemName: "square.grid.2x2.fill").font(.title3).foregroundColor(skin.accent.color)
                 VStack(alignment: .leading, spacing: 4) { Text(verbatim: Words.t("الودجت")).font(.headline).foregroundColor(.white); Text(verbatim: Words.t("المواقيت والعداد على شاشتك")).font(.footnote).foregroundColor(skin.soft.color).fixedSize(horizontal: false, vertical: true) }; Spacer(minLength: 4)
@@ -259,6 +261,7 @@ struct Alerts: View {
                     Task { if await Alarms.ask() { m.change { s.alarm = true } } else { m.objectWillChange.send(); m.say("المنبّه يحتاج إذنك من إعدادات التطبيق") } }
                 })) { VStack(alignment: .leading, spacing: 4) { Text(verbatim: Words.t("الأذان مثل المنبّه")).font(.body.weight(.semibold)).foregroundColor(.white); Text(verbatim: Words.t(Alarms.can ? "يطلع حتى لو الجوال صامت، ويستمر لين توقفه" : "يحتاج نظام iOS 26 أو أحدث")).font(.footnote).foregroundColor(skin.soft.color).fixedSize(horizontal: false, vertical: true) } }.toggleStyle(Switch(skin: skin)).disabled(!Alarms.can)
             } }
+            if !late { DaysCard(m: m, skin: skin) }
             if let u = m.until { let d = s.times().day(of: u)
                 VStack(alignment: .leading, spacing: 4) { Text(verbatim: Words.t("التنبيهات جاهزة إلى %s", Words.day(Times.weekday(d)) + " " + Times.gregorianText(d))).font(.footnote.weight(.semibold)).foregroundColor(.white); Text(verbatim: Words.t("الآيفون يحفظ عدد محدود من التنبيهات. افتح التطبيق مرة كل كم يوم وتتجدد لحالها.")).font(.footnote).foregroundColor(skin.soft.color).fixedSize(horizontal: false, vertical: true) }.padding(.horizontal, 8)
             }

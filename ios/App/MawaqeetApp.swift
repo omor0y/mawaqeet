@@ -17,6 +17,7 @@ final class Delegate: NSObject, UIApplicationDelegate {
     @UIApplicationDelegateAdaptor(Delegate.self) private var delegate
     @Environment(\.scenePhase) private var phase
     @ObservedObject private var m = Model.shared
+    init() { Words.more = AppWords.rows }
     var body: some Scene {
         WindowGroup {
             Root(m: m).preferredColorScheme(.dark)

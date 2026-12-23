@@ -135,16 +135,17 @@ struct Fade: View {
 }
 /// A page of cards that keeps a readable width on an iPad.
 struct Page<C: View>: View {
-    let skin: Skin, title: String; var about: [String] = [], low = CGFloat(28); @ViewBuilder let content: () -> C
+    let skin: Skin, title: String; var about: [String] = [], low = CGFloat(28), back: (() -> Void)? = nil; @ViewBuilder let content: () -> C
     var body: some View {
         ZStack {
             Night(skin: skin)
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
+                    if let b = back { Button(action: b) { Image(systemName: "chevron.backward").font(.headline).foregroundColor(.white).frame(width: 44, height: 44).background(Circle().fill(skin.chip.color)).contentShape(Circle()) }.buttonStyle(.plain).accessibilityLabel(Words.t("رجوع")).padding(.top, 14) }
                     VStack(alignment: .leading, spacing: 5) {
                         Text(verbatim: title).font(.largeTitle.bold()).foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.6).padding(.trailing, skin.ornament > 0 ? 72 : 0)
                         ForEach(about, id: \.self) { Text(verbatim: $0).font(.subheadline).foregroundColor(skin.soft.color) }
-                    }.padding(.horizontal, 6).padding(.top, 14)
+                    }.padding(.horizontal, 6).padding(.top, back == nil ? 14 : 0)
                     content()
                 }.padding(.horizontal, 16).padding(.bottom, low).frame(maxWidth: 620).frame(maxWidth: .infinity)
             }.fades()

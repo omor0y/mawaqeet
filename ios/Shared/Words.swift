@@ -8,7 +8,9 @@ enum Words {
     }
     static var lang = Lang.ar
     static var rtl: Bool { lang == .ar || lang == .ur }
-    private static let all: [String: [String]] = Dictionary(uniqueKeysWithValues: Table.rows.map { ($0[0], $0) })
+    private static let all: [String: [String]] = Dictionary(uniqueKeysWithValues: (Table.rows + more).map { ($0[0], $0) })
+    /// The words of the adhkar. Only the app has them, not the widgets: it sets them before the first word is asked for.
+    static var more: [[String]] = []
 
     /// The first of the device's languages that the app speaks, or English.
     static func device(_ preferred: [String] = Locale.preferredLanguages) -> Lang {
@@ -18,6 +20,8 @@ enum Words {
     }
     static func knows(_ ar: String) -> Bool { all[ar] != nil }
     static func t(_ ar: String) -> String { lang == .ar ? ar : all[ar]?[lang.rawValue] ?? ar }
+    /// Fills %s and %d one after the other.
+    static func t(_ ar: String, _ with: [String]) -> String { with.reduce(t(ar)) { s, x in guard let r = s.range(of: "%[sd]", options: .regularExpression) else { return s }; return s.replacingCharacters(in: r, with: x) } }
     static func t(_ ar: String, _ with: String) -> String { t(ar).replacingOccurrences(of: "%s", with: with) }
     /// "دقيقة", "دقيقتين", "5 دقائق", "20 دقيقة"; "20 min".
     static func count(_ n: Int) -> String {

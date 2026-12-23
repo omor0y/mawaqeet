@@ -134,6 +134,14 @@ final class Store {
     /// The adhan as an alarm, which sounds on a silent phone too. iOS 26 and later.
     var alarm: Bool { get { bool("alarm", false) } set { set("alarm", newValue) } }
 
+    // ADHKAR AND DAYS
+    /// How far the person has come in a list: what the count belongs to, then how often each was said.
+    func dhikr(_ list: Int) -> [Int] { p.array(forKey: key("dhikr\(list)")) as? [Int] ?? [] }
+    func dhikr(_ list: Int, _ v: [Int]) { set("dhikr\(list)", v) }
+    /// Which reminders of days run: 0 the white days, 1 the seasons, 2 Monday and Thursday, 3 Friday. All but the third from the start.
+    func days(_ group: Int) -> Bool { bool("days\(group)", group != 2) }
+    func days(_ group: Int, _ v: Bool) { set("days\(group)", v) }
+
     // TASBIH
     var count: Int { get { int("count", 0) } set { set("count", max(0, min(999_999, newValue))) } }
     /// When the small button was pressed once: only a second press soon after it sets the count to zero.
