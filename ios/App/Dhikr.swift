@@ -47,20 +47,38 @@ struct DhikrPage: View {
         }
     }
 }
+/// A dhikr to a page. A press counts it, the last press leads on to the next that is not said yet, and a sweep or the buttons turn the pages.
 struct DhikrList: View {
     @ObservedObject var m: Model; let skin: Skin, list: Int
     @State private var said: [Int] = []
     @State private var stamp = 0
+    @State private var at = 0
+    @State private var ahead = true
+    @State private var pull = CGFloat(0)
+    @State private var swept = false
+    @State private var calm = Date.distantPast
+    /// The dhikr that is said, but still heard: the page turns when the recording ends.
+    @State private var waits: Int?
     static let sizes: [CGFloat] = [21, 24, 28, 32, 37, 43, 50]
     private var items: [Adhkar.Item] { Adhkar.lists[list] }
+    private var all: Bool { !said.isEmpty && Adhkar.done(list, said) == items.count }
     private func left(_ i: Int) -> Int { items[i].times - (i < said.count ? said[i] : 0) }
-    private func tap(_ i: Int, _ p: ScrollViewProxy) {
-        guard i < said.count, left(i) > 0 else { return }
-        said[i] += 1; m.objectWillChange.send(); m.store.dhikr(list, [stamp] + said)
+    private var before: Int? { at > 0 ? at - 1 : nil }
+    private var after: Int? { if at >= items.count { return nil }; if at + 1 < items.count { return at + 1 }; if all { return items.count }; let n = Adhkar.next(list, said, at); return n == at ? nil : n }
+    private func turn(_ to: Int?) {
+        guard let to = to else { return }
+        waits = nil; if m.playing?.hasPrefix("voice") == true { m.quiet() }
+        ahead = to > at; withAnimation(.easeOut(duration: 0.22)) { at = to }
+    }
+    private func keep() { m.objectWillChange.send(); m.store.dhikr(list, [stamp] + said) }
+    private func tap(_ i: Int) {
+        guard i == at, i < said.count, !swept, Date() > calm else { return }
+        if left(i) <= 0 { said[i] = 0 }   // said already: it begins again
+        said[i] += 1; keep()
         guard left(i) == 0 else { UIImpactFeedbackGenerator(style: .light).impactOccurred(); return }
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
-        let next = (i + 1..<items.count).first { left($0) > 0 } ?? items.count
-        withAnimation(.easeOut(duration: 0.3)) { p.scrollTo(next, anchor: .top) }
+        UINotificationFeedbackGenerator().notificationOccurred(.success); calm = Date().addingTimeInterval(0.7)
+        if m.playing == "voice\(items[i].text)" { waits = i; return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.32) { if at == i { turn(Adhkar.next(list, said, i)) } }
     }
     /// The letter that makes the adhkar larger or smaller.
     private func size(_ by: Int) -> some View {
@@ -76,31 +94,56 @@ struct DhikrList: View {
     }
     private func voice(_ x: Adhkar.Item) -> some View {
         let on = m.playing == "voice\(x.text)"
-        return Button { m.hear(x) } label: { Image(systemName: on ? "stop.fill" : "play.fill").font(.headline).foregroundColor(.white).frame(width: 44, height: 44).background(Circle().fill(skin.chip.color)).contentShape(Circle()) }.buttonStyle(.plain).accessibilityLabel(Words.t(on ? "وقّف" : "استمع")).padding(14)
+        return Button { if !swept { m.hear(x) } } label: { Image(systemName: on ? "stop.fill" : "play.fill").font(.headline).foregroundColor(.white).frame(width: 48, height: 48).background(Circle().fill(skin.chip.color)).contentShape(Circle()) }.buttonStyle(.plain).accessibilityLabel(Words.t(on ? "وقّف" : "استمع")).padding(14)
     }
-    private func card(_ i: Int, _ p: ScrollViewProxy) -> some View {
-        let x = items[i], n = left(i)
-        return Button { tap(i, p) } label: {
+    private func card(_ i: Int) -> some View {
+        let x = items[i], n = max(0, left(i))
+        return Button { tap(i) } label: {
             VStack(alignment: .leading, spacing: 10) {
+                if n == 0 { Label { Text(verbatim: Words.t("قلته كامل")) } icon: { Image(systemName: "checkmark.circle.fill") }.font(.subheadline.weight(.semibold)).foregroundColor(skin.accent.color) }
                 if !x.note.isEmpty { Text(verbatim: Words.t(x.note)).font(.footnote.weight(.semibold)).foregroundColor(skin.accent.color).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true) }
-                words(x)
+                words(x).opacity(n == 0 ? 0.6 : 1)
+                Spacer(minLength: 6)
                 HStack(spacing: 10) {
-                    if x.voice != nil { Color.clear.frame(width: 40, height: 44) }
+                    if x.voice != nil { Color.clear.frame(width: 44, height: 44) }
                     Text(verbatim: x.source).font(.caption).foregroundColor(skin.soft.color).multilineTextAlignment(.leading); Spacer(minLength: 6)
-                    Group { if n == 0 { Image(systemName: "checkmark").font(.headline) } else { Text(verbatim: "\(n)").font(.headline).monospacedDigit() } }.foregroundColor(n == 0 ? skin.soft.color : skin.onMain.color).padding(.horizontal, 14).frame(minWidth: 54, minHeight: 36).background(Capsule().fill(n == 0 ? skin.chip.color : skin.main.color))
+                    if n == 0 { Color.clear.frame(width: 72, height: 44) } else { Text(verbatim: "\(n)").font(.title3.bold()).monospacedDigit().foregroundColor(skin.onMain.color).frame(minWidth: 66, minHeight: 46).background(Capsule().fill(skin.main.color)) }
                 }
-            }.padding(18).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle()).pane(skin, 24).opacity(n == 0 ? 0.55 : 1)
-        }.buttonStyle(.plain).accessibilityElement(children: .ignore).accessibilityLabel(x.words).accessibilityValue(n == 0 ? Words.t("تم") : Words.t("باقي %d", ["\(n)"])).accessibilityAddTraits(.isButton).overlay(alignment: .bottomLeading) { if x.voice != nil { voice(x) } }
+            }.padding(18).frame(maxWidth: .infinity, minHeight: UIScreen.main.bounds.height * 0.42, alignment: .topLeading).contentShape(Rectangle()).pane(skin, 24)
+        }.buttonStyle(.plain).accessibilityElement(children: .ignore).accessibilityLabel(x.words).accessibilityValue(n == 0 ? Words.t("قلته كامل") : Words.t("باقي %d", ["\(n)"])).accessibilityAddTraits(.isButton)
+            .overlay(alignment: .bottomLeading) { if x.voice != nil { voice(x) } }
+            .overlay(alignment: .bottomTrailing) { if n == 0 { Button { if !swept && Date() > calm { waits = nil; said[i] = 0; keep() } } label: { Text(verbatim: Words.t("أعده")).font(.subheadline.weight(.semibold)).foregroundColor(.white).padding(.horizontal, 16).frame(minHeight: 46).background(Capsule().fill(skin.chip.color)).contentShape(Capsule()) }.buttonStyle(.plain).padding(16) } }
+    }
+    private var bars: some View {
+        HStack(spacing: 4) { ForEach(items.indices, id: \.self) { i in Capsule().fill(left(i) <= 0 ? skin.accent.color : i == at ? .white : .white.opacity(0.22)).frame(height: i == at ? 8 : 5) } }.frame(height: 8).padding(.horizontal, 6).accessibilityHidden(true)
+    }
+    private var sweep: some Gesture {
+        DragGesture(minimumDistance: 18, coordinateSpace: .global)
+            .onChanged { g in if swept || abs(g.translation.width) > 1.5 * abs(g.translation.height) { swept = true; pull = g.translation.width * 0.5 } }
+            .onEnded { g in
+                let w = g.translation.width; if swept && abs(w) > 56 { turn(Words.rtl == (w > 0) ? after : before) }
+                withAnimation(.easeOut(duration: 0.2)) { pull = 0 }; DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { swept = false }
+            }
     }
     var body: some View {
         ScrollViewReader { p in
-            Page(skin: skin, title: Words.t(Adhkar.names[list]), about: [Words.t("اضغط الذكر كل ما قلته")], back: { m.list = nil }, tools: AnyView(HStack(spacing: 8) { size(-1); size(1) })) {
-                ForEach(items.indices, id: \.self) { card($0, p).id($0) }
-                if !said.isEmpty && Adhkar.done(list, said) == items.count {
-                    Card(skin: skin, title: "خلصت، تقبّل الله منك") { Chip(skin: skin, text: Words.t("ابدأ من جديد")) { said = items.map { _ in 0 }; m.objectWillChange.send(); m.store.dhikr(list, [stamp] + said); withAnimation { p.scrollTo(0, anchor: .bottom) } } }.id(items.count)
-                }
-            }
-        }.onAppear { let t = m.store.times(); stamp = Adhkar.stamp(list, t, t.now(Demo.now)); said = Adhkar.said(m.store, list, stamp) }.onDisappear { if m.playing?.hasPrefix("voice") == true { m.quiet() } }
+            Page(skin: skin, title: Words.t(Adhkar.names[list]), about: [at < items.count ? Words.t("%d من %d", ["\(at + 1)", "\(items.count)"]) : " "], back: { m.list = nil }, tools: AnyView(HStack(spacing: 8) { size(-1); size(1) })) {
+                bars
+                Group {
+                    if at < items.count { card(at) } else {
+                        Card(skin: skin, title: "خلصت، تقبّل الله منك") { Chip(skin: skin, text: Words.t("ابدأ من جديد")) { said = items.map { _ in 0 }; keep(); turn(0) } }
+                    }
+                }.id(at).transition(.asymmetric(insertion: .move(edge: ahead ? .trailing : .leading).combined(with: .opacity), removal: .opacity)).offset(x: pull)
+                HStack(spacing: 12) {
+                    Chip(skin: skin, text: Words.t("السابق")) { turn(before) }.opacity(before == nil ? 0.35 : 1).disabled(before == nil)
+                    Chip(skin: skin, text: Words.t("التالي")) { turn(after) }.opacity(after == nil ? 0.35 : 1).disabled(after == nil)
+                }.fixedSize(horizontal: false, vertical: true)
+                if Adhkar.done(list, said) == 0 { Text(verbatim: Words.t("اضغط الذكر كل ما قلته، واسحب يمين أو يسار للتقليب")).font(.footnote).foregroundColor(skin.soft.color).multilineTextAlignment(.center).frame(maxWidth: .infinity) }
+            }.simultaneousGesture(sweep).onChange(of: at) { _ in p.scrollTo("head", anchor: .top) }
+        }
+        .onAppear { let t = m.store.times(); stamp = Adhkar.stamp(list, t, t.now(Demo.now)); said = Adhkar.said(m.store, list, stamp); at = Adhkar.next(list, said, -1) }
+        .onChange(of: m.playing) { v in if v == nil, let i = waits { waits = nil; if at == i { turn(Adhkar.next(list, said, i)) } } }
+        .onDisappear { if m.playing?.hasPrefix("voice") == true { m.quiet() } }
     }
 }
 

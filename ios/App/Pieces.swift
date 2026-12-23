@@ -141,7 +141,7 @@ struct Page<C: View>: View {
             Night(skin: skin)
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    if let b = back { HStack(spacing: 8) { Button(action: b) { Image(systemName: "chevron.backward").font(.headline).foregroundColor(.white).frame(width: 44, height: 44).background(Circle().fill(skin.chip.color)).contentShape(Circle()) }.buttonStyle(.plain).accessibilityLabel(Words.t("رجوع")); Spacer(); if let t = tools { t } }.padding(.top, 14) }
+                    if let b = back { HStack(spacing: 8) { Button(action: b) { Image(systemName: "chevron.backward").font(.headline).foregroundColor(.white).frame(width: 44, height: 44).background(Circle().fill(skin.chip.color)).contentShape(Circle()) }.buttonStyle(.plain).accessibilityLabel(Words.t("رجوع")); Spacer(); if let t = tools { t } }.padding(.top, 14).id("head") }
                     VStack(alignment: .leading, spacing: 5) {
                         Text(verbatim: title).font(.largeTitle.bold()).foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.6).padding(.trailing, skin.ornament > 0 ? 72 : 0)
                         ForEach(about, id: \.self) { Text(verbatim: $0).font(.subheadline).foregroundColor(skin.soft.color) }

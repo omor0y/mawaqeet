@@ -23,6 +23,8 @@ enum Adhkar {
         let l = s.dhikr(list), items = lists[list]; guard l.count == items.count + 1, l[0] == stamp else { return items.map { _ in 0 } }
         return zip(items, l.dropFirst()).map { max(0, min($0.times, $1)) }
     }
+    /// The next that is not said yet, after this one and then from the start. When all are said: the end of the list.
+    static func next(_ list: Int, _ l: [Int], _ from: Int) -> Int { let n = lists[list].count; for i in 1...n { let k = (from + i) % n; if (k < l.count ? l[k] : 0) < lists[list][k].times { return k } }; return n }
     static func done(_ list: Int, _ said: [Int]) -> Int { zip(lists[list], said).filter { $1 >= $0.times }.count }
 }
 

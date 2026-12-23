@@ -120,7 +120,6 @@ enum AppWords {
         ["اليوم الجمعة، أكثر من الصلاة على النبي ﷺ", "It is Friday: send many blessings on the Prophet ﷺ", "آج جمعہ ہے، نبی ﷺ پر کثرت سے درود بھیجیں", "आज जुमा है, नबी ﷺ पर कसरत से दुरूद भेजें", "Biyernes ngayon: damihan ang basbas sa Propeta ﷺ"],
         ["الأذكار", "Adhkar", "اذکار", "अज़कार", "Adhkar"],
         ["القبلة", "Qibla", "قبلہ", "क़िबला", "Qibla"],
-        ["اضغط الذكر كل ما قلته", "Tap a dhikr each time you say it", "ہر بار پڑھ کر ذکر کو دبائیں", "हर बार पढ़कर ज़िक्र को दबाएँ", "I-tap ang dhikr tuwing sasabihin"],
         ["صحيحة، مع مصادرها", "Authentic, with sources", "صحیح، حوالوں کے ساتھ", "सहीह, हवालों के साथ", "Tunay, may pinagmulan"],
         ["خلصتها", "Done", "مکمل", "पूरे हुए", "Tapos na"],
         ["قلت %d من %d", "%d of %d said", "کہے گئے: %d / %d", "कहे गए: %d / %d", "%d sa %d nasabi"],
@@ -176,6 +175,11 @@ enum AppWords {
         ["كبّر الخط", "Larger text", "حروف بڑے کریں", "अक्षर बड़े करें", "Palakihin ang titik"],
         ["صغّر الخط", "Smaller text", "حروف چھوٹے کریں", "अक्षर छोटे करें", "Paliitin ang titik"],
         ["النصوص من كتب الحديث الستة، ومصدر كل ذكر تحته. والصوت قراءة حمد الدريهم، من موقع دار الإسلام IslamHouse.com", "The texts are from the six books of hadith, with the source under each. Read aloud by Hamad ad-Durayhim, from IslamHouse.com.", "متن حدیث کی چھ کتابوں سے ہیں، ہر ذکر کا حوالہ اس کے نیچے ہے۔ آواز: حمد الدریہم، از IslamHouse.com", "पाठ हदीस की छह किताबों से हैं, हर ज़िक्र का हवाला उसके नीचे है। आवाज़: हमद अद-दुरैहिम, IslamHouse.com से", "Ang mga teksto ay mula sa anim na aklat ng hadith, nasa ilalim ang pinagmulan ng bawat isa. Binasa ni Hamad ad-Durayhim, mula sa IslamHouse.com."],
-        ["ما قدرت أشغّل الصوت", "Could not play the sound", "آواز نہیں چل سکی", "आवाज़ नहीं चल सकी", "Hindi napatunog ang audio"]
+        ["ما قدرت أشغّل الصوت", "Could not play the sound", "آواز نہیں چل سکی", "आवाज़ नहीं चल सकी", "Hindi napatunog ang audio"],
+        ["اضغط الذكر كل ما قلته، واسحب يمين أو يسار للتقليب", "Tap the dhikr each time you say it. Swipe left or right to turn the page.", "ہر بار پڑھ کر ذکر کو دبائیں۔ صفحہ پلٹنے کے لیے دائیں یا بائیں سوائپ کریں۔", "हर बार पढ़कर ज़िक्र को दबाएँ। पन्ना पलटने के लिए दाएँ या बाएँ स्वाइप करें।", "I-tap ang dhikr tuwing sasabihin. Mag-swipe pakaliwa o pakanan para lumipat."],
+        ["السابق", "Previous", "پچھلا", "पिछला", "Nakaraan"],
+        ["%d من %d", "%d of %d", "%d از %d", "%d / %d", "%d sa %d"],
+        ["قلته كامل", "Said in full", "مکمل پڑھ لیا", "पूरा पढ़ लिया", "Nasabi nang buo"],
+        ["أعده", "Repeat", "دوبارہ", "दोबारा", "Ulitin"]
     ]
 }
