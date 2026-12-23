@@ -69,6 +69,8 @@ struct DhikrList: View {
     private func left(_ i: Int) -> Int { items[i].times - (i < said.count ? said[i] : 0) }
     private var before: Int? { at > 0 ? at - 1 : nil }
     private var after: Int? { if at >= items.count { return nil }; if at + 1 < items.count { return at + 1 }; if all { return items.count }; let n = Adhkar.next(list, said, at); return n == at ? nil : n }
+    /// Which page this is, and how often its dhikr is still to be said: a long one hides the number at its foot.
+    private var place: String { at >= items.count ? " " : Words.t("%d من %d", ["\(at + 1)", "\(items.count)"]) + (items[at].times > 1 && left(at) > 0 ? "  ·  " + Words.t("باقي %d", ["\(left(at))"]) : "") }
     private func turn(_ to: Int?) {
         guard let to = to else { return }
         waits = nil; if m.playing?.hasPrefix("voice") == true { m.quiet() }
@@ -134,7 +136,7 @@ struct DhikrList: View {
     }
     var body: some View {
         ScrollViewReader { p in
-            Page(skin: skin, title: Words.t(Adhkar.names[list]), about: [at < items.count ? Words.t("%d من %d", ["\(at + 1)", "\(items.count)"]) : " "], back: { m.list = nil }, tools: AnyView(HStack(spacing: 8) { size(-1); size(1) })) {
+            Page(skin: skin, title: Words.t(Adhkar.names[list]), about: [place], back: { m.list = nil }, tools: AnyView(HStack(spacing: 8) { size(-1); size(1) })) {
                 bars
                 Group {
                     if at < items.count { card(at) } else {
