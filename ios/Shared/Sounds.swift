@@ -8,7 +8,9 @@ enum Sounds {
         var name: String { ["نغمات بسيطة", "صوت يتكلم", "أصوات الأذان", "أصوات الإقامة", "من جهازك"][rawValue] }
     }
     struct Sound: Identifiable { let id: String, group: Group, name: String }
-    static let first = "tone_simple", say = "say", system = "system", file = "file"
+    static let first = "tone_simple", say = "say", system = "system", file = "file", one = "adhan_makkah_one"
+    /// What rings as long as nobody has chosen: one takbir at the adhan, words before the iqama, a plain tone for the others.
+    static func first(_ k: Alert.Kind) -> String { k == .adhan ? one : k == .near ? say : first }
     static let all = [
         Sound(id: "tone_simple", group: .tones, name: "بسيطة"), Sound(id: "tone_ring", group: .tones, name: "قطرة"), Sound(id: "tone_tap", group: .tones, name: "نقرة"), Sound(id: "tone_calm", group: .tones, name: "هادئة"), Sound(id: "tone_twice", group: .tones, name: "نقرتين"),
         Sound(id: say, group: .voice, name: "يقول اسم الصلاة"),

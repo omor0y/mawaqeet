@@ -47,6 +47,7 @@ struct Sheet<C: View>: View {
 struct First: View {
     @ObservedObject var m: Model; let skin: Skin
     static let titles = ["اختر لغتك", "وين أنت؟", "وش التنبيهات اللي تبيها؟", "اختر شكلك", "وش يسوي لك أوان؟"], why = ["كل التطبيق والتنبيهات تصير بلغتك", "عشان نحسب المواقيت لمكانك", "تقدر تغيّرها أو توقفها أي وقت", "لونك للتطبيق والودجت", "أهم المزايا في صفحة وحدة"]
+    @State private var heard: Alert.Kind?
     private var s: Store { m.store }
     private func to(_ n: Int) {
         if n == 2 && !s.placed { m.say("اختر مدينتك أول، أو استخدم موقعك"); return }
@@ -60,10 +61,15 @@ struct First: View {
                 case 1: City(m: m, skin: skin)
                 case 2:
                     if m.allowed == .denied { Denied(skin: skin) }
-                    Card(skin: skin) { ForEach([(Alert.Kind.before, "قبله بعشر دقائق"), (.adhan, "وقت الأذان بالضبط"), (.near, "قبلها بخمس دقائق")], id: \.1) { k, w in
-                        Toggle(isOn: Binding(get: { s.runs(k) }, set: { v in m.change { s.runs(k, v) } })) { VStack(alignment: .leading, spacing: 4) { Text(verbatim: Words.t(k.name)).font(.body.weight(.semibold)).foregroundColor(.white); Text(verbatim: Words.t(w)).font(.footnote).foregroundColor(skin.soft.color) } }.toggleStyle(Switch(skin: skin))
+                    Card(skin: skin) { ForEach([(Alert.Kind.before, "قبله بعشر دقائق"), (.adhan, "وقت الأذان بالضبط"), (.near, "قبلها بخمس دقائق"), (.iqama, "وقت الإقامة بالضبط")], id: \.1) { k, w in
+                        // Each of the four: whether it comes, and how it sounds
+                        let id = s.sound(k), name = Words.t(Sounds.find(id).name), on = heard == k && m.playing == id
+                        VStack(spacing: 10) {
+                            Toggle(isOn: Binding(get: { s.runs(k) }, set: { v in m.quiet(); m.change { s.runs(k, v) } })) { VStack(alignment: .leading, spacing: 4) { Text(verbatim: Words.t(k.name)).font(.body.weight(.semibold)).foregroundColor(.white); Text(verbatim: Words.t(w)).font(.footnote).foregroundColor(skin.soft.color) } }.toggleStyle(Switch(skin: skin))
+                            if s.runs(k) { Chip(skin: skin, text: (on ? "■  " : "▶  ") + name) { if on { m.quiet() } else { m.quiet(); heard = k; m.hear(id, k) } }.fixedSize(horizontal: false, vertical: true).accessibilityLabel(Words.t(on ? "وقّف" : "استمع") + ": " + name) }
+                        }
                     } }
-                    Card(skin: skin, title: "صوت الأذان", about: "اضغط الصوت تسمعه") { Cells(least: 130) { ForEach([Sounds.first, Sounds.say, "adhan_makkah_short", "adhan_makkah"], id: \.self) { id in Chip(skin: skin, text: Words.t(Sounds.find(id).name), on: s.sound(.adhan) == id) { if s.sound(.adhan) != id { m.change { s.sound(.adhan, id) } }; m.hear(id, .adhan) } } } }
+                    Card(skin: skin, title: "صوت الأذان", about: "اضغط الصوت تسمعه. وباقي الأصوات والأوقات من صفحة «التنبيهات».") { Cells(least: 130) { ForEach([Sounds.one, "adhan_makkah", Sounds.say, Sounds.first], id: \.self) { id in Chip(skin: skin, text: Words.t(Sounds.find(id).name), on: s.sound(.adhan) == id) { if s.sound(.adhan) != id { m.change { s.sound(.adhan, id) } }; heard = .adhan; m.hear(id, .adhan) } } } }
                 case 3: Colors(m: m, skin: skin); Ornaments(m: m, skin: skin)
                 default: Card(skin: skin) { Features(m: m, skin: skin) }
                 }

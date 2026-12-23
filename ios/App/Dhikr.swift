@@ -128,9 +128,10 @@ final class LeavesController<L: View>: UIViewController, UIScrollViewDelegate {
     private func x(_ i: Int) -> CGFloat { CGFloat(rtl ? count - 1 - i : i) * scroll.bounds.width }
     private func page(_ x: CGFloat) -> Int { let w = max(1, scroll.bounds.width), i = max(0, min(count - 1, Int((x / w).rounded()))); return rtl ? count - 1 - i : i }
     override func viewDidLayoutSubviews() {
-        super.viewDidLayoutSubviews(); guard scroll.frame.size != view.bounds.size, view.bounds.width > 0 else { return }
-        scroll.frame = view.bounds; scroll.contentSize = CGSize(width: view.bounds.width * CGFloat(count), height: view.bounds.height)
-        for (i, c) in leaves { c.view.frame = frame(i) }; near(at); scroll.contentOffset.x = x(at)
+        super.viewDidLayoutSubviews(); let size = view.bounds.size; guard scroll.frame.size != size, size.width > 0 else { return }
+        // A new height leaves the scrolling alone: to put it anywhere while it glides sends it a page too far
+        let wide = scroll.frame.width != size.width; scroll.frame = view.bounds; scroll.contentSize = CGSize(width: size.width * CGFloat(count), height: size.height)
+        near(at); for (i, c) in leaves { c.view.frame = frame(i) }; if wide { scroll.contentOffset = CGPoint(x: x(at), y: 0) }
     }
     private func frame(_ i: Int) -> CGRect { CGRect(x: x(i), y: 0, width: scroll.bounds.width, height: scroll.bounds.height) }
     /// Only this page and its neighbours are drawn.
@@ -149,6 +150,11 @@ final class LeavesController<L: View>: UIViewController, UIScrollViewDelegate {
         else { scroll.setContentOffset(CGPoint(x: x(to), y: 0), animated: true) }
     }
     private var busy = false
+    /// At rest, the page in sight is the one that the number belongs to.
+    private func settle() { guard !busy, !scroll.isDragging, !scroll.isDecelerating, abs(scroll.contentOffset.x - x(at)) > 0.5 else { return }; busy = true; scroll.setContentOffset(CGPoint(x: x(at), y: 0), animated: true); busy = false }
+    func scrollViewDidEndDecelerating(_ s: UIScrollView) { settle() }
+    func scrollViewDidEndDragging(_ s: UIScrollView, willDecelerate more: Bool) { if !more { DispatchQueue.main.async { self.settle() } } }
+    func scrollViewDidEndScrollingAnimation(_ s: UIScrollView) { settle() }
     func scrollViewDidScroll(_ s: UIScrollView) { if s.isDragging { let n = page(s.contentOffset.x); if leaves[n] == nil || leaves[max(0, n - 1)] == nil || leaves[min(count - 1, n + 1)] == nil { near(n) } } }
     /// One page for one sweep, however quick it is: the place to come to rest is worked out here and given to the phone, which glides there. The number below follows as soon as the finger lets go.
     func scrollViewWillEndDragging(_ s: UIScrollView, withVelocity v: CGPoint, targetContentOffset t: UnsafeMutablePointer<CGPoint>) {
@@ -174,16 +180,17 @@ struct DhikrList: View {
             .buttonStyle(.plain).opacity(m.store.reading == end ? 0.4 : 1).disabled(m.store.reading == end).accessibilityLabel(Words.t(by > 0 ? "كبّر الخط" : "صغّر الخط"))
     }
     private var head: some View {
-        VStack(spacing: 12) {
+        let again = r.begun && r.at < r.items.count   // it keeps its room when there is nothing to begin again: the pages below must not change their height in the middle of a sweep
+        return VStack(spacing: 12) {
             HStack(spacing: 10) {
                 Button { m.list = nil } label: { Image(systemName: "chevron.backward").font(.headline).foregroundColor(.white).frame(width: 44, height: 44).background(Circle().fill(skin.chip.color)).contentShape(Circle()) }.buttonStyle(.plain).accessibilityLabel(Words.t("رجوع"))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: Words.t(Adhkar.names[r.list])).font(.title3.bold()).foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.65)
                     HStack(spacing: 10) {
                         Text(verbatim: r.at < r.items.count ? Words.t("%d من %d", ["\(r.at + 1)", "\(r.items.count)"]) : " ").font(.footnote.weight(.semibold)).monospacedDigit().foregroundColor(skin.soft.color)
-                        if r.begun && r.at < r.items.count {
+                        Group {
                             Button { if sure { sure = false; r.restart() } else { sure = true; Task { try? await Task.sleep(nanoseconds: 3_500_000_000); sure = false } } } label: { Text(verbatim: Words.t(sure ? "متأكد؟ اضغط ثاني" : "من البداية")).font(.footnote.weight(.semibold)).foregroundColor(sure ? DhikrList.red : skin.accent.color).lineLimit(1).minimumScaleFactor(0.7).frame(minHeight: 30).contentShape(Rectangle()) }.buttonStyle(.plain)
-                        }
+                        }.opacity(again ? 1 : 0).disabled(!again).accessibilityHidden(!again)
                     }
                 }
                 Spacer(minLength: 4); size(-1); size(1)

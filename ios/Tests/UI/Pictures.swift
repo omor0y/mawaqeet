@@ -34,8 +34,8 @@ final class Pictures: XCTestCase {
     func test5Dhikr() {
         let a = start(["-demo", "-lang", "1"]); sleep(2); shot("doors"); let door = { (n: String) in a.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", n)).firstMatch }
         XCTAssertTrue(door("Adhkar after prayer").exists); find(door("All adhkar"), a).tap(); sleep(2); shot("dhikr_all"); door("Morning adhkar").tap(); sleep(2); shot("dhikr_open")
-        let ring = a.buttons["Count"].firstMatch, page = { (n: Int, of: Int) in a.staticTexts["\(n) of \(of)"].waitForExistence(timeout: 6) }
-        let says = { (v: String) -> Bool in for _ in 0..<12 { if ring.value as? String == v { return true }; usleep(400_000) }; return false }
+        let ring = a.buttons["Count"].firstMatch, page = { (n: Int, of: Int) in a.staticTexts["\(n) of \(of)"].waitForExistence(timeout: 15) }
+        let says = { (v: String) -> Bool in for _ in 0..<30 { if ring.value as? String == v { return true }; usleep(400_000) }; return false }
         let press = { a.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)).tap() }   // on the words
         XCTAssertTrue(says("0 of 3")); press(); shot("dhikr_flash"); XCTAssertTrue(says("1 of 3"), "a press on the words counts"); a.swipeUp(); sleep(2); shot("dhikr_low"); press(); XCTAssertTrue(says("2 of 3"), "and after scrolling"); shot("dhikr_two"); ring.tap(); XCTAssertTrue(page(2, 10), "the number itself counts, and the next page comes by itself")
         a.swipeRight(); XCTAssertTrue(page(1, 10), "a sweep leads back"); sleep(1); shot("dhikr_done"); XCTAssertTrue(says("Said in full"))

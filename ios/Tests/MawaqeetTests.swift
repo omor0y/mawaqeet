@@ -1,4 +1,5 @@
 import AVFoundation
+import SwiftUI
 import XCTest
 @testable import Mawaqeet
 
@@ -50,6 +51,20 @@ final class MawaqeetTests: XCTestCase {
         r.turn(1); for i in 2...r.items.count { r.turn(i) }; XCTAssertEqual(r.left, 0); XCTAssertEqual(r.at, r.items.count); XCTAssertEqual(Reading(m, l).at, r.items.count)
         r.restart(); XCTAssertEqual(r.left, r.items.count); XCTAssertEqual(r.at, 0); m.store.dhikr(l, [])
     }
+    /// One page for one sweep, whichever way the language runs, and at rest the page is the one that was told.
+    @MainActor func testLeaves() {
+        for rtl in [false, true] {
+            var told: [Int] = []; let c = LeavesController(10, 1, rtl, { told.append($0) }) { i in Text(verbatim: "\(i)") }, w = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 500)); w.rootViewController = c; w.isHidden = false; w.layoutIfNeeded()
+            let s = c.view.subviews[0] as! UIScrollView, on: CGFloat = rtl ? -1 : 1, x = { (i: Int) in CGFloat(rtl ? 9 - i : i) * 390 }
+            let go = { (speed: CGFloat, moved: CGFloat) -> CGFloat in s.contentOffset.x += moved * 390; var t = CGPoint(x: s.contentOffset.x + speed * 900, y: 0); c.scrollViewWillEndDragging(s, withVelocity: CGPoint(x: speed, y: 0), targetContentOffset: &t); return t.x }
+            XCTAssertEqual(s.contentOffset.x, x(1)); XCTAssertEqual(go(on * 6, on * 0.6), x(2)); XCTAssertEqual(told, [2])
+            let mid = s.contentOffset.x; w.frame.size.height = 540; w.layoutIfNeeded(); XCTAssertEqual(s.contentOffset.x, mid, "a new height does not disturb it"); s.contentOffset.x = x(2)
+            XCTAssertEqual(go(0, on * 0.2), x(2), "not far enough"); s.contentOffset.x = x(2); XCTAssertEqual(go(0, on * 0.5), x(3)); s.contentOffset.x = x(3)
+            XCTAssertEqual(go(on * 2, on * -0.3), x(3), "thrown back"); s.contentOffset.x = x(3); XCTAssertEqual(go(on * -2, on * -0.3), x(2)); s.contentOffset.x = x(2); XCTAssertEqual(told, [2, 3, 2])
+            for i in 3...9 { XCTAssertEqual(go(on * 9, on * 0.7), x(i)); s.contentOffset.x = x(i) }; XCTAssertEqual(go(on * 9, on * 0.2), x(9), "the last one"); XCTAssertEqual(told.last, 9); XCTAssertEqual(told.count, 10)
+            c.go(4); XCTAssertEqual(s.contentOffset.x, x(4)); XCTAssertEqual(told.count, 10, "a button is not told again"); w.isHidden = true
+        }
+    }
     /// The sun's correction and the way back.
     @MainActor func testSun() {
         let c = Compass(); c.take(200, .good); let way = Qibla.sun(23.5, 46.8, Demo.now).way; c.sun(23.5, 46.8); XCTAssertEqual(Qibla.turn(c.heading!), way, accuracy: 0.01); c.take(210, .good); XCTAssertEqual(Qibla.turn(c.heading!), Qibla.turn(way + 10), accuracy: 0.01)
@@ -65,7 +80,7 @@ final class MawaqeetTests: XCTestCase {
     }
     func testAlertsAreOnFromTheStart() {
         let s = store(); XCTAssertTrue(s.runs(.before)); XCTAssertTrue(s.runs(.adhan)); XCTAssertTrue(s.runs(.near)); XCTAssertFalse(s.runs(.iqama))
-        XCTAssertEqual(s.at(.before, 0), -10); XCTAssertEqual(s.at(.near, 0), 20); XCTAssertEqual(s.at(.iqama, 3), 10); XCTAssertEqual(s.sound(.adhan), "tone_simple")
+        XCTAssertEqual(s.at(.before, 0), -10); XCTAssertEqual(s.at(.near, 0), 20); XCTAssertEqual(s.at(.iqama, 3), 10); XCTAssertEqual(s.sound(.adhan), "adhan_makkah_one"); XCTAssertEqual(s.sound(.near), "say"); XCTAssertEqual(s.sound(.before), "tone_simple"); XCTAssertEqual(s.sound(.iqama), "tone_simple")
     }
     /// Never more than the phone keeps, nothing missing in the next day, and the adhan itself for most of a week.
     func testPlanFitsIntoThePhone() {
