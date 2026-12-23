@@ -58,7 +58,7 @@ final class Pictures: XCTestCase {
         let a = start(["-demo", "-lang", "1", "-tab", "2"]); sleep(2); find(a.buttons.matching(NSPredicate(format: "label BEGINSWITH 'App icon'")).firstMatch, a).tap(); sleep(1); let one = find(a.buttons["Icon 10"], a); sleep(1); shot("icons")
         for (n, b) in [("icon_10", one), ("icon_own", a.buttons["Icon 17"])] {
             find(b, a, down: n == "icon_own").tap(); sleep(2); shot(n + "_said")
-            let ok = home.alerts.buttons.firstMatch; if ok.waitForExistence(timeout: 6) { ok.tap() } else if a.alerts.buttons.firstMatch.exists { a.alerts.buttons.firstMatch.tap() }; sleep(2); XCTAssertTrue(b.isSelected, "the icon is chosen"); shot(n)
+            XCTAssertFalse(a.staticTexts["Your store does not allow the icon to change"].exists); let ok = home.alerts.buttons.firstMatch; if ok.waitForExistence(timeout: 6) { ok.tap() } else if a.alerts.buttons.firstMatch.exists { a.alerts.buttons.firstMatch.tap() }; sleep(2); XCTAssertTrue(b.isSelected, "the icon is chosen"); shot(n)
             XCUIDevice.shared.press(.home); sleep(2); shot(n + "_home"); a.activate(); sleep(2)
         }
     }
@@ -93,7 +93,8 @@ final class Pictures: XCTestCase {
     func test7Look() {
         XCUIDevice.shared.appearance = .light
         let a = start(["-demo", "-tab", "2", "-lang", "0", "-orn", "3"], "ar"); sleep(2); shot("look_dark"); a.buttons["نهاري"].tap(); sleep(1); shot("look_day"); XCTAssertTrue(a.buttons["نهاري"].isSelected); XCTAssertFalse(a.buttons["ليلي"].isSelected)
-        XCUIDevice.shared.appearance = .dark; sleep(2); shot("look_day_phone_dark"); a.buttons["حسب الجوال"].tap(); sleep(2); shot("look_auto_dark"); XCUIDevice.shared.appearance = .light; sleep(2); shot("look_auto_light"); a.buttons["ليلي"].tap(); sleep(1); a.buttons["حسب الجوال"].tap(); sleep(1); shot("look_auto_again")
+        XCUIDevice.shared.appearance = .dark; sleep(2); shot("look_day_phone_dark"); a.buttons["حسب الجوال"].tap(); sleep(2); shot("look_auto_dark"); XCUIDevice.shared.appearance = .light; sleep(2); print("PRESSES appearance", XCUIDevice.shared.appearance.rawValue); shot("look_auto_light"); XCUIDevice.shared.press(.home); sleep(2); shot("look_home"); a.activate(); sleep(2); shot("look_auto_light2"); a.buttons["ليلي"].tap(); sleep(1); a.buttons["حسب الجوال"].tap(); sleep(1); shot("look_auto_again")
+        _ = start(["-demo", "-mode", "0", "-lang", "0"], "ar"); sleep(2); shot("look_auto_new")
         for (n, more) in [("today", ["-lang", "0", "-orn", "3"]), ("alerts", ["-tab", "1", "-lang", "0"]), ("dhikr", ["-dhikr", "2", "-lang", "0"]), ("list", ["-dhikr", "-1", "-lang", "0"]), ("qibla", ["-qibla", "100", "-lang", "0"]), ("near", ["-qibla", "\(Self.kaaba)", "-lang", "1"]), ("adding", ["-adding", "1", "-lang", "0"]), ("color", ["-style", "2", "-hue", "150", "-k", "1", "-lang", "1", "-orn", "2"]), ("color2", ["-style", "2", "-tab", "2", "-hue", "52", "-k", "1", "-lang", "1", "-orn", "7"]), ("news", ["-news", "1", "-lang", "0"]), ("step1", ["-first", "1", "-lang", "1"]), ("step3", ["-first", "3", "-lang", "0"]), ("step4", ["-first", "4", "-lang", "0"])] {
             let b = start(["-demo", "-mode", "1"] + more, more.contains("0") ? "ar" : "en"); sleep(2); shot("day_" + n); b.swipeUp(); sleep(1); shot("day_" + n + "_b")
         }

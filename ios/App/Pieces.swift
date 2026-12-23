@@ -76,11 +76,11 @@ struct Rail: View {
     }
 }
 struct Chip: View {
-    let skin: Skin, text: String; var on = false, wide = true; let tap: () -> Void
+    let skin: Skin, text: String; var on = false, wide = true, lines = 2; let tap: () -> Void
     var body: some View {
         Button(action: tap) {
-            Text(verbatim: text).font(.subheadline.weight(.semibold)).foregroundColor(on ? skin.onMain.color : skin.ink.color).lineLimit(2).minimumScaleFactor(0.75).multilineTextAlignment(.center)
-                .padding(.horizontal, 12).padding(.vertical, 8).frame(maxWidth: wide ? .infinity : nil, minHeight: 44, maxHeight: wide ? .infinity : nil)
+            Text(verbatim: text).font(.subheadline.weight(.semibold)).foregroundColor(on ? skin.onMain.color : skin.ink.color).lineLimit(lines).minimumScaleFactor(0.75).multilineTextAlignment(.center)
+                .padding(.horizontal, lines == 1 ? 7 : 12).padding(.vertical, 8).frame(maxWidth: wide ? .infinity : nil, minHeight: 44, maxHeight: wide ? .infinity : nil)
                 .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(on ? skin.main.color : skin.chip.color)).contentShape(Rectangle())
         }.buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
     }
@@ -132,11 +132,20 @@ extension View {
 extension View {
     /// What scrolls up fades away under the clock of the phone.
     @ViewBuilder func fades() -> some View {
-        if #available(iOS 26.0, *) { safeAreaBar(edge: .top, spacing: 0) { Color.clear.frame(height: 1) }.scrollEdgeEffectStyle(.soft, for: .top) } else { mask(Fade().ignoresSafeArea()) }
+        if #available(iOS 26.0, *) { self } else { mask(Fade().ignoresSafeArea()) }   // a mask would take the ground away from under the glass: there a veil lies over it
     }
 }
 struct Fade: View {
     var body: some View { GeometryReader { g in VStack(spacing: 0) { LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .clear, location: 0.45), .init(color: .black, location: 1)], startPoint: .top, endPoint: .bottom).frame(height: max(20, g.safeAreaInsets.top + 6)); Color.black } } }
+}
+/// The page's own ground once more, over what scrolls, and only behind the clock of the phone.
+struct Veil: View {
+    let skin: Skin
+    var body: some View {
+        if #available(iOS 26.0, *) { GeometryReader { g in
+            Night(skin: skin).mask(alignment: .top) { VStack(spacing: 0) { LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.6), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom).frame(height: max(16, g.safeAreaInsets.top + 8)); Spacer(minLength: 0) }.ignoresSafeArea() }
+        }.allowsHitTesting(false).accessibilityHidden(true) }
+    }
 }
 /// A page of cards that keeps a readable width on an iPad.
 struct Page<C: View>: View {
@@ -154,6 +163,7 @@ struct Page<C: View>: View {
                     content()
                 }.padding(.horizontal, 16).padding(.bottom, low).frame(maxWidth: 620).frame(maxWidth: .infinity)
             }.fades()
+            Veil(skin: skin)
         }
     }
 }

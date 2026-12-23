@@ -316,7 +316,7 @@ struct Alerts: View {
 // SETTINGS: the look first, then what is set once
 /// Light, dark, or with the phone: for the app and its widgets.
 struct Looks: View { @ObservedObject var m: Model; let skin: Skin
-    var body: some View { Card(skin: skin, title: "المظهر") { HStack(spacing: 8) { ForEach(Store.Mode.allCases, id: \.rawValue) { x in Chip(skin: skin, text: Words.t(x.name), on: m.store.mode == x) { m.change { m.store.mode = x } }.accessibilityIdentifier("mode\(x.rawValue)") } } } }
+    var body: some View { Card(skin: skin, title: "المظهر") { HStack(spacing: 8) { ForEach(Store.Mode.allCases, id: \.rawValue) { x in Chip(skin: skin, text: Words.t(x.name), on: m.store.mode == x, lines: 1) { m.change { m.store.mode = x } }.accessibilityIdentifier("mode\(x.rawValue)") } } } }
 }
 struct Colors: View { @ObservedObject var m: Model; let skin: Skin
     var body: some View {
@@ -375,9 +375,13 @@ struct Icons: View {
     static let own = 17, all = [own] + (1...27).filter { $0 != own }
     @State private var chosen = Icons.now
     static var now: Int { UIApplication.shared.alternateIconName.flatMap { Int($0.dropFirst(4)) } ?? own }
-    private func choose(_ n: Int) {
-        guard n != chosen else { return }
-        UIApplication.shared.setAlternateIconName(n == Icons.own ? nil : "Icon\(n)") { e in DispatchQueue.main.async { chosen = Icons.now; if e != nil { m.say("متجرك ما يسمح بتغيير الأيقونة") } } }
+    /// The phone may refuse for a moment, while it still shows its word on the last change, or tell of an error though the icon did change.
+    private func choose(_ n: Int, _ left: Int = 3) {
+        guard n != Icons.now else { chosen = n; return }
+        UIApplication.shared.setAlternateIconName(n == Icons.own ? nil : "Icon\(n)") { e in DispatchQueue.main.async {
+            if e == nil || Icons.now == n { chosen = Icons.now } else if left > 0 { DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { choose(n, left - 1) } } else { chosen = Icons.now; m.say("متجرك ما يسمح بتغيير الأيقونة") }
+            if let e = e, Demo.on { NSLog("ICON %d now %d: %@", n, Icons.now, "\(e)") }
+        } }
     }
     var body: some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: UIDevice.current.userInterfaceIdiom == .pad ? 9 : 5), spacing: 10) { ForEach(Icons.all, id: \.self) { n in

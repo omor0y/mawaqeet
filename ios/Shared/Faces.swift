@@ -179,8 +179,8 @@ struct ArcFace: View {
     }
     var body: some View {
         switch family {
-        case .systemSmall: VStack(spacing: 6) { Line(f.label, 13, f.soft, .semibold); ZStack(alignment: .bottom) { Arc(f: f).frame(height: 70); inside(24, 12).padding(.horizontal, 18) }; Since(f: f) }.frame(maxHeight: .infinity).padding(12)
-        case .systemMedium: HStack(spacing: 12) { VStack(spacing: 6) { Line(f.label, 13, f.soft, .semibold); ZStack(alignment: .bottom) { Arc(f: f).frame(height: 76); inside(26, 12).padding(.horizontal, 24) }; Since(f: f, long: true) }.frame(maxWidth: .infinity, maxHeight: .infinity); Rows(f: f).frame(width: 128) }.padding(13)
+        case .systemSmall: VStack(spacing: 6) { Line(f.label, 13, f.soft, .semibold); ZStack(alignment: .bottom) { Arc(f: f).frame(height: 78); inside(22, 12).padding(.horizontal, 24) }; Since(f: f) }.frame(maxHeight: .infinity).padding(12)
+        case .systemMedium: HStack(spacing: 12) { VStack(spacing: 6) { Line(f.label, 13, f.soft, .semibold); ZStack(alignment: .bottom) { Arc(f: f).frame(height: 80); inside(23, 12).padding(.horizontal, 26) }; Since(f: f, long: true) }.frame(maxWidth: .infinity, maxHeight: .infinity); Rows(f: f).frame(width: 128) }.padding(13)
         default: VStack(spacing: 10) { Head(f: f, size: 14); ZStack(alignment: .bottom) { Arc(f: f); inside(38, 15, words: true).padding(.horizontal, 50) }; Since(f: f, size: 14, long: true); Five(f: f, name: 13, time: 16).frame(height: 62); Extras(f: f) }.padding(16)
         }
     }
