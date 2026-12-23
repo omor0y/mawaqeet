@@ -10,7 +10,7 @@ code = '\n'.join(open(f, encoding='utf8').read() for f in glob.glob(H + '/*/*.sw
 used = {s for s in re.findall(r'"((?:[^"\\]|\\.)*)"', code) if re.search('[\u0600-\u06ff]', s) and '\\(' not in s}; missing = used - set(rows); assert not missing, missing
 q = lambda s: json.dumps(s, ensure_ascii=False)
 open(H + '/Shared/Table.swift', 'w', encoding='utf8').write('/// Written by tools/words.py from words.txt: Arabic, English, Urdu, Hindi, Filipino.\nenum Table {\n    static let rows: [[String]] = [\n' + ',\n'.join('        [' + ', '.join(map(q, r)) + ']' for r in rows.values()) + '\n    ]\n}\n')
-app, name, place, alarm = 'أقم', 'مواقيت الصلاة', 'يحدد مكانك عشان يحسب المواقيت ويعرف اسمه. ما ينحفظ إلا في جوالك.', 'عشان يطلع الأذان بوقته حتى لو الجوال صامت.'
+app, name, place, alarm = 'أوان', 'مواقيت الصلاة', 'يحدد مكانك عشان يحسب المواقيت ويعرف اسمه. ما ينحفظ إلا في جوالك.', 'عشان يطلع الأذان بوقته حتى لو الجوال صامت.'
 for i, l in enumerate(['ar', 'en', 'ur', 'hi', 'fil']):
     for t in ('App', 'Widget'):
         d = f'{H}/{t}/{l}.lproj'; os.makedirs(d, exist_ok=True)
