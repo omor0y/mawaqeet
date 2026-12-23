@@ -287,6 +287,10 @@ struct Alerts: View {
                     if !v { m.change { s.alarm = false }; return }
                     Task { if await Alarms.ask() { m.change { s.alarm = true } } else { m.objectWillChange.send(); m.say("المنبّه يحتاج إذنك من إعدادات التطبيق") } }
                 })) { VStack(alignment: .leading, spacing: 4) { Text(verbatim: Words.t("الأذان مثل المنبّه")).font(.body.weight(.semibold)).foregroundColor(.white); Text(verbatim: Words.t(Alarms.can ? "يطلع حتى لو الجوال صامت، ويستمر لين توقفه" : "يحتاج نظام iOS 26 أو أحدث")).font(.footnote).foregroundColor(skin.soft.color).fixedSize(horizontal: false, vertical: true) } }.toggleStyle(Switch(skin: skin)).disabled(!Alarms.can)
+                if s.alarm && Alarms.can {   // for the sleeper's Fajr, and not for the hours at work
+                    Text(verbatim: Words.t("للصلوات المختارة بس، والباقي تنبيه عادي.")).font(.footnote).foregroundColor(skin.soft.color).fixedSize(horizontal: false, vertical: true)
+                    Cells(least: 88) { ForEach(0..<5, id: \.self) { i in Chip(skin: skin, text: Words.t(Times.names[i]), on: s.alarm(i)) { m.change { s.alarm(i, !s.alarm(i)) } }.accessibilityLabel(Words.t("الأذان مثل المنبّه") + ": " + Words.t(Times.names[i])).accessibilityAddTraits(s.alarm(i) ? .isSelected : []) } }
+                }
             } }
             if !late { DaysCard(m: m, skin: skin) }
             if let u = m.until { let d = s.times().day(of: u)

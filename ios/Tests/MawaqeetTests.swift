@@ -83,6 +83,11 @@ final class MawaqeetTests: XCTestCase {
         XCTAssertEqual(s.at(.before, 0), -10); XCTAssertEqual(s.at(.near, 0), 20); XCTAssertEqual(s.at(.iqama, 3), 10); for k in Alert.Kind.allCases { XCTAssertEqual(s.sound(k), Sounds.system, "the iPhone's own sound until someone chooses") }; s.asked = true; for k in Alert.Kind.allCases { XCTAssertEqual(s.sound(k), Sounds.system, "and it stays so") }
         let n = "old"; UserDefaults().removePersistentDomain(forName: n); let u = UserDefaults(suiteName: n)!; u.set(true, forKey: "mawaqeet.asked"); for k in Alert.Kind.allCases { XCTAssertEqual(Store(u).sound(k), "tone_simple", "who had the app before keeps his sound") }
     }
+    func testAnAlarmForChosenPrayers() {
+        let s = store(); XCTAssertFalse((0..<5).contains { s.alarm($0) }); s.alarm = true; XCTAssertEqual((0..<5).map { s.alarm($0) }, [true, false, false, false, false], "Fajr alone at first")
+        s.alarm(4, true); s.alarm(0, false); XCTAssertEqual((0..<5).map { s.alarm($0) }, [false, false, false, false, true]); s.alarm(4, false); XCTAssertFalse(s.alarm, "without a prayer it is off"); s.alarm = true; XCTAssertEqual((0..<5).map { s.alarm($0) }, [true, false, false, false, false])
+        let n = "oldalarm"; UserDefaults().removePersistentDomain(forName: n); let u = UserDefaults(suiteName: n)!; u.set(true, forKey: "mawaqeet.asked"); u.set(true, forKey: "mawaqeet.alarm"); let o = Store(u); XCTAssertTrue((0..<5).allSatisfy { o.alarm($0) }, "who had it keeps it for all"); o.alarm(1, false); XCTAssertEqual((0..<5).map { o.alarm($0) }, [true, false, true, true, true])
+    }
     /// Never more than the phone keeps, nothing missing in the next day, and the adhan itself for most of a week.
     func testPlanFitsIntoThePhone() {
         for all in [false, true] {

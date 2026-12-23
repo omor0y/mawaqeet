@@ -67,7 +67,7 @@ import WidgetKit
             let now = Date(), t = store.times(), days = Days.next(store, t, now, 3), l = Alert.plan(store, t, now, less: days.count)
             guard allowed == .authorized || allowed == .provisional || allowed == .ephemeral else { until = nil; center.removeAllPendingNotificationRequests(); _ = await Alarms.set([], store); continue }
             // Beside an alarm its alert makes no sound. If the phone takes no alarm, the alert sounds as ever.
-            let alarms = await Alarms.set(store.alarm ? Array(l.filter { $0.kind == .adhan }.prefix(20)) : [], store)
+            let alarms = await Alarms.set(store.alarm ? Array(l.filter { $0.kind == .adhan && store.alarm($0.adhan.index) }.prefix(20)) : [], store)
             var new = l.map { request($0, t, silent: alarms.contains($0.id)) }
             for d in days { let c = UNMutableNotificationContent(); c.title = Words.t(d.day.title); c.body = d.day.says; c.threadIdentifier = "days"; new.append(UNNotificationRequest(identifier: "day-\(Int(d.at.timeIntervalSince1970))", content: c, trigger: Model.trigger(d.at))) }   // these make no sound
             if let last = l.last?.at, last.timeIntervalSince(now) > 2 * 86400 {
@@ -97,8 +97,10 @@ import WidgetKit
     private func request(_ a: Alert, _ t: Times, silent: Bool) -> UNNotificationRequest { UNNotificationRequest(identifier: a.id, content: content(a, t, silent: silent), trigger: Model.trigger(a.at)) }
     /// The next alert of this kind, in five seconds.
     func attempt(_ k: Alert.Kind) async {
-        quiet(); let t = store.times(), a = Alert(store, k, t.now(Date()).next)
-        let silent = k == .adhan && store.alarm ? await Alarms.attempt(a, store) : false
+        quiet(); let t = store.times(), next = t.now(Date()).next, rings = k == .adhan && store.alarm
+        // Where only some prayers ring as an alarm, the next one of those is tried
+        let a = Alert(store, k, !rings || store.alarm(next.index) ? next : t.of(t.day(of: next.at) + 1).first { store.alarm($0.index) } ?? next)
+        let silent = rings ? await Alarms.attempt(a, store) : false
         do { try await center.add(UNNotificationRequest(identifier: "try", content: content(a, t, silent: silent), trigger: UNTimeIntervalNotificationTrigger(timeInterval: 5, repeats: false))); say("بيطلع التنبيه بعد خمس ثواني، اقفل الشاشة إذا تبي") } catch { say("إشعارات التطبيق مقفولة من إعدادات الجهاز.") }
     }
     /// Asks the phone to wake the app now and then, so that new days are added. It may come late or never: the plan holds for days without it.

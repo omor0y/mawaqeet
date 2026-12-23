@@ -36,6 +36,7 @@ enum Table {
         ["أصوات الإقامة", "Iqamah recordings", "اقامت کی آوازیں", "इक़ामत की आवाज़ें", "Mga iqamah"],
         ["من جهازك", "From your device", "آپ کے آلے سے", "आपके फ़ोन से", "Mula sa device mo"],
         ["بسيطة", "Simple", "سادہ", "सादी", "Simple"],
+        ["للصلوات المختارة بس، والباقي تنبيه عادي.", "Only for the prayers you choose. The others stay ordinary alerts.", "صرف منتخب نمازوں کے لیے، باقی عام اطلاع رہیں گی۔", "सिर्फ़ चुनी हुई नमाज़ों के लिए, बाक़ी आम सूचना रहेंगी।", "Para lang sa mga dasal na pinili mo. Karaniwang alerto ang iba."],
         ["سهيل", "Suhail", "سہیل", "सुहैल", "Suhail"],
         ["الثريا", "Pleiades", "ثریا", "कृत्तिका", "Pleiades"],
         ["الجدي", "Polaris", "قطب تارا", "ध्रुव तारा", "Polaris"],

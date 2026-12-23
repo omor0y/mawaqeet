@@ -137,7 +137,12 @@ final class Store {
     /// Only at the second and the fifth opening, and never again after that.
     func reminds() -> Bool { [2, 5].contains(opens) && reminded < opens && !silence }
     /// The adhan as an alarm, which sounds on a silent phone too. iOS 26 and later.
-    var alarm: Bool { get { bool("alarm", false) } set { set("alarm", newValue) } }
+    /// Fajr alone at first: who sleeps needs an alarm, who is at work does not. Who had it before prayers could be chosen keeps it for all.
+    var alarm: Bool { get { bool("alarm", false) } set { if newValue && p.object(forKey: key("alarm0")) == nil { for i in 0..<5 { set("alarm\(i)", i == 0) } }; set("alarm", newValue) } }
+    /// Whether the adhan of this prayer rings as an alarm.
+    func alarm(_ i: Int) -> Bool { alarm && bool("alarm\(i)", true) }
+    /// Without a single prayer it is off.
+    func alarm(_ i: Int, _ v: Bool) { let l = (0..<5).map { $0 == i ? v : bool("alarm\($0)", true) }; for k in 0..<5 { set("alarm\(k)", l[k]) }; if !l.contains(true) { set("alarm0", true); set("alarm", false) } }
 
     // ADHKAR AND DAYS
     /// How far the person has come in a list: what the count belongs to, then how often each was said.
