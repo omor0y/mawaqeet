@@ -54,6 +54,8 @@ jobs:
           [ "${{ matrix.part }}" = first ] && xcrun simctl spawn $D log show --last 6m --style compact --predicate 'subsystem CONTAINS[c] "alarm" OR process == "mobiletimerd"' 2>/dev/null | grep AlarmKit | sed -E 's/[0-9A-F]{8}-[0-9A-F-]{27}/ID/g; s/^.*AlarmKitCore/A/; s/20[0-9-]+ [0-9:]+ .0000/TIME/g' | cut -c1-200 | sort | uniq -c | sort -rn | head -40
           [ "${{ matrix.part }}" = icon ] && xcrun simctl spawn $D log show --last 6m --style compact --predicate 'process == "Mawaqeet"' 2>/dev/null | grep "ICON " | cut -c1-600
           if [ "${{ matrix.part }}" = first ]; then xcrun simctl launch $D com.mawaqeet.app; sleep 20; P=$(pgrep -f 'Mawaqeet.app/Mawaqeet' | head -1); echo "BUSY $(ps -o time= -p $P)"; sleep 60; echo "BUSY after a minute on the first page $(ps -o time= -p $P)"; for x in MawaqeetWidget; do ps -Ao time=,comm= | grep $x; done; fi
+          # With the phone: the phone itself is switched, from outside the test
+          if [ "${{ matrix.part }}" = look ]; then for x in dark light; do xcrun simctl ui $D appearance $x; xcrun simctl ui $D appearance; xcrun simctl launch --terminate-running-process $D com.mawaqeet.app -demo -mode 0 -lang 0; sleep 12; xcrun simctl io $D screenshot /tmp/phone_$x.png; done; xcrun simctl ui $D appearance dark; sleep 5; xcrun simctl io $D screenshot /tmp/phone_turned_dark.png; xcrun simctl ui $D appearance light; sleep 5; xcrun simctl io $D screenshot /tmp/phone_turned_light.png; fi
           exit ${R:-0}
       - name: What crashed
         if: always()
@@ -63,6 +65,6 @@ jobs:
         if: always()
         run: |
           cd ios; mkdir -p keep
-          xcrun xcresulttool export attachments --path r.xcresult --output-path shots && cp shots/manifest.json keep/; cp shots/*.txt keep/ 2>/dev/null || true
+          xcrun xcresulttool export attachments --path r.xcresult --output-path shots && cp shots/manifest.json keep/; cp shots/*.txt keep/ 2>/dev/null || true; cp /tmp/phone_*.png shots/ 2>/dev/null || true
           for f in shots/*.png; do sips -Z 1100 -s format jpeg -s formatOptions 70 "$f" --out "keep/$(basename "${f%.png}").jpg" >/dev/null; done
           cd keep && git init -q -b build && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Seen at $GITHUB_SHA" && for i in 1 2 3 4 5; do git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "build:build-${{ matrix.part }}-${{ matrix.os }}" && break; sleep 20; done

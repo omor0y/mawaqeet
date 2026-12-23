@@ -147,6 +147,15 @@ struct Veil: View {
         }.allowsHitTesting(false).accessibilityHidden(true) }
     }
 }
+/// The same at the foot, behind buttons that stand there: what scrolls by would show around them.
+struct Floor: View {
+    let skin: Skin
+    var body: some View {
+        GeometryReader { g in
+            Night(skin: skin).mask(alignment: .bottom) { VStack(spacing: 0) { Spacer(minLength: 0); LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.4), .init(color: .black, location: 1)], startPoint: .top, endPoint: .bottom).frame(height: 96 + g.safeAreaInsets.bottom) }.ignoresSafeArea() }
+        }.allowsHitTesting(false).accessibilityHidden(true)
+    }
+}
 /// A page of cards that keeps a readable width on an iPad.
 struct Page<C: View>: View {
     let skin: Skin, title: String; var about: [String] = [], low = CGFloat(28), back: (() -> Void)? = nil, tools: AnyView? = nil; @ViewBuilder let content: () -> C

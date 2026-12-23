@@ -93,6 +93,7 @@ struct First: View {
                 default: Card(skin: skin) { Features(m: m, skin: skin) }
                 }
             }
+            Floor(skin: skin)
             HStack {
                 Chip(skin: skin, text: Words.t("رجوع"), wide: false) { to(m.step - 1) }.opacity(m.step == 0 ? 0 : 1).disabled(m.step == 0)
                 Spacer(); HStack(spacing: 6) { ForEach(0..<First.titles.count, id: \.self) { i in Capsule().fill(i == m.step ? skin.accent.color : skin.ink.color.opacity(0.3)).frame(width: i == m.step ? 22 : 8, height: 8) } }.accessibilityElement(children: .ignore).accessibilityLabel("\(m.step + 1) / \(First.titles.count)"); Spacer()

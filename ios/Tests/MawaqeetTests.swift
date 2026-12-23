@@ -90,6 +90,7 @@ final class MawaqeetTests: XCTestCase {
     /// A new phone follows the phone's own look; who had the app before keeps the dark one until he chooses.
     func testLightOrDark() {
         let s = store(); XCTAssertEqual(s.mode, .auto); XCTAssertTrue(s.day(true)); XCTAssertFalse(s.day(false)); s.asked = true; XCTAssertEqual(s.mode, .auto, "and it stays so")
+        XCTAssertNil(Bundle.main.object(forInfoDictionaryKey: "UIUserInterfaceStyle"), "a fixed look here would hide from the app what the phone looks like")
         s.mode = .day; XCTAssertTrue(s.day(false)); XCTAssertTrue(Skin(s).day); s.mode = .night; XCTAssertFalse(s.day(true)); XCTAssertFalse(Skin(s, light: true).day)
         let n = "oldlook"; UserDefaults().removePersistentDomain(forName: n); let u = UserDefaults(suiteName: n)!; u.set(true, forKey: "mawaqeet.asked"); XCTAssertEqual(Store(u).mode, .night)
     }
