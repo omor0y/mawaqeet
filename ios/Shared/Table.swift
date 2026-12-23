@@ -242,6 +242,18 @@ enum Table {
         ["وردي ترابي", "Dusty rose", "مٹیالا گلابی", "मटमैला गुलाबी", "Dusty rose"],
         ["فوشي", "Fuchsia", "فوشیا", "फ़ूशिया", "Fuchsia"],
         ["لافندر", "Lavender", "لیونڈر", "लैवेंडर", "Lavender"],
-        ["نيلي", "Indigo", "نیل", "नील", "Indigo"]
+        ["نيلي", "Indigo", "نیل", "नील", "Indigo"],
+        ["وش يسوي لك أوان؟", "What Awan does for you", "اوان آپ کے لیے کیا کرتا ہے؟", "अवान आपके लिए क्या करता है?", "Ano ang magagawa ng Awan?"],
+        ["أهم المزايا في صفحة وحدة", "The main features on one page", "اہم خوبیاں ایک ہی صفحے پر", "ख़ास ख़ूबियाँ एक ही पेज पर", "Mga pangunahing tampok sa isang pahina"],
+        ["تنبيه الأذان والإقامة", "Adhan and iqamah alerts", "اذان اور اقامت کی اطلاع", "अज़ान और इक़ामत की सूचना", "Alerto sa adhan at iqamah"],
+        ["قبلهم وبوقتهم، بنغمة أو بصوت الأذان", "Before them and on time, with a tone or the adhan", "ان سے پہلے اور عین وقت پر، ٹون یا اذان کی آواز میں", "उनसे पहले और ठीक वक़्त पर, टोन या अज़ान की आवाज़ में", "Bago at sa mismong oras, may tono o tunog ng adhan"],
+        ["سبّح من شاشتك، والعدد ينحفظ لحاله", "Count from your screen; the number is kept", "اپنی اسکرین سے تسبیح کریں، گنتی محفوظ رہتی ہے", "अपनी स्क्रीन से तस्बीह करें, गिनती सुरक्षित रहती है", "Magbilang sa screen mo; naka-save ang bilang"],
+        ["يشتغل بدون نت", "Works offline", "بغیر انٹرنیٹ کے چلتا ہے", "बिना इंटरनेट चलता है", "Gumagana nang offline"],
+        ["المواقيت تنحسب داخل جوالك", "Prayer times are worked out on your phone", "اوقات آپ کے فون میں ہی حساب ہوتے ہیں", "समय आपके फ़ोन में ही निकाले जाते हैं", "Kinukuwenta sa telepono mo ang mga oras"],
+        ["مزايا التطبيق", "App features", "ایپ کی خوبیاں", "ऐप की ख़ूबियाँ", "Mga tampok ng app"],
+        ["الصلاة الجاية والعداد تحت الساعة", "The next prayer and the countdown under the clock", "اگلی نماز اور باقی وقت گھڑی کے نیچے", "अगली नमाज़ और बचा समय घड़ी के नीचे", "Ang susunod na dasal at countdown sa ilalim ng orasan"],
+        ["ودجت لمدينة ثانية", "A widget for another city", "دوسرے شہر کا ویجیٹ", "दूसरे शहर का विजेट", "Widget para sa ibang lungsod"],
+        ["تابع مواقيت مدينة أهلك مع مدينتك", "Follow your family’s city next to yours", "اپنے شہر کے ساتھ گھر والوں کے شہر کے اوقات بھی دیکھیں", "अपने शहर के साथ परिवार के शहर का समय भी देखें", "Sundan ang lungsod ng pamilya mo kasama ng sa iyo"],
+        ["ودجت التسبيح", "Tasbih widget", "تسبیح ویجیٹ", "तस्बीह विजेट", "Tasbih widget"]
     ]
 }
