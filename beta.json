@@ -1,14 +1,14 @@
 {
-  "code": 19,
-  "name": "1.5 Beta 14",
+  "code": 20,
+  "name": "1.5 Beta 15",
   "url": "https://github.com/omor0y/mawaqeet/raw/25ae22ae5083cdd03889ca979781b2597e5ef5f2/beta/Awan-Android.apk",
-  "sha256": "a59c33d4211c064dce545d5bf703e93217902d888cec688152d6e8517427fb71",
+  "sha256": "d95c3afefe2ab74b90b6f7e7969b25af94a489e53478ef312708ab7344857320",
   "about": {
-    "ar": "جديد: وضع نهاري ووضع ليلي، أو حسب جوالك، للتطبيق والودجات. تختاره من أول إعداد أو من الإعدادات. وإذا تغيّر صوت تنبيهك لحاله في النسخ الأخيرة، يرجع مثل ما كان.",
-    "en": "New: a light look, a dark look, or with your phone, for the app and its widgets. Choose it in the first setup or in Settings. If an alert’s sound changed by itself in the last versions, it goes back to what it was.",
-    "ur": "نیا: دن یا رات کی شکل، یا آپ کے فون کے مطابق، ایپ اور ویجٹس دونوں کے لیے۔ پہلی ترتیب میں یا ترتیبات سے چنیں۔ اگر پچھلے ورژنز میں اطلاع کی آواز خود بدل گئی تھی تو وہ پہلے جیسی ہو جائے گی۔",
-    "hi": "नया: दिन या रात का रूप, या आपके फ़ोन के मुताबिक़, ऐप और विजेट दोनों के लिए। पहली सेटिंग में या सेटिंग्स से चुनें। अगर पिछले संस्करणों में सूचना की आवाज़ अपने आप बदल गई थी, तो वह पहले जैसी हो जाएगी।",
-    "fil": "Bago: maliwanag o madilim na itsura, o ayon sa phone mo, para sa app at mga widget. Piliin sa unang setup o sa Settings. Kung kusang nagbago ang tunog ng alerto mo sa mga huling bersyon, babalik ito sa dati."
+    "ar": "هذي النسخة لازم تثبّتها من جديد مرة وحدة: احذف التطبيق، ثم نزّله من المتصفح وثبّته، واختر مدينتك وإعداداتك. زر «حدّث» ما يركّبها فوق القديمة. وبعدها التحديثات ترجع من داخل التطبيق مثل أول.",
+    "en": "This version has to be installed anew, once: delete the app, then download it in the browser, install it, and choose your city and settings. The update button cannot put it over the old one. After that, updates work inside the app as before.",
+    "ur": "یہ ورژن ایک بار نئے سرے سے انسٹال کرنا ہوگا: ایپ حذف کریں، پھر براؤزر سے ڈاؤن لوڈ کر کے انسٹال کریں، اور اپنا شہر اور ترتیبات چنیں۔ اپ ڈیٹ کا بٹن اسے پرانے ورژن پر نہیں لگا سکتا۔ اس کے بعد اپ ڈیٹس پہلے کی طرح ایپ کے اندر سے آئیں گی۔",
+    "hi": "यह संस्करण एक बार नए सिरे से इंस्टॉल करना होगा: ऐप हटाएँ, फिर ब्राउज़र से डाउनलोड करके इंस्टॉल करें, और अपना शहर और सेटिंग्स चुनें। अपडेट बटन इसे पुराने संस्करण पर नहीं लगा सकता। इसके बाद अपडेट पहले की तरह ऐप के अंदर से मिलेंगे।",
+    "fil": "Kailangang i-install muli ang bersyong ito nang isang beses: burahin ang app, i-download ito sa browser, i-install, at piliin ang lungsod at settings mo. Hindi ito mailalagay ng update button sa ibabaw ng luma. Pagkatapos nito, sa loob na ulit ng app ang mga update."
   },
   "ios": {
     "code": 7,
