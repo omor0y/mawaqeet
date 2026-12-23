@@ -26,7 +26,9 @@ struct Root: View {
                     Chip(skin: skin, text: Words.t("فعّلها"), on: true) { Task { await m.turnOn() } }; Chip(skin: skin, text: Words.t("لا تذكرني")) { m.store.silence = true; m.asking = false }
                 }
             }
-        }.animation(.easeOut(duration: 0.25), value: m.offered || m.asking).sheet(isPresented: $m.dhikr) { DhikrPage(m: m, skin: skin).preferredColorScheme(.dark).environment(\.layoutDirection, Words.rtl ? .rightToLeft : .leftToRight) }.sheet(isPresented: $m.qibla) { QiblaPage(m: m, skin: skin).preferredColorScheme(.dark).environment(\.layoutDirection, Words.rtl ? .rightToLeft : .leftToRight) }.sheet(isPresented: $m.adding) { Adding(m: m, skin: skin).preferredColorScheme(.dark).environment(\.layoutDirection, Words.rtl ? .rightToLeft : .leftToRight) }.environment(\.layoutDirection, Words.rtl ? .rightToLeft : .leftToRight).id(Words.lang.rawValue)
+        }.animation(.easeOut(duration: 0.25), value: m.offered || m.asking).sheet(item: $m.over) { o in
+            Group { switch o { case .dhikr: DhikrPage(m: m, skin: skin); case .qibla: QiblaPage(m: m, skin: skin); case .adding: Adding(m: m, skin: skin) } }.preferredColorScheme(.dark).environment(\.layoutDirection, Words.rtl ? .rightToLeft : .leftToRight)
+        }.environment(\.layoutDirection, Words.rtl ? .rightToLeft : .leftToRight).id(Words.lang.rawValue)
     }
 }
 
@@ -189,7 +191,7 @@ struct About: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(verbatim: Words.t("المصادر")).font(.footnote.weight(.semibold)).foregroundColor(skin.soft.color)
                 ForEach(sources, id: \.self) { Link($0, destination: URL(string: "https://archive.org/details/" + $0)!).font(.caption2).lineLimit(1).tint(skin.accent.color) }
-                Text(verbatim: "Piper: kareem, john, fasih").font(.caption2).foregroundColor(skin.soft.color)
+                Text(verbatim: "Piper: kareem, john, fasih\nAwan Naskh: a font of SIL Global, trimmed, OFL 1.1").font(.caption2).foregroundColor(skin.soft.color)
             }
         }
     }

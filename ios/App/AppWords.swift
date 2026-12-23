@@ -171,6 +171,11 @@ enum AppWords {
         ["تذكيرات الصيام والجمعة", "Fasting and Friday reminders", "روزے اور جمعہ کی یاد دہانیاں", "रोज़े और जुमे की याद", "Mga paalala sa ayuno at Biyernes"],
         ["الأذكار والقبلة", "Adhkar and qibla", "اذکار اور قبلہ", "अज़कार और क़िबला", "Adhkar at qibla"],
         ["أذكار صحيحة بمصادرها، والقبلة من مكانك", "Authentic adhkar with sources, and the qibla from here", "حوالوں کے ساتھ صحیح اذکار، اور آپ کی جگہ سے قبلہ", "हवालों के साथ सहीह अज़कार, और आपकी जगह से क़िबला", "Tunay na adhkar na may pinagmulan, at qibla mula rito"],
-        ["شغّل الموقع عشان البوصلة تصير على الشمال الصحيح.", "Turn on location so that the compass shows true north.", "مقام آن کریں تاکہ قطب نما درست شمال دکھائے۔", "लोकेशन चालू करें ताकि कंपास सही उत्तर दिखाए।", "I-on ang lokasyon para tumuro sa tunay na hilaga ang compass."]
+        ["شغّل الموقع عشان البوصلة تصير على الشمال الصحيح.", "Turn on location so that the compass shows true north.", "مقام آن کریں تاکہ قطب نما درست شمال دکھائے۔", "लोकेशन चालू करें ताकि कंपास सही उत्तर दिखाए।", "I-on ang lokasyon para tumuro sa tunay na hilaga ang compass."],
+        ["استمع", "Listen", "سنیں", "सुनें", "Pakinggan"],
+        ["كبّر الخط", "Larger text", "حروف بڑے کریں", "अक्षर बड़े करें", "Palakihin ang titik"],
+        ["صغّر الخط", "Smaller text", "حروف چھوٹے کریں", "अक्षर छोटे करें", "Paliitin ang titik"],
+        ["النصوص من كتب الحديث الستة، ومصدر كل ذكر تحته. والصوت قراءة حمد الدريهم، من موقع دار الإسلام IslamHouse.com", "The texts are from the six books of hadith, with the source under each. Read aloud by Hamad ad-Durayhim, from IslamHouse.com.", "متن حدیث کی چھ کتابوں سے ہیں، ہر ذکر کا حوالہ اس کے نیچے ہے۔ آواز: حمد الدریہم، از IslamHouse.com", "पाठ हदीस की छह किताबों से हैं, हर ज़िक्र का हवाला उसके नीचे है। आवाज़: हमद अद-दुरैहिम, IslamHouse.com से", "Ang mga teksto ay mula sa anim na aklat ng hadith, nasa ilalim ang pinagmulan ng bawat isa. Binasa ni Hamad ad-Durayhim, mula sa IslamHouse.com."],
+        ["ما قدرت أشغّل الصوت", "Could not play the sound", "آواز نہیں چل سکی", "आवाज़ नहीं चल सकी", "Hindi napatunog ang audio"]
     ]
 }

@@ -36,6 +36,12 @@ import WidgetKit
     @Published var dhikr = false
     @Published var qibla = false
     @Published var list: Int?
+    enum Over: String, Identifiable { case dhikr, qibla, adding; var id: String { rawValue } }
+    /// The page that lies over the others now.
+    var over: Over? {
+        get { dhikr ? .dhikr : qibla ? .qibla : adding ? .adding : nil }
+        set { if dhikr != (newValue == .dhikr) { dhikr.toggle() }; if qibla != (newValue == .qibla) { qibla.toggle() }; if adding != (newValue == .adding) { adding.toggle() } }
+    }
     /// The widgets draw what was chosen. Where the store left them without a common group they get it over the Bridge, and answer when they have it.
     func share() {
         Bridge.send(store); WidgetCenter.shared.reloadAllTimelines(); count()
@@ -100,12 +106,17 @@ import WidgetKit
 
     // SOUND
     private var player: AVAudioPlayer?
-    func quiet() { player?.stop(); player = nil; playing = nil; try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation) }
+    func quiet() { if playing?.hasPrefix("voice") == true { UIApplication.shared.isIdleTimerDisabled = false }; player?.stop(); player = nil; playing = nil; try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation) }
     func play(_ u: URL?, _ id: String) {
         quiet()
         guard let u = u, let p = try? AVAudioPlayer(contentsOf: u) else { return }
         try? AVAudioSession.sharedInstance().setCategory(.playback); try? AVAudioSession.sharedInstance().setActive(true)
         p.delegate = self; p.play(); player = p; playing = id
+    }
+    /// The recording of a dhikr. The screen stays on as long as it is heard.
+    func hear(_ d: Adhkar.Item) {
+        let id = "voice\(d.text)"; if playing == id { quiet(); return }
+        play(d.voice, id); if playing == id { UIApplication.shared.isIdleTimerDisabled = true } else { say("ما قدرت أشغّل الصوت") }
     }
     func hear(_ id: String, _ k: Alert.Kind) {
         if playing == id { quiet(); return }

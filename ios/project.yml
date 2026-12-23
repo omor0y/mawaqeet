@@ -16,7 +16,7 @@ targets:
   Mawaqeet:
     type: application
     platform: iOS
-    sources: [App, Shared, { path: Sounds, buildPhase: resources, type: group }]
+    sources: [App, Shared, { path: Sounds, buildPhase: resources, type: group }, { path: Voices, buildPhase: resources, type: group }, { path: Fonts, buildPhase: resources, type: group }]
     dependencies: [{ target: MawaqeetWidget }]
     entitlements: { path: App/App.entitlements, properties: { com.apple.security.application-groups: [group.com.mawaqeet.app] } }
     settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: com.mawaqeet.app, ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon, PRODUCT_NAME: Mawaqeet } }
@@ -29,6 +29,7 @@ targets:
         MawaqeetVersion: "1.0 Beta 5"
         CFBundleLocalizations: [en, ar, ur, hi, fil]
         CFBundleAllowMixedLocalizations: true
+        UIAppFonts: [naskh.ttf]
         CFBundleURLTypes: [{ CFBundleURLName: com.mawaqeet.app, CFBundleURLSchemes: [mawaqeet] }]
         LSApplicationCategoryType: public.app-category.lifestyle
         NSLocationWhenInUseUsageDescription: Finds your place, to work out the prayer times and its name. It is kept only on your iPhone.

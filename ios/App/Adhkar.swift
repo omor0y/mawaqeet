@@ -5,7 +5,10 @@ enum Adhkar {
     static let morning = 0, evening = 1, after = 2, sleep = 3
     /// The first four go by the hour. Then those of every day, then those for their own time, each by how often they are needed.
     static let first = [after, morning, evening, sleep], daily = 4, other = 14
-    struct Item { let text: Int, times: Int, source: String, note: String; var words: String { Adhkar.texts[text] } }
+    struct Item { let text: Int, times: Int, source: String, note: String; var words: String { Adhkar.texts[text] }
+        /// Its recording in Voices, if there is one.
+        var voice: URL? { let v = Adhkar.voices[text]; return v.isEmpty ? nil : Bundle.main.url(forResource: v, withExtension: "m4a") }
+    }
 
     /// Those of this hour. After each iqamah come those of the prayer; else morning from Fajr, evening from Asr, sleep from Isha.
     static func now(_ s: Store, _ n: Times.Now) -> Int {

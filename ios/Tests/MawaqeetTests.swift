@@ -130,7 +130,7 @@ final class MawaqeetTests: XCTestCase {
     }
     @MainActor func testTheDialGoesTheShortWay() { let c = Compass(); c.take(350, .good); c.take(10, .good); XCTAssertEqual(c.heading!, 370, accuracy: 1e-9); c.take(355, .weak); XCTAssertEqual(c.heading!, 355, accuracy: 1e-9); XCTAssertFalse(c.sure); c.sun(24.7, 46.7); XCTAssertTrue(c.sure); XCTAssertEqual(Qibla.apart(Qibla.turn(c.heading!), Qibla.sun(24.7, 46.7, Date()).way), 0, accuracy: 0.1) }
     func testAdhkar() {
-        XCTAssertEqual(Adhkar.names.count, Adhkar.lists.count); XCTAssertEqual(Adhkar.lists.joined().count, 134)
+        XCTAssertEqual(Adhkar.names.count, Adhkar.lists.count); XCTAssertEqual(Adhkar.lists.joined().count, 133); for x in Adhkar.lists.joined() where !Adhkar.voices[x.text].isEmpty { XCTAssertGreaterThan((try? AVAudioPlayer(contentsOf: x.voice!))?.duration ?? 0, 0.8, x.words) }
         for n in Adhkar.names { XCTAssertTrue(Words.knows(n), n) }; for x in Adhkar.lists.joined() { XCTAssertTrue(x.note.isEmpty || Words.knows(x.note), x.note); XCTAssertFalse(x.words.contains("\u{FFFD}")) }; for d in Days.all { XCTAssertTrue(Words.knows(d.title), d.title) }
         let s = Store(UserDefaults(suiteName: "adhkar")!); s.city = 0; s.dhikr(2, [77] + Adhkar.lists[2].map { _ in 1 }); XCTAssertEqual(Adhkar.said(s, 2, 77).reduce(0, +), Adhkar.lists[2].count); XCTAssertEqual(Adhkar.said(s, 2, 78).reduce(0, +), 0)
         XCTAssertEqual(Words.t("قلت %d من %d", ["3", "11"]).filter(\.isNumber), "311")

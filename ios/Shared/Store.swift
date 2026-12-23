@@ -138,6 +138,8 @@ final class Store {
     /// How far the person has come in a list: what the count belongs to, then how often each was said.
     func dhikr(_ list: Int) -> [Int] { p.array(forKey: key("dhikr\(list)")) as? [Int] ?? [] }
     func dhikr(_ list: Int, _ v: [Int]) { set("dhikr\(list)", v) }
+    /// How large the adhkar are written: a place in DhikrList.sizes.
+    var reading: Int { get { int("reading", 3) } set { set("reading", max(0, min(6, newValue))) } }
     /// Which reminders of days run: 0 the white days, 1 the seasons, 2 Monday and Thursday, 3 Friday. All but the third from the start.
     func days(_ group: Int) -> Bool { bool("days\(group)", group != 2) }
     func days(_ group: Int, _ v: Bool) { set("days\(group)", v) }

@@ -9,7 +9,7 @@ for n, l in enumerate((open(H + '/words.txt', encoding='utf8').read() + '\n#app\
     rows[ar] = r = [ar, en, ur or ar, hi or en, fil or en]
     for x in r[1:]: assert x.count('%s') == ar.count('%s') and x.count('%d') == ar.count('%d'), (n, x)
 code = '\n'.join(open(f, encoding='utf8').read() for f in glob.glob(H + '/*/*.swift') if not f.endswith(('Table.swift', 'Words.swift')) and '/Tests/' not in f)
-used = {s for s in re.findall(r'"((?:[^"\\]|\\.)*)"', code) if re.search('[\u0600-\u06ff]', s) and '\\(' not in s}; missing = used - set(rows) - {'ش', 'ق', 'ج', 'غ', 'كَانَ', 'قال النبي ﷺ: '}; assert not missing, missing
+used = {s for s in re.findall(r'"((?:[^"\\]|\\.)*)"', code) if re.search('[\u0600-\u06ff]', s) and '\\(' not in s}; missing = used - set(rows) - {'ش', 'ق', 'ج', 'غ', 'كَانَ', 'قال النبي ﷺ: ', 'أ'}; assert not missing, missing
 q = lambda s: json.dumps(s, ensure_ascii=False)
 open(H + '/Shared/Table.swift', 'w', encoding='utf8').write('/// Written by tools/words.py from words.txt: Arabic, English, Urdu, Hindi, Filipino.\nenum Table {\n    static let rows: [[String]] = [\n' + ',\n'.join('        [' + ', '.join(map(q, r)) + ']' for r in list(rows.values())[:shared]) + '\n    ]\n}\n')
 open(H + '/App/AppWords.swift', 'w', encoding='utf8').write('/// Written by tools/words.py from words-app.txt: the words that only the app needs, not the widgets.\nenum AppWords {\n    static let rows: [[String]] = [\n' + ',\n'.join('        [' + ', '.join(map(q, r)) + ']' for r in list(rows.values())[shared:]) + '\n    ]\n}\n')

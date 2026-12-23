@@ -43,6 +43,7 @@ struct DhikrPage: View {
             HStack(alignment: .top, spacing: 12) { door(Adhkar.first[0]); door(Adhkar.first[1]) }.fixedSize(horizontal: false, vertical: true)
             HStack(alignment: .top, spacing: 12) { door(Adhkar.first[2]); door(Adhkar.first[3]) }.fixedSize(horizontal: false, vertical: true)
             rows("كل يوم", Adhkar.daily..<Adhkar.other); rows("في وقتها", Adhkar.other..<Adhkar.names.count)
+            Card(skin: skin, title: "المصادر") { Text(verbatim: Words.t("النصوص من كتب الحديث الستة، ومصدر كل ذكر تحته. والصوت قراءة حمد الدريهم، من موقع دار الإسلام IslamHouse.com")).font(.subheadline).foregroundColor(skin.soft.color).fixedSize(horizontal: false, vertical: true) }
         }
     }
 }
@@ -50,6 +51,7 @@ struct DhikrList: View {
     @ObservedObject var m: Model; let skin: Skin, list: Int
     @State private var said: [Int] = []
     @State private var stamp = 0
+    static let sizes: [CGFloat] = [21, 24, 28, 32, 37, 43, 50]
     private var items: [Adhkar.Item] { Adhkar.lists[list] }
     private func left(_ i: Int) -> Int { items[i].times - (i < said.count ? said[i] : 0) }
     private func tap(_ i: Int, _ p: ScrollViewProxy) {
@@ -60,28 +62,45 @@ struct DhikrList: View {
         let next = (i + 1..<items.count).first { left($0) > 0 } ?? items.count
         withAnimation(.easeOut(duration: 0.3)) { p.scrollTo(next, anchor: .top) }
     }
+    /// The letter that makes the adhkar larger or smaller.
+    private func size(_ by: Int) -> some View {
+        let end = by > 0 ? DhikrList.sizes.count - 1 : 0
+        return Button { m.objectWillChange.send(); m.store.reading += by } label: { Text(verbatim: "أ").font(.system(size: by > 0 ? 22 : 15, weight: .bold)).foregroundColor(.white).frame(width: 48, height: 44).background(Capsule().fill(skin.chip.color)).contentShape(Capsule()) }
+            .buttonStyle(.plain).opacity(m.store.reading == end ? 0.4 : 1).disabled(m.store.reading == end).accessibilityLabel(Words.t(by > 0 ? "كبّر الخط" : "صغّر الخط"))
+    }
+    /// Two suras stand apart by less than an empty line.
+    private func words(_ x: Adhkar.Item) -> some View {
+        VStack(alignment: .leading, spacing: 14) { ForEach(Array(x.words.components(separatedBy: "\n\n").enumerated()), id: \.offset) { _, t in
+            Text(verbatim: t).font(.custom("AwanNaskh-Regular", size: DhikrList.sizes[m.store.reading])).foregroundColor(.white).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+        } }.environment(\.layoutDirection, .rightToLeft).environment(\.locale, Locale(identifier: "ar"))
+    }
+    private func voice(_ x: Adhkar.Item) -> some View {
+        let on = m.playing == "voice\(x.text)"
+        return Button { m.hear(x) } label: { Image(systemName: on ? "stop.fill" : "play.fill").font(.headline).foregroundColor(.white).frame(width: 44, height: 44).background(Circle().fill(skin.chip.color)).contentShape(Circle()) }.buttonStyle(.plain).accessibilityLabel(Words.t(on ? "وقّف" : "استمع")).padding(14)
+    }
     private func card(_ i: Int, _ p: ScrollViewProxy) -> some View {
         let x = items[i], n = left(i)
         return Button { tap(i, p) } label: {
             VStack(alignment: .leading, spacing: 10) {
                 if !x.note.isEmpty { Text(verbatim: Words.t(x.note)).font(.footnote.weight(.semibold)).foregroundColor(skin.accent.color).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true) }
-                Text(verbatim: x.words).font(.system(.title2)).lineSpacing(9).foregroundColor(.white).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading).environment(\.layoutDirection, .rightToLeft)
+                words(x)
                 HStack(spacing: 10) {
+                    if x.voice != nil { Color.clear.frame(width: 40, height: 44) }
                     Text(verbatim: x.source).font(.caption).foregroundColor(skin.soft.color).multilineTextAlignment(.leading); Spacer(minLength: 6)
                     Group { if n == 0 { Image(systemName: "checkmark").font(.headline) } else { Text(verbatim: "\(n)").font(.headline).monospacedDigit() } }.foregroundColor(n == 0 ? skin.soft.color : skin.onMain.color).padding(.horizontal, 14).frame(minWidth: 54, minHeight: 36).background(Capsule().fill(n == 0 ? skin.chip.color : skin.main.color))
                 }
             }.padding(18).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle()).pane(skin, 24).opacity(n == 0 ? 0.55 : 1)
-        }.buttonStyle(.plain).accessibilityElement(children: .ignore).accessibilityLabel(x.words).accessibilityValue(n == 0 ? Words.t("تم") : Words.t("باقي %d", ["\(n)"])).accessibilityAddTraits(.isButton)
+        }.buttonStyle(.plain).accessibilityElement(children: .ignore).accessibilityLabel(x.words).accessibilityValue(n == 0 ? Words.t("تم") : Words.t("باقي %d", ["\(n)"])).accessibilityAddTraits(.isButton).overlay(alignment: .bottomLeading) { if x.voice != nil { voice(x) } }
     }
     var body: some View {
         ScrollViewReader { p in
-            Page(skin: skin, title: Words.t(Adhkar.names[list]), about: [Words.t("اضغط الذكر كل ما قلته")], back: { m.list = nil }) {
+            Page(skin: skin, title: Words.t(Adhkar.names[list]), about: [Words.t("اضغط الذكر كل ما قلته")], back: { m.list = nil }, tools: AnyView(HStack(spacing: 8) { size(-1); size(1) })) {
                 ForEach(items.indices, id: \.self) { card($0, p).id($0) }
                 if !said.isEmpty && Adhkar.done(list, said) == items.count {
                     Card(skin: skin, title: "خلصت، تقبّل الله منك") { Chip(skin: skin, text: Words.t("ابدأ من جديد")) { said = items.map { _ in 0 }; m.objectWillChange.send(); m.store.dhikr(list, [stamp] + said); withAnimation { p.scrollTo(0, anchor: .bottom) } } }.id(items.count)
                 }
             }
-        }.onAppear { let t = m.store.times(); stamp = Adhkar.stamp(list, t, t.now(Demo.now)); said = Adhkar.said(m.store, list, stamp) }
+        }.onAppear { let t = m.store.times(); stamp = Adhkar.stamp(list, t, t.now(Demo.now)); said = Adhkar.said(m.store, list, stamp) }.onDisappear { if m.playing?.hasPrefix("voice") == true { m.quiet() } }
     }
 }
 
