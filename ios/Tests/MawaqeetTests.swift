@@ -32,6 +32,14 @@ final class MawaqeetTests: XCTestCase {
         Words.lang = .ar; XCTAssertEqual(Words.count(5), "5 دقائق"); XCTAssertEqual(Words.count(20), "20 دقيقة")
         Words.lang = .en; XCTAssertEqual(Words.count(5), "5 min"); XCTAssertEqual(Words.t("اقترب وقت صلاة %s", "Isha"), "Isha prayer is near")
     }
+    /// Every icon that the app offers is known to the phone, and its picture is there. The app's own stays beside them.
+    func testIcons() throws {
+        for k in ["CFBundleIcons", "CFBundleIcons~ipad"] {
+            let i = try XCTUnwrap(Bundle.main.object(forInfoDictionaryKey: k) as? [String: Any] ?? Bundle.main.infoDictionary?["CFBundleIcons"] as? [String: Any]), other = try XCTUnwrap(i["CFBundleAlternateIcons"] as? [String: Any])
+            XCTAssertNotNil(i["CFBundlePrimaryIcon"]); XCTAssertEqual(Set(other.keys), Set(Icons.all.filter { $0 != Icons.own }.map { "Icon\($0)" }))
+        }
+        XCTAssertEqual(Icons.all.count, 27); for n in Icons.all { XCTAssertEqual(try XCTUnwrap(UIImage(named: "Icon\(n)"), "\(n)").size.width, 60) }
+    }
     func testColorsHoldTheirWords() {
         for s in Skin.Style.allCases { for c in Skin.swatches.map({ ($0.hue, $0.k) }) + stride(from: 0.0, to: 360, by: 24).flatMap({ [($0, 0.5), ($0, 1.0)] }) { for black in [false, true] {
             let h = "\(c) \(black)", k = Skin(style: s, hue: c.0, k: c.1, black: black)

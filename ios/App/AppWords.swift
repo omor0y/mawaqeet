@@ -180,6 +180,9 @@ enum AppWords {
         ["السابق", "Previous", "پچھلا", "पिछला", "Nakaraan"],
         ["%d من %d", "%d of %d", "%d از %d", "%d / %d", "%d sa %d"],
         ["قلته كامل", "Said in full", "مکمل پڑھ لیا", "पूरा पढ़ लिया", "Nasabi nang buo"],
-        ["أعده", "Repeat", "دوبارہ", "दोबारा", "Ulitin"]
+        ["أعده", "Repeat", "دوبارہ", "दोबारा", "Ulitin"],
+        ["أيقونة التطبيق", "App icon", "ایپ کا آئیکن", "ऐप का आइकन", "Icon ng app"],
+        ["الأيقونة رقم %d", "Icon %d", "آئیکن %d", "आइकन %d", "Icon %d"],
+        ["متجرك ما يسمح بتغيير الأيقونة", "Your store does not allow the icon to change", "آپ کا اسٹور آئیکن بدلنے کی اجازت نہیں دیتا", "आपका स्टोर आइकन बदलने नहीं देता", "Hindi pinapayagan ng store mo na palitan ang icon"]
     ]
 }

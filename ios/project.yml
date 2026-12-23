@@ -16,7 +16,7 @@ targets:
   Mawaqeet:
     type: application
     platform: iOS
-    sources: [App, Shared, { path: Sounds, buildPhase: resources, type: group }, { path: Voices, buildPhase: resources, type: group }, { path: Fonts, buildPhase: resources, type: group }]
+    sources: [App, Shared, { path: Sounds, buildPhase: resources, type: group }, { path: Voices, buildPhase: resources, type: group }, { path: Fonts, buildPhase: resources, type: group }, { path: Icons, buildPhase: resources, type: group }]
     dependencies: [{ target: MawaqeetWidget }]
     entitlements: { path: App/App.entitlements, properties: { com.apple.security.application-groups: [group.com.mawaqeet.app] } }
     settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: com.mawaqeet.app, ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon, PRODUCT_NAME: Mawaqeet } }
@@ -30,6 +30,9 @@ targets:
         CFBundleLocalizations: [en, ar, ur, hi, fil]
         CFBundleAllowMixedLocalizations: true
         UIAppFonts: [naskh.ttf]
+        # The icons that can be chosen in the app. The one of the asset catalogue (number 17) is the app's own.
+        CFBundleIcons: { CFBundleAlternateIcons: { Icon1: { CFBundleIconFiles: [Icon1] }, Icon2: { CFBundleIconFiles: [Icon2] }, Icon3: { CFBundleIconFiles: [Icon3] }, Icon4: { CFBundleIconFiles: [Icon4] }, Icon5: { CFBundleIconFiles: [Icon5] }, Icon6: { CFBundleIconFiles: [Icon6] }, Icon7: { CFBundleIconFiles: [Icon7] }, Icon8: { CFBundleIconFiles: [Icon8] }, Icon9: { CFBundleIconFiles: [Icon9] }, Icon10: { CFBundleIconFiles: [Icon10] }, Icon11: { CFBundleIconFiles: [Icon11] }, Icon12: { CFBundleIconFiles: [Icon12] }, Icon13: { CFBundleIconFiles: [Icon13] }, Icon14: { CFBundleIconFiles: [Icon14] }, Icon15: { CFBundleIconFiles: [Icon15] }, Icon16: { CFBundleIconFiles: [Icon16] }, Icon18: { CFBundleIconFiles: [Icon18] }, Icon19: { CFBundleIconFiles: [Icon19] }, Icon20: { CFBundleIconFiles: [Icon20] }, Icon21: { CFBundleIconFiles: [Icon21] }, Icon22: { CFBundleIconFiles: [Icon22] }, Icon23: { CFBundleIconFiles: [Icon23] }, Icon24: { CFBundleIconFiles: [Icon24] }, Icon25: { CFBundleIconFiles: [Icon25] }, Icon26: { CFBundleIconFiles: [Icon26] }, Icon27: { CFBundleIconFiles: [Icon27] } } }
+        CFBundleIcons~ipad: { CFBundleAlternateIcons: { Icon1: { CFBundleIconFiles: [Icon1] }, Icon2: { CFBundleIconFiles: [Icon2] }, Icon3: { CFBundleIconFiles: [Icon3] }, Icon4: { CFBundleIconFiles: [Icon4] }, Icon5: { CFBundleIconFiles: [Icon5] }, Icon6: { CFBundleIconFiles: [Icon6] }, Icon7: { CFBundleIconFiles: [Icon7] }, Icon8: { CFBundleIconFiles: [Icon8] }, Icon9: { CFBundleIconFiles: [Icon9] }, Icon10: { CFBundleIconFiles: [Icon10] }, Icon11: { CFBundleIconFiles: [Icon11] }, Icon12: { CFBundleIconFiles: [Icon12] }, Icon13: { CFBundleIconFiles: [Icon13] }, Icon14: { CFBundleIconFiles: [Icon14] }, Icon15: { CFBundleIconFiles: [Icon15] }, Icon16: { CFBundleIconFiles: [Icon16] }, Icon18: { CFBundleIconFiles: [Icon18] }, Icon19: { CFBundleIconFiles: [Icon19] }, Icon20: { CFBundleIconFiles: [Icon20] }, Icon21: { CFBundleIconFiles: [Icon21] }, Icon22: { CFBundleIconFiles: [Icon22] }, Icon23: { CFBundleIconFiles: [Icon23] }, Icon24: { CFBundleIconFiles: [Icon24] }, Icon25: { CFBundleIconFiles: [Icon25] }, Icon26: { CFBundleIconFiles: [Icon26] }, Icon27: { CFBundleIconFiles: [Icon27] } } }
         CFBundleURLTypes: [{ CFBundleURLName: com.mawaqeet.app, CFBundleURLSchemes: [mawaqeet] }]
         LSApplicationCategoryType: public.app-category.lifestyle
         NSLocationWhenInUseUsageDescription: Finds your place, to work out the prayer times and its name. It is kept only on your iPhone.

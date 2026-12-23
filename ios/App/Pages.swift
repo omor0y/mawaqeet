@@ -307,6 +307,7 @@ struct Settings: View {
         let t = m.store.times(), day = t.day(of: Demo.now)
         Page(skin: skin, title: Words.t("الإعدادات")) {
             Colors(m: m, skin: skin); Ornaments(m: m, skin: skin)
+            Card(skin: skin) { Fold(skin: skin, title: "أيقونة التطبيق") { Icons(m: m, skin: skin) } }
             Card(skin: skin) { Fold(skin: skin, title: "اللغة", value: Words.lang.name) { Language(m: m, skin: skin) } }
             Card(skin: skin) { Fold(skin: skin, title: "تعديل المواقيت") {
                 Text(verbatim: Words.t("قدّم أو أخّر وقت الأذان نفسه عشان يطابق مسجدك")).font(.subheadline).foregroundColor(skin.soft.color).fixedSize(horizontal: false, vertical: true)
@@ -320,6 +321,26 @@ struct Settings: View {
             Card(skin: skin) { Fold(skin: skin, title: "مزايا التطبيق") { Features(m: m, skin: skin) } }
             Card(skin: skin) { About(m: m, skin: skin) }
         }
+    }
+}
+
+/// The icon on the Home Screen. The phone itself says that it has changed.
+struct Icons: View {
+    @ObservedObject var m: Model; let skin: Skin
+    static let own = 17, all = [own] + (1...27).filter { $0 != own }
+    @State private var chosen = Icons.now
+    static var now: Int { UIApplication.shared.alternateIconName.flatMap { Int($0.dropFirst(4)) } ?? own }
+    private func choose(_ n: Int) {
+        guard n != chosen else { return }
+        UIApplication.shared.setAlternateIconName(n == Icons.own ? nil : "Icon\(n)") { e in DispatchQueue.main.async { chosen = Icons.now; if e != nil { m.say("متجرك ما يسمح بتغيير الأيقونة") } } }
+    }
+    var body: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: UIDevice.current.userInterfaceIdiom == .pad ? 9 : 5), spacing: 10) { ForEach(Icons.all, id: \.self) { n in
+            Button { choose(n) } label: {
+                Group { if let i = UIImage(named: "Icon\(n)") { Image(uiImage: i).resizable() } else { Color.black } }.aspectRatio(1, contentMode: .fit)
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous)).overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.white.opacity(n == chosen ? 1 : 0.18), lineWidth: n == chosen ? 3 : 1)).contentShape(Rectangle())
+            }.buttonStyle(.plain).accessibilityLabel(Words.t("الأيقونة رقم %d", ["\(n)"])).accessibilityAddTraits(n == chosen ? [.isButton, .isSelected] : .isButton)
+        } }.onAppear { chosen = Icons.now }
     }
 }
 

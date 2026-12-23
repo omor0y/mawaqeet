@@ -47,6 +47,15 @@ final class Pictures: XCTestCase {
         a.tabBars.buttons["Alerts"].tap(); sleep(1); find(a.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Fasting and Friday'")).firstMatch, a).tap(); sleep(1); a.swipeUp(); sleep(1); shot("days")
         let b = start(["-demo", "-lang", "0", "-dhikr", "2"]); XCTAssertTrue(b.staticTexts["1 من 11  ·  باقي 3"].waitForExistence(timeout: 10)); b.swipeRight(); XCTAssertTrue(b.staticTexts["2 من 11"].waitForExistence(timeout: 6), "in Arabic the next page comes from the left"); sleep(1); shot("dhikr_ar")
     }
+    /// The icon changes, on the Home Screen too, and changes back.
+    func test6Icon() {
+        let a = start(["-demo", "-lang", "1", "-tab", "2"]); sleep(2); find(a.buttons.matching(NSPredicate(format: "label BEGINSWITH 'App icon'")).firstMatch, a).tap(); sleep(1); let one = find(a.buttons["Icon 10"], a); sleep(1); shot("icons")
+        for (n, b) in [("icon_10", one), ("icon_own", a.buttons["Icon 17"])] {
+            find(b, a, down: n == "icon_own").tap(); sleep(2); shot(n + "_said")
+            let ok = home.alerts.buttons.firstMatch; if ok.waitForExistence(timeout: 6) { ok.tap() } else if a.alerts.buttons.firstMatch.exists { a.alerts.buttons.firstMatch.tap() }; sleep(2); XCTAssertTrue(b.isSelected, "the icon is chosen"); shot(n)
+            XCUIDevice.shared.press(.home); sleep(2); shot(n + "_home"); a.activate(); sleep(2)
+        }
+    }
     private func find(_ e: XCUIElement, _ a: XCUIApplication, down: Bool = false) -> XCUIElement {
         // Room for the bar at the foot, where there is one. (Else a button at the end of a sheet never counts as found, the page is pushed back, and the press falls on a page that still moves.)
         let bar = a.tabBars.firstMatch, low: CGFloat = bar.exists && bar.isHittable ? 100 : 24
