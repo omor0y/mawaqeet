@@ -1,0 +1,2 @@
+Voices/: Hisn al-Muslim, read aloud by Hamad ad-Durayhim. Published by IslamHouse.com (https://islamhouse.com/ar/audios/263352/), whose policy for developers allows republishing its content unchanged with the source named. Only whole adhkar were cut out of the chapters, at their pauses; nothing was added or put together.
+Fonts/naskh.ttf: made from Scheherazade New (c) SIL Global by leaving out unused glyphs, and renamed as the SIL Open Font License asks. See Fonts/OFL.txt.

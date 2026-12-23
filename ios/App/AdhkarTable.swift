@@ -1,7 +1,7 @@
 // Written by tools/adhkar.py out of adhkar.json. Do not edit.
 
 extension Adhkar {
-    static let texts = [
+    static let texts: [String] = [
         "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\n﴿قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ﴾\n\nبِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\n﴿قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِنْ شَرِّ مَا خَلَقَ ۝ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ﴾\n\nبِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\n﴿قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ﴾",
         "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ، وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذَا الْيَوْمِ، وَخَيْرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذَا الْيَوْمِ، وَشَرِّ مَا بَعْدَهُ، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ، وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ، وَعَذَابٍ فِي الْقَبْرِ",
         "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ",
@@ -114,169 +114,194 @@ extension Adhkar {
         "يَهْدِيكُمُ اللَّهُ وَيُصْلِحُ بَالَكُمْ",
         "بَارَكَ اللَّهُ لَكَ، وَبَارَكَ عَلَيْكَ، وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ",
         "بِسْمِ اللَّهِ، اللَّهُمَّ جَنِّبْنَا الشَّيْطَانَ، وَجَنِّبِ الشَّيْطَانَ مَا رَزَقْتَنَا",
-        "جَزَاكَ اللَّهُ خَيْرًا"]
-    static let voices = ["dhikr_76", "dhikr_77", "dhikr_78", "", "dhikr_85", "", "dhikr_86", "dhikr_94", "dhikr_91", "dhikr_93", "", "dhikr_78b", "dhikr_216", "dhikr_66", "dhikr_66b", "dhikr_67", "dhikr_68", "dhikr_265", "", "dhikr_241", "dhikr_100", "dhikr_59", "dhikr_101", "", "dhikr_108", "dhikr_105", "dhikr_111", "", "dhikr_265b", "dhikr_68b", "dhikr_53", "dhikr_96", "dhikr_15", "", "", "", "", "", "", "", "", "dhikr_27", "dhikr_28", "dhikr_33", "dhikr_34", "dhikr_35", "dhikr_39", "dhikr_41", "dhikr_46", "dhikr_48", "dhikr_52", "", "dhikr_57", "", "dhikr_119", "dhikr_23", "dhikr_25", "dhikr_13", "dhikr_20b", "dhikr_20", "", "", "", "dhikr_17", "dhikr_16", "", "", "dhikr_181", "dhikr_180", "dhikr_182", "dhikr_1", "dhikr_2", "dhikr_10", "dhikr_11", "dhikr_5", "dhikr_6", "dhikr_121", "dhikr_122", "dhikr_124", "dhikr_128", "dhikr_154", "dhikr_193", "", "", "dhikr_243", "", "dhikr_148", "dhikr_147", "", "", "dhikr_207", "dhikr_207b", "dhikr_212", "dhikr_176", "", "dhikr_184", "dhikr_186", "", "dhikr_173", "dhikr_174", "dhikr_167", "dhikr_233", "dhikr_235", "", "dhikr_156", "dhikr_162", "dhikr_163", "", "dhikr_188", "dhikr_189", "dhikr_190", "dhikr_192", ""]
-    static let lists: [(name: String, items: [Item])] = [
-        ("أذكار الصباح", [
-            Item(text: 0, times: 3, source: "أبو داود 5082، والترمذي 3575 وقال: حسن صحيح غريب", note: ""),
-            Item(text: 1, times: 1, source: "مسلم 2723", note: ""),
-            Item(text: 2, times: 1, source: "أبو داود 5068، وصححه الألباني", note: ""),
-            Item(text: 3, times: 1, source: "البخاري 6306", note: "سيد الاستغفار"),
-            Item(text: 4, times: 1, source: "الترمذي 3392 وقال: حسن صحيح، وأبو داود 5067", note: ""),
-            Item(text: 5, times: 1, source: "ابن ماجه 3871، وأبو داود 5074، وصححه الألباني", note: ""),
-            Item(text: 6, times: 3, source: "أبو داود 5088، والترمذي 3388 وقال: حسن صحيح غريب", note: ""),
-            Item(text: 7, times: 3, source: "مسلم 2726", note: ""),
-            Item(text: 8, times: 100, source: "مسلم 2692", note: ""),
-            Item(text: 9, times: 100, source: "البخاري 3293، ومسلم 2691", note: "مئة مرة في اليوم")]),
-        ("أذكار المساء", [
-            Item(text: 0, times: 3, source: "أبو داود 5082، والترمذي 3575 وقال: حسن صحيح غريب", note: ""),
-            Item(text: 10, times: 1, source: "مسلم 2723", note: ""),
-            Item(text: 11, times: 1, source: "ابن ماجه 3868، وصححه الألباني", note: ""),
-            Item(text: 3, times: 1, source: "البخاري 6306", note: "سيد الاستغفار"),
-            Item(text: 4, times: 1, source: "الترمذي 3392 وقال: حسن صحيح، وأبو داود 5067", note: ""),
-            Item(text: 5, times: 1, source: "ابن ماجه 3871، وأبو داود 5074، وصححه الألباني", note: ""),
-            Item(text: 6, times: 3, source: "أبو داود 5088، والترمذي 3388 وقال: حسن صحيح غريب", note: ""),
-            Item(text: 12, times: 3, source: "مسلم 2709، والثلاث عند الترمذي 3604 وقال: حسن", note: ""),
-            Item(text: 8, times: 100, source: "مسلم 2692", note: "")]),
-        ("أذكار بعد الصلاة", [
-            Item(text: 13, times: 3, source: "مسلم 591", note: ""),
-            Item(text: 14, times: 1, source: "مسلم 592، وأبو داود 1512", note: ""),
-            Item(text: 15, times: 1, source: "البخاري 844، ومسلم 593", note: ""),
-            Item(text: 16, times: 1, source: "مسلم 594", note: ""),
-            Item(text: 17, times: 33, source: "مسلم 597", note: ""),
-            Item(text: 18, times: 33, source: "مسلم 597", note: ""),
-            Item(text: 19, times: 33, source: "مسلم 597", note: ""),
-            Item(text: 9, times: 1, source: "مسلم 597", note: "تمام المئة"),
-            Item(text: 20, times: 1, source: "النسائي في الكبرى 9848، وصححه الألباني", note: "آية الكرسي"),
-            Item(text: 0, times: 1, source: "أبو داود 1523، وصححه الألباني", note: ""),
-            Item(text: 21, times: 1, source: "أبو داود 1522، وصححه الألباني", note: "")]),
-        ("أذكار النوم", [
-            Item(text: 0, times: 3, source: "البخاري 5017", note: "اجمع كفيك وانفث فيهما واقرأ، ثم امسح ما استطعت من جسدك"),
-            Item(text: 20, times: 1, source: "البخاري 5010", note: "آية الكرسي"),
-            Item(text: 22, times: 1, source: "البخاري 5009، ومسلم 807", note: "آخر آيتين من سورة البقرة"),
-            Item(text: 23, times: 1, source: "البخاري 6320", note: ""),
-            Item(text: 17, times: 33, source: "البخاري 5362، ومسلم 2727", note: ""),
-            Item(text: 18, times: 33, source: "البخاري 5362، ومسلم 2727", note: ""),
-            Item(text: 19, times: 34, source: "البخاري 5362، ومسلم 2727", note: ""),
-            Item(text: 24, times: 1, source: "مسلم 2715", note: ""),
-            Item(text: 25, times: 1, source: "البخاري 6324", note: ""),
-            Item(text: 26, times: 1, source: "البخاري 6313، ومسلم 2710", note: "خلها آخر شي تقوله")]),
-        ("أذكار أي وقت", [
-            Item(text: 27, times: 1, source: "البخاري 6682، ومسلم 2694", note: "خفيفتان على اللسان، ثقيلتان في الميزان"),
-            Item(text: 28, times: 1, source: "مسلم 2695", note: "أحب إلى النبي ﷺ مما طلعت عليه الشمس"),
-            Item(text: 29, times: 1, source: "البخاري 6384، ومسلم 2704", note: "كنز من كنوز الجنة"),
-            Item(text: 9, times: 10, source: "البخاري 6404", note: "عشر مرات"),
-            Item(text: 30, times: 1, source: "البخاري 3370", note: "الصلاة على النبي ﷺ"),
-            Item(text: 31, times: 1, source: "مسلم 484", note: "الاستغفار"),
-            Item(text: 32, times: 1, source: "الترمذي 3433، وأبو داود 4859، وصححه الألباني", note: "ختام المجلس"),
-            Item(text: 33, times: 1, source: "الترمذي 3522، وصححه الألباني", note: "")]),
-        ("جوامع الدعاء", [
-            Item(text: 34, times: 1, source: "البخاري 6389، ومسلم 2690", note: "أكثر دعاء النبي ﷺ"),
-            Item(text: 35, times: 1, source: "مسلم 2721", note: ""),
-            Item(text: 36, times: 1, source: "مسلم 2697", note: ""),
-            Item(text: 37, times: 1, source: "مسلم 2720", note: ""),
-            Item(text: 38, times: 1, source: "مسلم 2739", note: ""),
-            Item(text: 39, times: 1, source: "مسلم 2722", note: ""),
-            Item(text: 40, times: 1, source: "مسلم 2655", note: "")]),
-        ("داخل الصلاة", [
-            Item(text: 41, times: 1, source: "مسلم 598، والبخاري 744", note: "الاستفتاح"),
-            Item(text: 42, times: 1, source: "أبو داود 775، والترمذي 242، وصححه الألباني", note: "استفتاح ثاني"),
-            Item(text: 43, times: 3, source: "مسلم 772", note: "الركوع"),
-            Item(text: 44, times: 1, source: "البخاري 794، ومسلم 484", note: "الركوع والسجود"),
-            Item(text: 45, times: 1, source: "مسلم 487", note: "الركوع والسجود"),
-            Item(text: 46, times: 1, source: "البخاري 799", note: "بعد الرفع من الركوع"),
-            Item(text: 47, times: 3, source: "مسلم 772", note: "السجود"),
-            Item(text: 48, times: 1, source: "مسلم 483", note: "السجود"),
-            Item(text: 49, times: 1, source: "أبو داود 874، والنسائي 1145، وصححه الألباني", note: "بين السجدتين"),
-            Item(text: 50, times: 1, source: "البخاري 831، ومسلم 402", note: "التشهد"),
-            Item(text: 30, times: 1, source: "البخاري 3370", note: "بعد التشهد"),
-            Item(text: 51, times: 1, source: "مسلم 588", note: "قبل السلام"),
-            Item(text: 52, times: 1, source: "البخاري 834، ومسلم 2705", note: "قبل السلام"),
-            Item(text: 53, times: 1, source: "أبو داود 1425، والنسائي 1745، وصححه الألباني", note: "قنوت الوتر"),
-            Item(text: 54, times: 3, source: "النسائي 1699، وأبو داود 1430، وصححه الألباني", note: "بعد الوتر")]),
-        ("الأذان", [
-            Item(text: 29, times: 1, source: "مسلم 385", note: "قل مثل ما يقول المؤذن، وعند «حي على الصلاة» و«حي على الفلاح» قل:"),
-            Item(text: 55, times: 1, source: "الترمذي 210، ومسلم 386", note: "بعد الشهادتين"),
-            Item(text: 30, times: 1, source: "البخاري 3370", note: "بعد الأذان: الصلاة على النبي ﷺ"),
-            Item(text: 56, times: 1, source: "البخاري 614", note: "بعد الأذان، ثم ادع بما تحب: الدعاء بين الأذان والإقامة لا يرد")]),
-        ("الوضوء", [
-            Item(text: 57, times: 1, source: "مسلم 234", note: "بعد الوضوء")]),
-        ("المسجد", [
-            Item(text: 58, times: 1, source: "مسلم 713", note: "عند الدخول"),
-            Item(text: 59, times: 1, source: "أبو داود 466، وصححه الألباني", note: "عند الدخول"),
-            Item(text: 60, times: 1, source: "مسلم 713", note: "عند الخروج"),
-            Item(text: 61, times: 1, source: "البخاري 6316", note: "في الطريق إلى المسجد")]),
-        ("البيت", [
-            Item(text: 62, times: 1, source: "أبو داود 5095، والترمذي 3426، وصححه الألباني", note: "عند الخروج"),
-            Item(text: 63, times: 1, source: "أبو داود 5094، وصححه الألباني", note: "عند الخروج"),
-            Item(text: 64, times: 1, source: "مسلم 2018", note: "عند الدخول")]),
-        ("الأكل والشرب", [
-            Item(text: 65, times: 1, source: "البخاري 5376، ومسلم 2022", note: "قبل الأكل قل: بسم الله. وهذي وصية النبي ﷺ"),
-            Item(text: 66, times: 1, source: "أبو داود 3767، وصححه الألباني", note: "إذا نسيت في أوله"),
-            Item(text: 67, times: 1, source: "البخاري 5458", note: "بعد الأكل"),
-            Item(text: 68, times: 1, source: "الترمذي 3458، وأبو داود 4023، وحسنه الألباني", note: "بعد الأكل"),
-            Item(text: 69, times: 1, source: "مسلم 2042", note: "لمن ضيّفك")]),
-        ("الاستيقاظ", [
-            Item(text: 70, times: 1, source: "البخاري 6312، ومسلم 2711", note: ""),
-            Item(text: 71, times: 1, source: "ابن ماجه 3878، والبخاري 1154", note: "إذا صحيت في الليل، ثم قل: اللهم اغفر لي، أو ادع")]),
-        ("الخلاء واللباس", [
-            Item(text: 72, times: 1, source: "البخاري 142، ومسلم 375", note: "قبل دخول الخلاء"),
-            Item(text: 73, times: 1, source: "أبو داود 30، والترمذي 7، وصححه الألباني", note: "بعد الخروج"),
-            Item(text: 74, times: 1, source: "أبو داود 4023، وحسنه الألباني", note: "عند اللبس"),
-            Item(text: 75, times: 1, source: "أبو داود 4020، وصححه الألباني", note: "اللباس الجديد")]),
-        ("الهم والكرب", [
-            Item(text: 76, times: 1, source: "البخاري 2893", note: ""),
-            Item(text: 77, times: 1, source: "البخاري 6346، ومسلم 2730", note: "عند الكرب"),
-            Item(text: 78, times: 1, source: "الترمذي 3505، وصححه الألباني", note: "دعوة يونس عليه السلام"),
-            Item(text: 79, times: 1, source: "البخاري 4563", note: ""),
-            Item(text: 80, times: 1, source: "مسلم 918", note: "عند المصيبة"),
-            Item(text: 81, times: 1, source: "البخاري 6115، ومسلم 2610", note: "عند الغضب")]),
-        ("الاستخارة", [
-            Item(text: 82, times: 1, source: "البخاري 1166", note: "صل ركعتين من غير الفريضة، ثم قل الدعاء، وسم حاجتك مكان «هذا الأمر»")]),
-        ("المرض والرقية", [
-            Item(text: 83, times: 1, source: "البخاري 5736، ومسلم 2201", note: "سورة الفاتحة"),
-            Item(text: 0, times: 1, source: "البخاري 5016، ومسلم 2192", note: "المعوذات، وانفث"),
-            Item(text: 84, times: 7, source: "مسلم 2202", note: "ضع يدك على مكان الألم، وقل: بسم الله، ثلاثا، ثم قل سبع مرات"),
-            Item(text: 85, times: 1, source: "البخاري 5743، ومسلم 2191", note: "تمسح بيدك اليمنى على المريض"),
-            Item(text: 86, times: 7, source: "أبو داود 3106، والترمذي 2083، وصححه الألباني", note: "عند زيارة المريض"),
-            Item(text: 87, times: 1, source: "البخاري 3616", note: "عند زيارة المريض"),
-            Item(text: 88, times: 1, source: "مسلم 2186", note: "رقية جبريل للنبي ﷺ"),
-            Item(text: 89, times: 1, source: "البخاري 3371", note: "تعويذ الأطفال، وتقول للطفل: أعيذك")]),
-        ("السفر", [
-            Item(text: 90, times: 1, source: "مسلم 1342", note: "إذا ركبت: كبّر ثلاثا، ثم قل"),
-            Item(text: 91, times: 1, source: "مسلم 1342", note: "عند الرجوع، بعد دعاء السفر"),
-            Item(text: 12, times: 1, source: "مسلم 2708", note: "إذا نزلت مكان"),
-            Item(text: 92, times: 1, source: "الترمذي 3443، وأبو داود 2600، وصححه الألباني", note: "لمن يسافر")]),
-        ("الصيام ورمضان", [
-            Item(text: 93, times: 1, source: "أبو داود 2357، وحسنه الألباني", note: "عند الإفطار"),
-            Item(text: 94, times: 1, source: "ابن ماجه 3850، والترمذي 3513، وصححه الألباني", note: "ليلة القدر"),
-            Item(text: 95, times: 1, source: "أبو داود 3854، وصححه الألباني", note: "لمن فطّرك"),
-            Item(text: 96, times: 2, source: "البخاري 1894، ومسلم 1151", note: "إذا شتمك أحد")]),
-        ("المطر والريح", [
-            Item(text: 97, times: 1, source: "البخاري 1032، والنسائي 1523 واللفظ له", note: "إذا نزل المطر"),
-            Item(text: 98, times: 1, source: "البخاري 846، ومسلم 71", note: "بعد المطر"),
-            Item(text: 99, times: 1, source: "البخاري 1014، ومسلم 897", note: "إذا كثر المطر وخيف الضرر"),
-            Item(text: 100, times: 1, source: "مسلم 899", note: "إذا هبت الريح")]),
-        ("العمرة والحج", [
-            Item(text: 101, times: 1, source: "البخاري 1549، ومسلم 1184", note: "التلبية"),
-            Item(text: 102, times: 1, source: "أبو داود 1892، وحسنه الألباني", note: "بين الركن اليماني والحجر الأسود"),
-            Item(text: 103, times: 3, source: "مسلم 1218", note: "على الصفا والمروة، وتدعو بينها")]),
-        ("الميت والقبور", [
-            Item(text: 104, times: 1, source: "مسلم 963", note: "في صلاة الجنازة"),
-            Item(text: 105, times: 1, source: "البخاري 7377، ومسلم 923", note: "التعزية"),
-            Item(text: 106, times: 1, source: "أبو داود 3213، وابن ماجه 1550، وصححه الألباني", note: "عند إدخال الميت القبر"),
-            Item(text: 107, times: 1, source: "مسلم 975", note: "زيارة القبور")]),
-        ("الناس والمناسبات", [
-            Item(text: 18, times: 1, source: "البخاري 6224", note: "إذا عطست"),
-            Item(text: 108, times: 1, source: "البخاري 6224", note: "لمن عطس وحمد الله"),
-            Item(text: 109, times: 1, source: "البخاري 6224", note: "ترد على من قال لك: يرحمك الله"),
-            Item(text: 110, times: 1, source: "أبو داود 2130، والترمذي 1091، وصححه الألباني", note: "للمتزوج"),
-            Item(text: 111, times: 1, source: "البخاري 141، ومسلم 1434", note: "للزوجين"),
-            Item(text: 112, times: 1, source: "البخاري 336، ومسلم 367، من قول أسيد بن حضير لعائشة رضي الله عنهما", note: "لمن صنع لك معروف")])]
+        "جَزَاكَ اللَّهُ خَيْرًا"
+    ]
+    static let voices: [String] = ["dhikr_76", "dhikr_77", "dhikr_78", "", "dhikr_85", "", "dhikr_86", "dhikr_94", "dhikr_91", "dhikr_93", "", "dhikr_78b", "dhikr_216", "dhikr_66", "dhikr_66b", "dhikr_67", "dhikr_68", "dhikr_265", "", "dhikr_241", "dhikr_100", "dhikr_59", "dhikr_101", "", "dhikr_108", "dhikr_105", "dhikr_111", "", "dhikr_265b", "dhikr_68b", "dhikr_53", "dhikr_96", "dhikr_15", "", "", "", "", "", "", "", "", "dhikr_27", "dhikr_28", "dhikr_33", "dhikr_34", "dhikr_35", "dhikr_39", "dhikr_41", "dhikr_46", "dhikr_48", "dhikr_52", "", "dhikr_57", "", "dhikr_119", "dhikr_23", "dhikr_25", "dhikr_13", "dhikr_20b", "dhikr_20", "", "", "", "dhikr_17", "dhikr_16", "", "", "dhikr_181", "dhikr_180", "dhikr_182", "dhikr_1", "dhikr_2", "dhikr_10", "dhikr_11", "dhikr_5", "dhikr_6", "dhikr_121", "dhikr_122", "dhikr_124", "dhikr_128", "dhikr_154", "dhikr_193", "", "", "dhikr_243", "", "dhikr_148", "dhikr_147", "", "", "dhikr_207", "dhikr_207b", "dhikr_212", "dhikr_176", "", "dhikr_184", "dhikr_186", "", "dhikr_173", "dhikr_174", "dhikr_167", "dhikr_233", "dhikr_235", "", "dhikr_156", "dhikr_162", "dhikr_163", "", "dhikr_188", "dhikr_189", "dhikr_190", "dhikr_192", ""]
+    static let names: [String] = ["أذكار الصباح", "أذكار المساء", "أذكار بعد الصلاة", "أذكار النوم", "أذكار أي وقت", "جوامع الدعاء", "داخل الصلاة", "الأذان", "الوضوء", "المسجد", "البيت", "الأكل والشرب", "الاستيقاظ", "الخلاء واللباس", "الهم والكرب", "الاستخارة", "المرض والرقية", "السفر", "الصيام ورمضان", "المطر والريح", "العمرة والحج", "الميت والقبور", "الناس والمناسبات"]
+    private static let list0: [Item] = [
+        Item(text: 0, times: 3, source: "أبو داود 5082، والترمذي 3575 وقال: حسن صحيح غريب", note: ""),
+        Item(text: 1, times: 1, source: "مسلم 2723", note: ""),
+        Item(text: 2, times: 1, source: "أبو داود 5068، وصححه الألباني", note: ""),
+        Item(text: 3, times: 1, source: "البخاري 6306", note: "سيد الاستغفار"),
+        Item(text: 4, times: 1, source: "الترمذي 3392 وقال: حسن صحيح، وأبو داود 5067", note: ""),
+        Item(text: 5, times: 1, source: "ابن ماجه 3871، وأبو داود 5074، وصححه الألباني", note: ""),
+        Item(text: 6, times: 3, source: "أبو داود 5088، والترمذي 3388 وقال: حسن صحيح غريب", note: ""),
+        Item(text: 7, times: 3, source: "مسلم 2726", note: ""),
+        Item(text: 8, times: 100, source: "مسلم 2692", note: ""),
+        Item(text: 9, times: 100, source: "البخاري 3293، ومسلم 2691", note: "مئة مرة في اليوم")
+    ]
+    private static let list1: [Item] = [
+        Item(text: 0, times: 3, source: "أبو داود 5082، والترمذي 3575 وقال: حسن صحيح غريب", note: ""),
+        Item(text: 10, times: 1, source: "مسلم 2723", note: ""),
+        Item(text: 11, times: 1, source: "ابن ماجه 3868، وصححه الألباني", note: ""),
+        Item(text: 3, times: 1, source: "البخاري 6306", note: "سيد الاستغفار"),
+        Item(text: 4, times: 1, source: "الترمذي 3392 وقال: حسن صحيح، وأبو داود 5067", note: ""),
+        Item(text: 5, times: 1, source: "ابن ماجه 3871، وأبو داود 5074، وصححه الألباني", note: ""),
+        Item(text: 6, times: 3, source: "أبو داود 5088، والترمذي 3388 وقال: حسن صحيح غريب", note: ""),
+        Item(text: 12, times: 3, source: "مسلم 2709، والثلاث عند الترمذي 3604 وقال: حسن", note: ""),
+        Item(text: 8, times: 100, source: "مسلم 2692", note: "")
+    ]
+    private static let list2: [Item] = [
+        Item(text: 13, times: 3, source: "مسلم 591", note: ""),
+        Item(text: 14, times: 1, source: "مسلم 592، وأبو داود 1512", note: ""),
+        Item(text: 15, times: 1, source: "البخاري 844، ومسلم 593", note: ""),
+        Item(text: 16, times: 1, source: "مسلم 594", note: ""),
+        Item(text: 17, times: 33, source: "مسلم 597", note: ""),
+        Item(text: 18, times: 33, source: "مسلم 597", note: ""),
+        Item(text: 19, times: 33, source: "مسلم 597", note: ""),
+        Item(text: 9, times: 1, source: "مسلم 597", note: "تمام المئة"),
+        Item(text: 20, times: 1, source: "النسائي في الكبرى 9848، وصححه الألباني", note: "آية الكرسي"),
+        Item(text: 0, times: 1, source: "أبو داود 1523، وصححه الألباني", note: ""),
+        Item(text: 21, times: 1, source: "أبو داود 1522، وصححه الألباني", note: "")
+    ]
+    private static let list3: [Item] = [
+        Item(text: 0, times: 3, source: "البخاري 5017", note: "اجمع كفيك وانفث فيهما واقرأ، ثم امسح ما استطعت من جسدك"),
+        Item(text: 20, times: 1, source: "البخاري 5010", note: "آية الكرسي"),
+        Item(text: 22, times: 1, source: "البخاري 5009، ومسلم 807", note: "آخر آيتين من سورة البقرة"),
+        Item(text: 23, times: 1, source: "البخاري 6320", note: ""),
+        Item(text: 17, times: 33, source: "البخاري 5362، ومسلم 2727", note: ""),
+        Item(text: 18, times: 33, source: "البخاري 5362، ومسلم 2727", note: ""),
+        Item(text: 19, times: 34, source: "البخاري 5362، ومسلم 2727", note: ""),
+        Item(text: 24, times: 1, source: "مسلم 2715", note: ""),
+        Item(text: 25, times: 1, source: "البخاري 6324", note: ""),
+        Item(text: 26, times: 1, source: "البخاري 6313، ومسلم 2710", note: "خلها آخر شي تقوله")
+    ]
+    private static let list4: [Item] = [
+        Item(text: 27, times: 1, source: "البخاري 6682، ومسلم 2694", note: "خفيفتان على اللسان، ثقيلتان في الميزان"),
+        Item(text: 28, times: 1, source: "مسلم 2695", note: "أحب إلى النبي ﷺ مما طلعت عليه الشمس"),
+        Item(text: 29, times: 1, source: "البخاري 6384، ومسلم 2704", note: "كنز من كنوز الجنة"),
+        Item(text: 9, times: 10, source: "البخاري 6404", note: "عشر مرات"),
+        Item(text: 30, times: 1, source: "البخاري 3370", note: "الصلاة على النبي ﷺ"),
+        Item(text: 31, times: 1, source: "مسلم 484", note: "الاستغفار"),
+        Item(text: 32, times: 1, source: "الترمذي 3433، وأبو داود 4859، وصححه الألباني", note: "ختام المجلس"),
+        Item(text: 33, times: 1, source: "الترمذي 3522، وصححه الألباني", note: "")
+    ]
+    private static let list5: [Item] = [
+        Item(text: 34, times: 1, source: "البخاري 6389، ومسلم 2690", note: "أكثر دعاء النبي ﷺ"),
+        Item(text: 35, times: 1, source: "مسلم 2721", note: ""),
+        Item(text: 36, times: 1, source: "مسلم 2697", note: ""),
+        Item(text: 37, times: 1, source: "مسلم 2720", note: ""),
+        Item(text: 38, times: 1, source: "مسلم 2739", note: ""),
+        Item(text: 39, times: 1, source: "مسلم 2722", note: ""),
+        Item(text: 40, times: 1, source: "مسلم 2655", note: "")
+    ]
+    private static let list6: [Item] = [
+        Item(text: 41, times: 1, source: "مسلم 598، والبخاري 744", note: "الاستفتاح"),
+        Item(text: 42, times: 1, source: "أبو داود 775، والترمذي 242، وصححه الألباني", note: "استفتاح ثاني"),
+        Item(text: 43, times: 3, source: "مسلم 772", note: "الركوع"),
+        Item(text: 44, times: 1, source: "البخاري 794، ومسلم 484", note: "الركوع والسجود"),
+        Item(text: 45, times: 1, source: "مسلم 487", note: "الركوع والسجود"),
+        Item(text: 46, times: 1, source: "البخاري 799", note: "بعد الرفع من الركوع"),
+        Item(text: 47, times: 3, source: "مسلم 772", note: "السجود"),
+        Item(text: 48, times: 1, source: "مسلم 483", note: "السجود"),
+        Item(text: 49, times: 1, source: "أبو داود 874، والنسائي 1145، وصححه الألباني", note: "بين السجدتين"),
+        Item(text: 50, times: 1, source: "البخاري 831، ومسلم 402", note: "التشهد"),
+        Item(text: 30, times: 1, source: "البخاري 3370", note: "بعد التشهد"),
+        Item(text: 51, times: 1, source: "مسلم 588", note: "قبل السلام"),
+        Item(text: 52, times: 1, source: "البخاري 834، ومسلم 2705", note: "قبل السلام"),
+        Item(text: 53, times: 1, source: "أبو داود 1425، والنسائي 1745، وصححه الألباني", note: "قنوت الوتر"),
+        Item(text: 54, times: 3, source: "النسائي 1699، وأبو داود 1430، وصححه الألباني", note: "بعد الوتر")
+    ]
+    private static let list7: [Item] = [
+        Item(text: 29, times: 1, source: "مسلم 385", note: "قل مثل ما يقول المؤذن، وعند «حي على الصلاة» و«حي على الفلاح» قل:"),
+        Item(text: 55, times: 1, source: "الترمذي 210، ومسلم 386", note: "بعد الشهادتين"),
+        Item(text: 30, times: 1, source: "البخاري 3370", note: "بعد الأذان: الصلاة على النبي ﷺ"),
+        Item(text: 56, times: 1, source: "البخاري 614", note: "بعد الأذان، ثم ادع بما تحب: الدعاء بين الأذان والإقامة لا يرد")
+    ]
+    private static let list8: [Item] = [
+        Item(text: 57, times: 1, source: "مسلم 234", note: "بعد الوضوء")
+    ]
+    private static let list9: [Item] = [
+        Item(text: 58, times: 1, source: "مسلم 713", note: "عند الدخول"),
+        Item(text: 59, times: 1, source: "أبو داود 466، وصححه الألباني", note: "عند الدخول"),
+        Item(text: 60, times: 1, source: "مسلم 713", note: "عند الخروج"),
+        Item(text: 61, times: 1, source: "البخاري 6316", note: "في الطريق إلى المسجد")
+    ]
+    private static let list10: [Item] = [
+        Item(text: 62, times: 1, source: "أبو داود 5095، والترمذي 3426، وصححه الألباني", note: "عند الخروج"),
+        Item(text: 63, times: 1, source: "أبو داود 5094، وصححه الألباني", note: "عند الخروج"),
+        Item(text: 64, times: 1, source: "مسلم 2018", note: "عند الدخول")
+    ]
+    private static let list11: [Item] = [
+        Item(text: 65, times: 1, source: "البخاري 5376، ومسلم 2022", note: "قبل الأكل قل: بسم الله. وهذي وصية النبي ﷺ"),
+        Item(text: 66, times: 1, source: "أبو داود 3767، وصححه الألباني", note: "إذا نسيت في أوله"),
+        Item(text: 67, times: 1, source: "البخاري 5458", note: "بعد الأكل"),
+        Item(text: 68, times: 1, source: "الترمذي 3458، وأبو داود 4023، وحسنه الألباني", note: "بعد الأكل"),
+        Item(text: 69, times: 1, source: "مسلم 2042", note: "لمن ضيّفك")
+    ]
+    private static let list12: [Item] = [
+        Item(text: 70, times: 1, source: "البخاري 6312، ومسلم 2711", note: ""),
+        Item(text: 71, times: 1, source: "ابن ماجه 3878، والبخاري 1154", note: "إذا صحيت في الليل، ثم قل: اللهم اغفر لي، أو ادع")
+    ]
+    private static let list13: [Item] = [
+        Item(text: 72, times: 1, source: "البخاري 142، ومسلم 375", note: "قبل دخول الخلاء"),
+        Item(text: 73, times: 1, source: "أبو داود 30، والترمذي 7، وصححه الألباني", note: "بعد الخروج"),
+        Item(text: 74, times: 1, source: "أبو داود 4023، وحسنه الألباني", note: "عند اللبس"),
+        Item(text: 75, times: 1, source: "أبو داود 4020، وصححه الألباني", note: "اللباس الجديد")
+    ]
+    private static let list14: [Item] = [
+        Item(text: 76, times: 1, source: "البخاري 2893", note: ""),
+        Item(text: 77, times: 1, source: "البخاري 6346، ومسلم 2730", note: "عند الكرب"),
+        Item(text: 78, times: 1, source: "الترمذي 3505، وصححه الألباني", note: "دعوة يونس عليه السلام"),
+        Item(text: 79, times: 1, source: "البخاري 4563", note: ""),
+        Item(text: 80, times: 1, source: "مسلم 918", note: "عند المصيبة"),
+        Item(text: 81, times: 1, source: "البخاري 6115، ومسلم 2610", note: "عند الغضب")
+    ]
+    private static let list15: [Item] = [
+        Item(text: 82, times: 1, source: "البخاري 1166", note: "صل ركعتين من غير الفريضة، ثم قل الدعاء، وسم حاجتك مكان «هذا الأمر»")
+    ]
+    private static let list16: [Item] = [
+        Item(text: 83, times: 1, source: "البخاري 5736، ومسلم 2201", note: "سورة الفاتحة"),
+        Item(text: 0, times: 1, source: "البخاري 5016، ومسلم 2192", note: "المعوذات، وانفث"),
+        Item(text: 84, times: 7, source: "مسلم 2202", note: "ضع يدك على مكان الألم، وقل: بسم الله، ثلاثا، ثم قل سبع مرات"),
+        Item(text: 85, times: 1, source: "البخاري 5743، ومسلم 2191", note: "تمسح بيدك اليمنى على المريض"),
+        Item(text: 86, times: 7, source: "أبو داود 3106، والترمذي 2083، وصححه الألباني", note: "عند زيارة المريض"),
+        Item(text: 87, times: 1, source: "البخاري 3616", note: "عند زيارة المريض"),
+        Item(text: 88, times: 1, source: "مسلم 2186", note: "رقية جبريل للنبي ﷺ"),
+        Item(text: 89, times: 1, source: "البخاري 3371", note: "تعويذ الأطفال، وتقول للطفل: أعيذك")
+    ]
+    private static let list17: [Item] = [
+        Item(text: 90, times: 1, source: "مسلم 1342", note: "إذا ركبت: كبّر ثلاثا، ثم قل"),
+        Item(text: 91, times: 1, source: "مسلم 1342", note: "عند الرجوع، بعد دعاء السفر"),
+        Item(text: 12, times: 1, source: "مسلم 2708", note: "إذا نزلت مكان"),
+        Item(text: 92, times: 1, source: "الترمذي 3443، وأبو داود 2600، وصححه الألباني", note: "لمن يسافر")
+    ]
+    private static let list18: [Item] = [
+        Item(text: 93, times: 1, source: "أبو داود 2357، وحسنه الألباني", note: "عند الإفطار"),
+        Item(text: 94, times: 1, source: "ابن ماجه 3850، والترمذي 3513، وصححه الألباني", note: "ليلة القدر"),
+        Item(text: 95, times: 1, source: "أبو داود 3854، وصححه الألباني", note: "لمن فطّرك"),
+        Item(text: 96, times: 2, source: "البخاري 1894، ومسلم 1151", note: "إذا شتمك أحد")
+    ]
+    private static let list19: [Item] = [
+        Item(text: 97, times: 1, source: "البخاري 1032، والنسائي 1523 واللفظ له", note: "إذا نزل المطر"),
+        Item(text: 98, times: 1, source: "البخاري 846، ومسلم 71", note: "بعد المطر"),
+        Item(text: 99, times: 1, source: "البخاري 1014، ومسلم 897", note: "إذا كثر المطر وخيف الضرر"),
+        Item(text: 100, times: 1, source: "مسلم 899", note: "إذا هبت الريح")
+    ]
+    private static let list20: [Item] = [
+        Item(text: 101, times: 1, source: "البخاري 1549، ومسلم 1184", note: "التلبية"),
+        Item(text: 102, times: 1, source: "أبو داود 1892، وحسنه الألباني", note: "بين الركن اليماني والحجر الأسود"),
+        Item(text: 103, times: 3, source: "مسلم 1218", note: "على الصفا والمروة، وتدعو بينها")
+    ]
+    private static let list21: [Item] = [
+        Item(text: 104, times: 1, source: "مسلم 963", note: "في صلاة الجنازة"),
+        Item(text: 105, times: 1, source: "البخاري 7377، ومسلم 923", note: "التعزية"),
+        Item(text: 106, times: 1, source: "أبو داود 3213، وابن ماجه 1550، وصححه الألباني", note: "عند إدخال الميت القبر"),
+        Item(text: 107, times: 1, source: "مسلم 975", note: "زيارة القبور")
+    ]
+    private static let list22: [Item] = [
+        Item(text: 18, times: 1, source: "البخاري 6224", note: "إذا عطست"),
+        Item(text: 108, times: 1, source: "البخاري 6224", note: "لمن عطس وحمد الله"),
+        Item(text: 109, times: 1, source: "البخاري 6224", note: "ترد على من قال لك: يرحمك الله"),
+        Item(text: 110, times: 1, source: "أبو داود 2130، والترمذي 1091، وصححه الألباني", note: "للمتزوج"),
+        Item(text: 111, times: 1, source: "البخاري 141، ومسلم 1434", note: "للزوجين"),
+        Item(text: 112, times: 1, source: "البخاري 336، ومسلم 367، من قول أسيد بن حضير لعائشة رضي الله عنهما", note: "لمن صنع لك معروف")
+    ]
+    static let lists: [[Item]] = [list0, list1, list2, list3, list4, list5, list6, list7, list8, list9, list10, list11, list12, list13, list14, list15, list16, list17, list18, list19, list20, list21, list22]
 }
 
 extension Days {
-    static let all = [
+    static let all: [Day] = [
         Day(group: 0, month: 0, day: 13, title: "بكرة أول الأيام البيض", text: "إِذَا صُمْتَ مِنَ الشَّهْرِ ثَلَاثَةَ أَيَّامٍ فَصُمْ ثَلَاثَ عَشْرَةَ، وَأَرْبَعَ عَشْرَةَ، وَخَمْسَ عَشْرَةَ", source: "الترمذي 761 وقال: حسن"),
         Day(group: 1, month: 9, day: 1, title: "بكرة أول رمضان", text: "مَنْ صَامَ رَمَضَانَ إِيمَانًا وَاحْتِسَابًا غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ", source: "البخاري 38"),
         Day(group: 1, month: 9, day: 21, title: "بدت العشر الأواخر", text: "تَحَرَّوْا لَيْلَةَ الْقَدْرِ فِي الْوِتْرِ مِنَ الْعَشْرِ الأَوَاخِرِ مِنْ رَمَضَانَ", source: "البخاري 2017"),
@@ -289,5 +314,6 @@ extension Days {
         Day(group: 1, month: 1, day: 10, title: "بكرة صيام عاشوراء", text: "صِيَامُ يَوْمِ عَاشُورَاءَ أَحْتَسِبُ عَلَى اللَّهِ أَنْ يُكَفِّرَ السَّنَةَ الَّتِي قَبْلَهُ", source: "مسلم 1162"),
         Day(group: 2, month: 0, day: 1, title: "بكرة صيام الاثنين", text: "تُعْرَضُ الأَعْمَالُ يَوْمَ الاِثْنَيْنِ وَالْخَمِيسِ، فَأُحِبُّ أَنْ يُعْرَضَ عَمَلِي وَأَنَا صَائِمٌ", source: "الترمذي 747 وقال: حسن غريب، وصححه الألباني"),
         Day(group: 2, month: 0, day: 4, title: "بكرة صيام الخميس", text: "تُعْرَضُ الأَعْمَالُ يَوْمَ الاِثْنَيْنِ وَالْخَمِيسِ، فَأُحِبُّ أَنْ يُعْرَضَ عَمَلِي وَأَنَا صَائِمٌ", source: "الترمذي 747 وقال: حسن غريب، وصححه الألباني"),
-        Day(group: 3, month: 0, day: 5, title: "اليوم الجمعة، أكثر من الصلاة على النبي ﷺ", text: "فَأَكْثِرُوا عَلَيَّ مِنَ الصَّلَاةِ فِيهِ، فَإِنَّ صَلَاتَكُمْ مَعْرُوضَةٌ عَلَيَّ", source: "أبو داود 1047، وصححه الألباني")]
+        Day(group: 3, month: 0, day: 5, title: "اليوم الجمعة، أكثر من الصلاة على النبي ﷺ", text: "فَأَكْثِرُوا عَلَيَّ مِنَ الصَّلَاةِ فِيهِ، فَإِنَّ صَلَاتَكُمْ مَعْرُوضَةٌ عَلَيَّ", source: "أبو داود 1047، وصححه الألباني")
+    ]
 }
