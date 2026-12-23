@@ -11,8 +11,10 @@ struct Entry: TimelineEntry { let date: Date; var city: Int?, color: Int?, sampl
 /// A picture for now, for each adhan to come and for each new day, and for the sun on its arc one every twenty minutes. The numbers run by themselves.
 func entries(_ city: Int?, _ color: Int?, sun: Bool, _ now: Date = Date()) -> [Entry] {
     let t = Store.shared.times(city: city), end = now.addingTimeInterval(sun ? 14 * 3600 : 40 * 3600), today = t.day(of: now)
-    var d = sun ? stride(from: now, to: end, by: 1200).map { $0 } : [now]
-    d += ((0...2).flatMap { t.of(today + $0) }.map { $0.at.addingTimeInterval(1) } + (1...2).map { Date(timeIntervalSince1970: Double(today + $0) * 86400 - Double(t.zone.secondsFromGMT(for: now)) + 1) }).filter { $0 > now && $0 < end }
+    var d: [Date] = sun ? stride(from: 0.0, to: 14 * 3600, by: 1200).map { now.addingTimeInterval($0) } : [now]
+    for i in 0...2 { for a in t.of(today + i) { d.append(a.at.addingTimeInterval(1)) } }
+    let zone = Double(t.zone.secondsFromGMT(for: now)); for i in 1...2 { d.append(Date(timeIntervalSince1970: Double(today + i) * 86400 - zone + 1)) }
+    d = d.filter { $0 >= now && $0 < end }
     return d.sorted().map { Entry(date: $0, city: city, color: color) }
 }
 func face(_ e: Entry, flat: Bool) -> Face {
