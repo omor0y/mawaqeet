@@ -173,14 +173,15 @@ struct Arc: View {
 }
 struct ArcFace: View {
     let f: Face, family: WidgetFamily
-    private func inside(_ number: CGFloat, _ text: CGFloat) -> some View {
-        VStack(spacing: 1) { Line(f.label, text, f.soft, .semibold); Left(f: f, size: number, color: f.ink, align: .center); Line(f.t.clock(f.n.next.at, half: true), text, f.accent, .semibold) }
+    /// words: whether the name stands under the arc too. In a low arc it would touch the line, and stands over it instead.
+    private func inside(_ number: CGFloat, _ text: CGFloat, words: Bool = false) -> some View {
+        VStack(spacing: 1) { if words { Line(f.label, text, f.soft, .semibold) }; Left(f: f, size: number, color: f.ink, align: .center); Line(f.t.clock(f.n.next.at, half: true), text, f.accent, .semibold) }
     }
     var body: some View {
         switch family {
-        case .systemSmall: VStack(spacing: 8) { ZStack(alignment: .bottom) { Arc(f: f).frame(height: 76); inside(24, 12).padding(.horizontal, 20) }; Since(f: f) }.frame(maxHeight: .infinity).padding(12)
-        case .systemMedium: HStack(spacing: 12) { VStack(spacing: 7) { ZStack(alignment: .bottom) { Arc(f: f).frame(height: 92); inside(25, 12).padding(.horizontal, 26) }; Since(f: f, long: true) }.frame(maxWidth: .infinity, maxHeight: .infinity); Rows(f: f).frame(width: 128) }.padding(13)
-        default: VStack(spacing: 10) { Head(f: f, size: 14); ZStack(alignment: .bottom) { Arc(f: f); inside(38, 15).padding(.horizontal, 50) }; Since(f: f, size: 14, long: true); Five(f: f, name: 13, time: 16).frame(height: 62); Extras(f: f) }.padding(16)
+        case .systemSmall: VStack(spacing: 6) { Line(f.label, 13, f.soft, .semibold); ZStack(alignment: .bottom) { Arc(f: f).frame(height: 70); inside(24, 12).padding(.horizontal, 18) }; Since(f: f) }.frame(maxHeight: .infinity).padding(12)
+        case .systemMedium: HStack(spacing: 12) { VStack(spacing: 6) { Line(f.label, 13, f.soft, .semibold); ZStack(alignment: .bottom) { Arc(f: f).frame(height: 76); inside(26, 12).padding(.horizontal, 24) }; Since(f: f, long: true) }.frame(maxWidth: .infinity, maxHeight: .infinity); Rows(f: f).frame(width: 128) }.padding(13)
+        default: VStack(spacing: 10) { Head(f: f, size: 14); ZStack(alignment: .bottom) { Arc(f: f); inside(38, 15, words: true).padding(.horizontal, 50) }; Since(f: f, size: 14, long: true); Five(f: f, name: 13, time: 16).frame(height: 62); Extras(f: f) }.padding(16)
         }
     }
 }
