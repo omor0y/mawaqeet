@@ -1,7 +1,7 @@
 import Foundation
 
 /// All that the person chose, for the app, the widgets and the alerts alike.
-/// App and widget share it through an app group. Some stores sign the app without one: then the widget keeps to its own choices.
+/// App and widget share it through an app group. Some stores sign the app without one: then Link carries the choices over.
 final class Store {
     static let cities: [(name: String, lat: Double, lng: Double)] = [
         ("حوطة بني تميم", 23.496, 46.878),
@@ -37,13 +37,22 @@ final class Store {
 
     /// The group that this copy of the app may really use: its own, or the one that the signing store put in its place.
     static let group: String? = {
-        var names = [own] + (Bundle.main.object(forInfoDictionaryKey: "ALTAppGroups") as? [String] ?? [])
-        if let u = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"), let d = try? Data(contentsOf: u),
-           let a = d.range(of: Data("<?xml".utf8)), let z = d.range(of: Data("</plist>".utf8)), a.lowerBound < z.upperBound,
-           let p = try? PropertyListSerialization.propertyList(from: d[a.lowerBound..<z.upperBound], format: nil) as? [String: Any],
-           let e = p["Entitlements"] as? [String: Any], let g = e["com.apple.security.application-groups"] as? [String] { names += g.filter { !$0.contains("*") } }
+        #if ALONE
+        return nil   // a check of what happens where the store took the group away
+        #else
+        let names = [own] + (Bundle.main.object(forInfoDictionaryKey: "ALTAppGroups") as? [String] ?? []) + rights("com.apple.security.application-groups").filter { !$0.contains("*") }
         return names.first { FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: $0) != nil }
+        #endif
     }()
+    /// What the store's own profile grants, from the app itself or from the app around the widget.
+    static func rights(_ k: String) -> [String] {
+        let m = Bundle.main.bundleURL
+        return [m, m.deletingLastPathComponent().deletingLastPathComponent()].flatMap { b -> [String] in
+            guard let d = try? Data(contentsOf: b.appendingPathComponent("embedded.mobileprovision")), let a = d.range(of: Data("<?xml".utf8)), let z = d.range(of: Data("</plist>".utf8)), a.lowerBound < z.upperBound,
+                  let p = try? PropertyListSerialization.propertyList(from: d[a.lowerBound..<z.upperBound], format: nil) as? [String: Any] else { return [] }
+            return (p["Entitlements"] as? [String: Any])?[k] as? [String] ?? []
+        }
+    }
     static let shared = Store(group.flatMap { UserDefaults(suiteName: $0) } ?? .standard)
 
     let p: UserDefaults
@@ -57,9 +66,15 @@ final class Store {
     var lang: Words.Lang { get { Words.Lang(rawValue: int("lang", -1)) ?? Words.device() } set { set("lang", newValue.rawValue); Words.lang = newValue } }
 
     // LOOK
-    var style: Skin.Style { get { Skin.Style(rawValue: int("style", 0)) ?? .glass } set { set("style", newValue.rawValue) } }
-    /// A hue in degrees, or below zero for silver.
-    var hue: Double { get { p.object(forKey: key("hue")) as? Double ?? Skin.violet } set { set("hue", newValue) } }
+    var style: Skin.Style { get { Skin.Style(rawValue: int("style", 0)) ?? .glass } set { let b = black; set("style", newValue.rawValue); set("black", b) } }
+    /// Pure black behind any color and style, for screens that turn black pixels off.
+    var black: Bool { get { bool("black", int("style", 0) == 1) } set { set("black", newValue) } }   // 1 was a style of its own once
+    /// A hue in degrees, and how strong the color is: 0 is gray, 1 is full.
+    var hue: Double { let h = p.object(forKey: key("hue")) as? Double ?? Skin.swatches[0].hue; return h < 0 ? 255 : h }
+    var strength: Double { p.object(forKey: key("strength")) as? Double ?? (p.object(forKey: key("hue")) as? Double).map { $0 < 0 ? 0 : 1 } ?? Skin.swatches[0].k }
+    func color(_ hue: Double, _ strength: Double) { set("hue", (hue + 360).truncatingRemainder(dividingBy: 360)); set("strength", max(0, min(1, strength))) }
+    /// 0 is none, then the place in Ornament.all.
+    var ornament: Int { get { let o = int("ornament", 1); return (0...Ornament.all.count).contains(o) ? o : 0 } set { set("ornament", newValue) } }
 
     // PLACE AND TIMES
     static let here = -1, none = -2
@@ -67,6 +82,10 @@ final class Store {
     var city: Int { get { let c = int("city", Store.none); return c < Store.here || c >= Store.cities.count ? Store.none : c } set { set("city", newValue) } }
     var placed: Bool { city != Store.none }
     func here(_ lat: Double, _ lng: Double) { set("lat", lat); set("lng", lng); set("named", nil); city = Store.here }
+    /// The place's name as it is saved, for the way to the widget.
+    var label: (name: String, lang: Int)? { get { p.string(forKey: key("named")).map { ($0, int("namedIn", -1)) } } set { set("named", newValue?.name); set("namedIn", newValue?.lang) } }
+    /// The widget answered: it has what the app sent.
+    var linked: Bool { get { bool("linked", false) } set { set("linked", newValue) } }
     var spot: (lat: Double, lng: Double) { spot(city) }
     private func spot(_ c: Int) -> (lat: Double, lng: Double) { c == Store.here ? (p.double(forKey: key("lat")), p.double(forKey: key("lng"))) : (Store.cities[max(0, c)].lat, Store.cities[max(0, c)].lng) }
     /// What the phone calls its own place, and the language in which it said so.

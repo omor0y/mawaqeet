@@ -6,38 +6,28 @@ struct Pane: ViewModifier {
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         if skin.style != .glass { content.background(shape.fill(lit ? skin.main.color : skin.card.color)) }
-        else if #available(iOS 26.0, *) { content.glassEffect(lit ? .regular.tint(skin.main.color.opacity(0.75)) : .clear.tint(skin.ground[2].color.opacity(0.35)), in: .rect(cornerRadius: radius)) }
+        else if #available(iOS 26.0, *) { content.glassEffect(lit ? .regular.tint(skin.main.color.opacity(0.75)) : .clear.tint(skin.black ? Tone(0.30, 0.07 * skin.k, skin.hue).color.opacity(0.5) : skin.ground[2].color.opacity(0.35)), in: .rect(cornerRadius: radius)) }
         else { content.background(shape.fill(lit ? AnyShapeStyle(skin.main.color.opacity(0.85)) : AnyShapeStyle(.ultraThinMaterial))).overlay(shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.45), .white.opacity(0.08), .white.opacity(0.2)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1)) }
     }
 }
 extension View { func pane(_ s: Skin, _ r: CGFloat = 26, lit: Bool = false) -> some View { modifier(Pane(skin: s, radius: r, lit: lit)) } }
 
-/// The night behind the glass, in the person's color.
+/// What stands behind a page: the person's color or pure black, and the ornament at its head.
 struct Night: View {
     let skin: Skin
     var body: some View {
-        if skin.style == .glass {
-            GeometryReader { g in
-                let w = g.size.width, h = g.size.height
-                ZStack {
+        GeometryReader { g in
+            let w = g.size.width, h = g.size.height
+            ZStack(alignment: .top) {
+                if skin.style == .glass && !skin.black {
                     Tone(0.13, 0.035 * skin.k, skin.hue).color
                     RadialGradient(colors: [Tone(0.42, 0.20 * skin.k, skin.hue).color, .clear], center: UnitPoint(x: Words.rtl ? 0.2 : 0.85, y: 0.05), startRadius: 0, endRadius: w * 0.95)
                     RadialGradient(colors: [Tone(0.36, 0.13 * skin.k, skin.hue - 38).color, .clear], center: UnitPoint(x: Words.rtl ? 1.05 : -0.05, y: 0.5), startRadius: 0, endRadius: h * 0.42)
                     RadialGradient(colors: [Tone(0.36, 0.15 * skin.k, skin.hue + 38).color, .clear], center: UnitPoint(x: 0.7, y: 1), startRadius: 0, endRadius: h * 0.45)
-                    Moon().fill(Tone(0.90, 0.04 * skin.k, skin.hue).color.opacity(0.85)).frame(width: 58, height: 58).position(x: Words.rtl ? 58 : w - 58, y: 96)
-                }
-            }.ignoresSafeArea().environment(\.layoutDirection, .leftToRight)
-        } else { skin.back.ignoresSafeArea() }
-    }
-}
-struct Moon: Shape {
-    func path(in r: CGRect) -> Path {
-        Path { p in
-            let c = CGPoint(x: r.midX, y: r.midY), a = r.width / 2
-            p.addArc(center: c, radius: a, startAngle: .degrees(-70), endAngle: .degrees(20), clockwise: true)
-            p.addArc(center: CGPoint(x: c.x + a * 0.42, y: c.y - a * 0.30), radius: a * 0.83, startAngle: .degrees(47), endAngle: .degrees(-97), clockwise: false)
-            p.closeSubpath()
-        }
+                } else { skin.back }
+                Adorn(i: skin.ornament, color: skin.accent.color.opacity(0.34), both: false, size: 190).frame(height: 164).padding(.top, 46)
+            }
+        }.ignoresSafeArea().environment(\.layoutDirection, .leftToRight)
     }
 }
 
@@ -51,6 +41,32 @@ struct Card<C: View>: View {
             } }
             content()
         }.padding(20).frame(maxWidth: .infinity, alignment: .leading).pane(skin)
+    }
+}
+/// A line of a card that opens to show what few people need.
+struct Fold<C: View>: View {
+    let skin: Skin, title: String; var value = ""; @ViewBuilder let content: () -> C
+    @State private var open = false
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Button { withAnimation(.easeOut(duration: 0.2)) { open.toggle() } } label: {
+                HStack(spacing: 10) { Text(verbatim: Words.t(title)).font(.headline).foregroundColor(.white); Spacer(minLength: 6); Text(verbatim: value).font(.subheadline).foregroundColor(skin.soft.color).lineLimit(1); Image(systemName: "chevron.down").font(.footnote.bold()).foregroundColor(skin.accent.color).rotationEffect(.degrees(open ? 180 : 0)) }.frame(minHeight: 34).contentShape(Rectangle())
+            }.buttonStyle(.plain)
+            if open { content() }
+        }
+    }
+}
+/// A bar of colors: slide along it, or tap.
+struct Rail: View {
+    let name: String, colors: [Color], at: Double, set: (Double) -> Void
+    var body: some View {
+        GeometryReader { g in
+            let w = max(1, g.size.width - 32)
+            ZStack(alignment: .leading) {
+                Capsule().fill(LinearGradient(colors: colors, startPoint: .leading, endPoint: .trailing)).frame(height: 24)
+                Circle().fill(.white).frame(width: 32, height: 32).overlay(Circle().fill(colors[max(0, min(colors.count - 1, Int((at * Double(colors.count - 1)).rounded())))]).padding(5)).shadow(color: .black.opacity(0.35), radius: 3, y: 1).offset(x: CGFloat(at) * w)
+            }.frame(height: 40).contentShape(Rectangle()).gesture(DragGesture(minimumDistance: 0).onChanged { v in set(max(0, min(1, Double((v.location.x - 16) / w)))) })
+        }.frame(height: 40).environment(\.layoutDirection, .leftToRight).accessibilityElement(children: .ignore).accessibilityLabel(name).accessibilityValue("\(Int(at * 100))%").accessibilityAdjustableAction { set(max(0, min(1, at + ($0 == .increment ? 0.05 : -0.05)))) }
     }
 }
 struct Chip: View {
@@ -125,7 +141,7 @@ struct Page<C: View>: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     VStack(alignment: .leading, spacing: 5) {
-                        Text(verbatim: title).font(.largeTitle.bold()).foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.6).padding(.trailing, skin.style == .glass ? 72 : 0)
+                        Text(verbatim: title).font(.largeTitle.bold()).foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.6).padding(.trailing, skin.ornament > 0 ? 72 : 0)
                         ForEach(about, id: \.self) { Text(verbatim: $0).font(.subheadline).foregroundColor(skin.soft.color) }
                     }.padding(.horizontal, 6).padding(.top, 14)
                     content()

@@ -11,8 +11,8 @@ struct Root: View {
                 TabView(selection: $m.tab) {
                     Today(m: m, skin: skin).tabItem { Label(Words.t("اليوم"), systemImage: "sun.max") }.tag(0)
                     Alerts(m: m, skin: skin).tabItem { Label(Words.t("التنبيهات"), systemImage: "bell") }.tag(1)
-                    Look(m: m, skin: skin).tabItem { Label(Words.t("الشكل"), systemImage: "paintpalette") }.tag(2)
-                }.tint(skin.accent.color)
+                    Settings(m: m, skin: skin).tabItem { Label(Words.t("الإعدادات"), systemImage: "gearshape") }.tag(2)
+                }.tint(skin.accent.color).sheet(isPresented: $m.adding) { Adding(m: m, skin: skin).preferredColorScheme(.dark).environment(\.layoutDirection, Words.rtl ? .rightToLeft : .leftToRight) }
             }
             VStack(spacing: 8) {
                 if m.playing == "full" { Button { m.quiet() } label: { Label(Words.t("الأذان كامل") + " · " + Words.t("وقّف"), systemImage: "stop.fill").font(.subheadline.bold()).foregroundColor(skin.onMain.color).padding(.horizontal, 18).padding(.vertical, 13).pane(skin, 24, lit: true) }.buttonStyle(.plain) }
@@ -44,7 +44,7 @@ struct Sheet<C: View>: View {
 // THE FIRST DAY in four short steps: the language, the place, the alerts, the look. All of it can be changed later.
 struct First: View {
     @ObservedObject var m: Model; let skin: Skin
-    static let titles = ["اختر لغتك", "وين أنت؟", "وش التنبيهات اللي تبيها؟", "اختر شكلك"], why = ["كل التطبيق والتنبيهات تصير بلغتك", "عشان نحسب المواقيت لمكانك", "تقدر تغيّرها أو توقفها أي وقت", "اللون والطابع للتطبيق والودجت"]
+    static let titles = ["اختر لغتك", "وين أنت؟", "وش التنبيهات اللي تبيها؟", "اختر شكلك"], why = ["كل التطبيق والتنبيهات تصير بلغتك", "عشان نحسب المواقيت لمكانك", "تقدر تغيّرها أو توقفها أي وقت", "لونك للتطبيق والودجت"]
     private var s: Store { m.store }
     private func to(_ n: Int) {
         if n == 2 && !s.placed { m.say("اختر مدينتك أول، أو استخدم موقعك"); return }
@@ -54,7 +54,7 @@ struct First: View {
         ZStack(alignment: .bottom) {
             Page(skin: skin, title: Words.t(First.titles[m.step]), about: [Words.t(First.why[m.step])], low: 110) {
                 switch m.step {
-                case 0: Language(m: m, skin: skin)
+                case 0: Card(skin: skin) { Language(m: m, skin: skin) }
                 case 1: City(m: m, skin: skin)
                 case 2:
                     if m.allowed == .denied { Denied(skin: skin) }
@@ -62,7 +62,7 @@ struct First: View {
                         Toggle(isOn: Binding(get: { s.runs(k) }, set: { v in m.change { s.runs(k, v) } })) { VStack(alignment: .leading, spacing: 4) { Text(verbatim: Words.t(k.name)).font(.body.weight(.semibold)).foregroundColor(.white); Text(verbatim: Words.t(w)).font(.footnote).foregroundColor(skin.soft.color) } }.toggleStyle(Switch(skin: skin))
                     } }
                     Card(skin: skin, title: "صوت الأذان", about: "اضغط الصوت تسمعه") { Cells(least: 130) { ForEach([Sounds.first, Sounds.say, "adhan_makkah_short", "adhan_makkah"], id: \.self) { id in Chip(skin: skin, text: Words.t(Sounds.find(id).name), on: s.sound(.adhan) == id) { if s.sound(.adhan) != id { m.change { s.sound(.adhan, id) } }; m.hear(id, .adhan) } } } }
-                default: Styles(m: m, skin: skin); Hues(m: m, skin: skin)
+                default: Colors(m: m, skin: skin); Ornaments(m: m, skin: skin)
                 }
             }
             HStack {
@@ -79,7 +79,7 @@ struct Denied: View {
 }
 struct Language: View {
     @ObservedObject var m: Model; let skin: Skin
-    var body: some View { Card(skin: skin, title: "اللغة") { Cells(least: 92) { ForEach(Words.Lang.allCases, id: \.rawValue) { l in Chip(skin: skin, text: l.name, on: Words.lang == l) { m.change { m.store.lang = l } } } } } }
+    var body: some View { Cells(least: 92) { ForEach(Words.Lang.allCases, id: \.rawValue) { l in Chip(skin: skin, text: l.name, on: Words.lang == l) { m.change { m.store.lang = l } } } } }
 }
 struct City: View {
     @ObservedObject var m: Model; let skin: Skin
@@ -107,16 +107,12 @@ struct Today: View {
                 Chip(skin: skin, text: Words.t("فعّلها"), on: true, wide: false) { Task { await m.turnOn() } }
             } } }
             TimelineView(.periodic(from: .now, by: 1)) { x in Hero(t: t, n: t.now(Demo.on ? Demo.now : x.date), skin: skin) }
-            City(m: m, skin: skin); Language(m: m, skin: skin)
-            Card(skin: skin, title: "تعديل المواقيت", about: "قدّم أو أخّر وقت الأذان نفسه عشان يطابق مسجدك") {
-                ForEach(t.of(day), id: \.index) { a in
-                    HStack {
-                        VStack(alignment: .leading, spacing: 3) { Text(verbatim: Words.t(Times.names[a.index])).font(.body.weight(.semibold)).foregroundColor(.white); Text(verbatim: t.clock(a.at, half: true)).font(.footnote).foregroundColor(skin.soft.color) }; Spacer()
-                        Steps(skin: skin, name: Words.t(Times.names[a.index]), value: signed(m.store.shift(a.index)), lit: m.store.shift(a.index) != 0) { d in m.change { m.store.shift(a.index, m.store.shift(a.index) + d) } }
-                    }
-                }
-            }
-            About(m: m, skin: skin)
+            Card(skin: skin) { HStack(spacing: 12) {
+                Image(systemName: "square.grid.2x2.fill").font(.title3).foregroundColor(skin.accent.color)
+                VStack(alignment: .leading, spacing: 4) { Text(verbatim: Words.t("الودجت")).font(.headline).foregroundColor(.white); Text(verbatim: Words.t("المواقيت والعداد على شاشتك")).font(.footnote).foregroundColor(skin.soft.color).fixedSize(horizontal: false, vertical: true) }; Spacer(minLength: 4)
+                Chip(skin: skin, text: Words.t("أضف ودجت"), on: m.widgets == 0, wide: false) { m.adding = true }
+            } }
+            City(m: m, skin: skin)
         }
     }
 }
@@ -155,7 +151,8 @@ struct About: View {
     @ObservedObject var m: Model; let skin: Skin
     private let sources = ["2ndFeb2011MakkahMaghribAzanBySheikhNaif", "12thAug2009MakkahFajrAzan", "MadinahAzanByFaisalNoman", "MadinahFajrAzan", "Iqamah-makkah"]
     var body: some View {
-        Card(skin: skin, title: "عن التطبيق", about: "التطبيق ما يجمع عنك شي. النت للتحديث، ولاسم مكانك إذا استخدمت موقعك.") {
+        Fold(skin: skin, title: "عن التطبيق", value: Model.version) {
+            Text(verbatim: Words.t("التطبيق ما يجمع عنك شي. النت للتحديث، ولاسم مكانك إذا استخدمت موقعك.")).font(.subheadline).foregroundColor(skin.soft.color).fixedSize(horizontal: false, vertical: true)
             HStack { Text(verbatim: Words.t("الإصدار %s", Model.version)).font(.subheadline).foregroundColor(.white); Spacer(); Chip(skin: skin, text: m.news.map { Words.t("حدّث إلى %s", $0.name) } ?? Words.t(m.looking ? "أبحث…" : "ابحث عن تحديث"), on: m.news != nil, wide: false) { if m.news != nil { m.offered = true } else { Task { await m.look(true) } } } }
             Toggle(isOn: Binding(get: { m.store.beta }, set: { v in m.objectWillChange.send(); m.store.beta = v; m.store.news = nil; m.known(); Task { await m.look(true) } })) { VStack(alignment: .leading, spacing: 4) { Text(verbatim: Words.t("النسخ التجريبية")).font(.body.weight(.semibold)).foregroundColor(.white); Text(verbatim: Words.t("يوصلك الجديد قبل غيرك، وممكن تلقى فيه أخطاء")).font(.footnote).foregroundColor(skin.soft.color) } }.toggleStyle(Switch(skin: skin))
             VStack(alignment: .leading, spacing: 4) {
@@ -167,88 +164,145 @@ struct About: View {
     }
 }
 
-// ALERTS
+// ALERTS: the adhan and the iqama, each with its own time and a little before it. What few people change lies in the folds.
 struct Alerts: View {
     @ObservedObject var m: Model; let skin: Skin
-    @State private var k = Alert.Kind.adhan
-    @State private var picking = false
+    @State private var late = false, early = false, picking = false
     private var s: Store { m.store }
-    private func value(_ i: Int) -> String {
-        let g = s.gap(k, i)
-        switch k { case .before, .near: return Words.count(g); case .iqama: return Words.count(g); case .adhan: return g == 0 ? Words.t("بوقته") : g < 0 ? Words.t("قبل %s", Words.count(-g)) : Words.t("بعد %s", Words.count(g)) }
+    private var main: Alert.Kind { late ? .iqama : .adhan }
+    private var before: Alert.Kind { late ? .near : .before }
+    private var both: Bool { s.runs(main) && s.runs(before) }
+    /// What the folds are about.
+    private var k: Alert.Kind { both ? early ? before : main : s.runs(before) ? before : main }
+
+    private func value(_ k: Alert.Kind, _ i: Int) -> String { let g = s.gap(k, i); return k != .adhan ? Words.count(g) : g == 0 ? Words.t("بوقته") : g < 0 ? Words.t("قبل %s", Words.count(-g)) : Words.t("بعد %s", Words.count(g)) }
+    private func switchOf(_ x: Alert.Kind, _ about: String) -> some View {
+        Toggle(isOn: Binding(get: { s.runs(x) }, set: { v in m.change { s.runs(x, v) } })) { VStack(alignment: .leading, spacing: 4) { Text(verbatim: Words.t(x.title)).font(.body.weight(.semibold)).foregroundColor(.white); Text(verbatim: Words.t(about)).font(.footnote).foregroundColor(skin.soft.color).fixedSize(horizontal: false, vertical: true) } }.toggleStyle(Switch(skin: skin))
+    }
+    @ViewBuilder private var which: some View { if both { HStack(spacing: 8) { ForEach([main, before], id: \.rawValue) { x in Chip(skin: skin, text: Words.t(x.name), on: k == x) { m.quiet(); early = x == before } } } } }
+    private func rows(_ k: Alert.Kind, minutes: Bool, switches: Bool) -> some View {
+        let t = s.times(), five = t.of(t.day(of: Demo.now))
+        return ForEach(five, id: \.index) { a in
+            let on = s.on(k, a.index) || !switches
+            HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 3) { Line(Words.t(Times.names[a.index]), 16, .white, .semibold); Line(t.clock(Alert(s, k, a).at, half: true), 13, skin.soft.color) }; Spacer(minLength: 2)
+                if minutes { Steps(skin: skin, name: Words.t(k.title) + " " + Words.t(Times.names[a.index]), value: value(k, a.index), lit: k == .adhan && s.gap(k, a.index) != 0) { d in m.change { s.gap(k, a.index, s.gap(k, a.index) + d) } }.opacity(on ? 1 : 0.4).disabled(!on) }
+                if switches { Toggle("", isOn: Binding(get: { on }, set: { v in m.change { s.on(k, a.index, v) } })).toggleStyle(Switch(skin: skin, word: false)).accessibilityLabel(Words.t(Times.names[a.index])) }
+            }
+        }
+    }
+    @ViewBuilder private var sounds: some View {
+        Text(verbatim: Words.t("اضغط الصوت تسمعه، واضغطه مرة ثانية يوقف.")).font(.footnote).foregroundColor(skin.soft.color)
+        ForEach(Sounds.Group.allCases, id: \.rawValue) { g in
+            let l = Sounds.of(g, k)
+            if !l.isEmpty { VStack(alignment: .leading, spacing: 9) {
+                Text(verbatim: Words.t(g.name)).font(.subheadline.weight(.semibold)).foregroundColor(skin.soft.color)
+                Cells(least: g == .voice ? 200 : 98) { ForEach(l) { x in Chip(skin: skin, text: (m.playing == x.id ? "■ " : "") + (x.id == Sounds.file ? s.ownName(k) ?? Words.t(x.name) : Words.t(x.name)), on: s.sound(k) == x.id) {
+                    if x.id == Sounds.file && (s.sound(k) == x.id || s.ownName(k) == nil) { m.quiet(); picking = true; return }
+                    if s.sound(k) != x.id { m.change { s.sound(k, x.id) } }
+                    m.hear(x.id, k)
+                } } }
+                if g == .adhan || g == .iqama { Text(verbatim: Words.t("الآيفون يشغّل نص دقيقة بالكثير. اضغط الإشعار ويكمل كامل داخل التطبيق.")).font(.footnote).foregroundColor(skin.soft.color).fixedSize(horizontal: false, vertical: true) }
+            } }
+        }
     }
     var body: some View {
-        let t = s.times(), five = t.of(t.day(of: Demo.now))
-        Page(skin: skin, title: Words.t("التنبيهات"), about: [Words.t("قبل الأذان والإقامة، وعندهم")]) {
+        let gaps = Set((0..<5).map { s.gap(before, $0) }), id = s.sound(k)
+        Page(skin: skin, title: Words.t("التنبيهات")) {
             if m.allowed == .denied { Denied(skin: skin) }
+            HStack(spacing: 8) { Chip(skin: skin, text: Words.t("الأذان"), on: !late) { m.quiet(); late = false; early = false }; Chip(skin: skin, text: Words.t("الإقامة"), on: late) { m.quiet(); late = true; early = false } }.padding(8).pane(skin, 24)
             Card(skin: skin) {
-                Cells(least: 76) { ForEach(Alert.Kind.order, id: \.rawValue) { x in Chip(skin: skin, text: Words.t(x.name), on: k == x) { m.quiet(); k = x } } }
-                Toggle(isOn: Binding(get: { s.runs(k) }, set: { v in m.change { s.runs(k, v) } })) { Text(verbatim: Words.t(k.title)).font(.headline).foregroundColor(.white) }.toggleStyle(Switch(skin: skin))
-                if s.runs(k) { ForEach(five, id: \.index) { a in
-                    let on = s.on(k, a.index)
-                    HStack(spacing: 8) {
-                        VStack(alignment: .leading, spacing: 3) { Line(Words.t(Times.names[a.index]), 16, .white, .semibold); Line(t.clock(Alert(s, k, a).at, half: true), 13, skin.soft.color) }; Spacer(minLength: 2)
-                        Steps(skin: skin, name: Words.t(k.title) + " " + Words.t(Times.names[a.index]), value: value(a.index), lit: k == .adhan && s.gap(k, a.index) != 0) { d in m.change { s.gap(k, a.index, s.gap(k, a.index) + d) } }.opacity(on ? 1 : 0.4).disabled(!on)
-                        Toggle("", isOn: Binding(get: { on }, set: { v in m.change { s.on(k, a.index, v) } })).toggleStyle(Switch(skin: skin, word: false)).accessibilityLabel(Words.t(Times.names[a.index]))
-                    }
-                } }
+                switchOf(main, late ? "وقت الإقامة بالضبط" : "وقت الأذان بالضبط")
+                switchOf(before, late ? "تذكير قبل الإقامة بشوي" : "تذكير قبل الأذان بشوي")
+                if s.runs(before) { HStack { Text(verbatim: Words.t("قبلها بكم؟")).font(.subheadline).foregroundColor(skin.soft.color); Spacer(minLength: 4); Steps(skin: skin, name: Words.t(before.title), value: gaps.count == 1 ? Words.count(gaps.first!) : Words.t("متفرقة"), lit: false) { d in m.change { for i in 0..<5 { s.gap(before, i, s.gap(before, i) + d) } } } } }
             }
-            Card(skin: skin, about: "اضغط الصوت تسمعه، واضغطه مرة ثانية يوقف.") {
-                ForEach(Sounds.Group.allCases, id: \.rawValue) { g in
-                    let l = Sounds.of(g, k)
-                    if !l.isEmpty { VStack(alignment: .leading, spacing: 9) {
-                        Text(verbatim: Words.t(g.name)).font(.subheadline.weight(.semibold)).foregroundColor(skin.soft.color)
-                        Cells(least: g == .voice ? 200 : 98) { ForEach(l) { x in Chip(skin: skin, text: (m.playing == x.id ? "■ " : "") + (x.id == Sounds.file ? s.ownName(k) ?? Words.t(x.name) : Words.t(x.name)), on: s.sound(k) == x.id) {
-                            if x.id == Sounds.file && (s.sound(k) == x.id || s.ownName(k) == nil) { m.quiet(); picking = true; return }
-                            if s.sound(k) != x.id { m.change { s.sound(k, x.id) } }
-                            m.hear(x.id, k)
-                        } } }
-                        if g == .adhan || g == .iqama { Text(verbatim: Words.t("الآيفون يشغّل نص دقيقة بالكثير. اضغط الإشعار ويكمل كامل داخل التطبيق.")).font(.footnote).foregroundColor(skin.soft.color).fixedSize(horizontal: false, vertical: true) }
-                    } }
-                }
-                Chip(skin: skin, text: Words.t("جرّب التنبيه كامل")) { Task { await m.attempt(k) } }
+            if late { Card(skin: skin) { Fold(skin: skin, title: "وقت الإقامة بعد الأذان") { rows(.iqama, minutes: true, switches: false) } } }
+            if s.runs(main) || s.runs(before) {
+                Card(skin: skin) { Fold(skin: skin, title: "الصوت", value: id == Sounds.file ? s.ownName(k) ?? "" : Words.t(Sounds.find(id).name)) { which; sounds } }
+                Card(skin: skin) { Fold(skin: skin, title: "كل صلاة لحالها") { which; rows(k, minutes: k != .iqama, switches: true) } }
+                Chip(skin: skin, text: Words.t("جرّب التنبيه كامل")) { Task { await m.attempt(k) } }.fixedSize(horizontal: false, vertical: true).pane(skin, 18)
             }
-            Card(skin: skin) {
+            if !late { Card(skin: skin) {
                 Toggle(isOn: Binding(get: { s.alarm && Alarms.can }, set: { v in
                     if !v { m.change { s.alarm = false }; return }
                     Task { if await Alarms.ask() { m.change { s.alarm = true } } else { m.objectWillChange.send(); m.say("المنبّه يحتاج إذنك من إعدادات التطبيق") } }
-                })) { Text(verbatim: Words.t("الأذان مثل المنبّه")).font(.headline).foregroundColor(.white) }.toggleStyle(Switch(skin: skin)).disabled(!Alarms.can)
-                Text(verbatim: Words.t(Alarms.can ? "يطلع حتى لو الجوال صامت، ويستمر لين توقفه" : "يحتاج نظام iOS 26 أو أحدث")).font(.subheadline).foregroundColor(skin.soft.color)
-            }
-            if let u = m.until { Card(skin: skin) {
-                Text(verbatim: Words.t("التنبيهات جاهزة إلى %s", Words.day(Times.weekday(t.day(of: u))) + " " + Times.gregorianText(t.day(of: u)))).font(.headline).foregroundColor(.white)
-                Text(verbatim: Words.t("الآيفون يحفظ عدد محدود من التنبيهات. افتح التطبيق مرة كل كم يوم وتتجدد لحالها.")).font(.subheadline).foregroundColor(skin.soft.color).fixedSize(horizontal: false, vertical: true)
+                })) { VStack(alignment: .leading, spacing: 4) { Text(verbatim: Words.t("الأذان مثل المنبّه")).font(.body.weight(.semibold)).foregroundColor(.white); Text(verbatim: Words.t(Alarms.can ? "يطلع حتى لو الجوال صامت، ويستمر لين توقفه" : "يحتاج نظام iOS 26 أو أحدث")).font(.footnote).foregroundColor(skin.soft.color).fixedSize(horizontal: false, vertical: true) } }.toggleStyle(Switch(skin: skin)).disabled(!Alarms.can)
             } }
+            if let u = m.until { let d = s.times().day(of: u)
+                VStack(alignment: .leading, spacing: 4) { Text(verbatim: Words.t("التنبيهات جاهزة إلى %s", Words.day(Times.weekday(d)) + " " + Times.gregorianText(d))).font(.footnote.weight(.semibold)).foregroundColor(.white); Text(verbatim: Words.t("الآيفون يحفظ عدد محدود من التنبيهات. افتح التطبيق مرة كل كم يوم وتتجدد لحالها.")).font(.footnote).foregroundColor(skin.soft.color).fixedSize(horizontal: false, vertical: true) }.padding(.horizontal, 8)
+            }
         }
         .fileImporter(isPresented: $picking, allowedContentTypes: [.audio]) { r in if case .success(let u) = r { m.keep(u, k) } }
         .onDisappear { if m.playing != "full" { m.quiet() } }
     }
 }
 
-// LOOK
-struct Styles: View { @ObservedObject var m: Model; let skin: Skin
-    var body: some View { Card(skin: skin, title: "الطابع") { Cells(least: 90) { ForEach(Skin.Style.allCases, id: \.rawValue) { x in Chip(skin: skin, text: Words.t(x.name), on: skin.style == x) { m.change { m.store.style = x } } } } } }
+// SETTINGS: the look first, then what is set once
+struct Colors: View { @ObservedObject var m: Model; let skin: Skin
+    var body: some View {
+        let s = m.store
+        Card(skin: skin, title: "اللون") {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 6), spacing: 10) { ForEach(Array(Skin.swatches.enumerated()), id: \.offset) { _, c in
+                let on = abs(s.hue - c.hue) < 0.6 && abs(s.strength - c.k) < 0.026
+                Button { m.change { s.color(c.hue, c.k) } } label: { Circle().fill(Skin.sample(c.hue, c.k)).frame(width: 38, height: 38).overlay(Circle().strokeBorder(.white, lineWidth: on ? 3 : 0).padding(-5)).frame(maxWidth: .infinity, minHeight: 50) }.buttonStyle(.plain).accessibilityLabel(Words.t(c.name)).accessibilityAddTraits(on ? .isSelected : [])
+            } }
+            Fold(skin: skin, title: "لون من اختيارك") {
+                Rail(name: Words.t("اللون"), colors: stride(from: 0.0, through: 360, by: 15).map { Skin.sample($0, max(0.35, s.strength)) }, at: s.hue / 360) { v in m.change { s.color(min(359, v * 360), s.strength < 0.05 ? 0.7 : s.strength) } }
+                HStack { Text(verbatim: Words.t("هادي")); Spacer(); Text(verbatim: Words.t("قوي")) }.font(.footnote).foregroundColor(skin.soft.color).environment(\.layoutDirection, .leftToRight)
+                Rail(name: Words.t("قوة اللون"), colors: stride(from: 0.0, through: 1, by: 0.1).map { Skin.sample(s.hue, $0) }, at: s.strength) { v in m.change { s.color(s.hue, v) } }
+            }
+            HStack(spacing: 8) { ForEach(Skin.Style.allCases, id: \.rawValue) { x in Chip(skin: skin, text: Words.t(x.name), on: skin.style == x) { m.change { s.style = x } } } }
+            Toggle(isOn: Binding(get: { s.black }, set: { v in m.change { s.black = v } })) { VStack(alignment: .leading, spacing: 4) { Text(verbatim: Words.t("خلفية سوداء")).font(.body.weight(.semibold)).foregroundColor(.white); Text(verbatim: Words.t("أسود كامل لشاشات AMOLED، مع أي لون تختاره")).font(.footnote).foregroundColor(skin.soft.color).fixedSize(horizontal: false, vertical: true) } }.toggleStyle(Switch(skin: skin))
+        }
+    }
 }
-struct Hues: View { @ObservedObject var m: Model; let skin: Skin
-    var body: some View { Card(skin: skin, title: "اللون") { LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 5), spacing: 12) { ForEach(Array(Skin.hues.enumerated()), id: \.offset) { i, h in
-                Button { m.change { m.store.hue = h } } label: { Circle().fill(Skin.sample(h)).frame(width: 42, height: 42).overlay(Circle().strokeBorder(.white, lineWidth: m.store.hue == h ? 3 : 0).padding(-5)).frame(maxWidth: .infinity, minHeight: 54) }.buttonStyle(.plain).accessibilityLabel(Words.t("لون %d").replacingOccurrences(of: "%d", with: "\(i + 1)")).accessibilityAddTraits(m.store.hue == h ? .isSelected : [])
-            } } } }
+struct Ornaments: View { @ObservedObject var m: Model; let skin: Skin
+    var body: some View { Card(skin: skin, title: "الزينة") { Cells(least: 92) { ForEach(0...Ornament.all.count, id: \.self) { i in
+        let on = skin.ornament == i, name = Words.t(i == 0 ? "بدون" : Ornament.all[i - 1].name)
+        Button { m.change { m.store.ornament = i } } label: { VStack(spacing: 6) {
+            ZStack { skin.back; Adorn(i: i, color: skin.accent.color.opacity(0.8), both: false, size: 88) }.frame(height: 62).clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous)).overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.white.opacity(on ? 1 : 0.16), lineWidth: on ? 3 : 1))
+            Text(verbatim: name).font(.footnote.weight(on ? .bold : .regular)).foregroundColor(on ? .white : skin.soft.color).lineLimit(1).minimumScaleFactor(0.7)
+        } }.buttonStyle(.plain).accessibilityLabel(name).accessibilityAddTraits(on ? .isSelected : [])
+    } } } }
 }
-struct Look: View {
+struct Settings: View {
+    @ObservedObject var m: Model; let skin: Skin
+    var body: some View {
+        let t = m.store.times(), day = t.day(of: Demo.now)
+        Page(skin: skin, title: Words.t("الإعدادات")) {
+            Colors(m: m, skin: skin); Ornaments(m: m, skin: skin)
+            Card(skin: skin) { Fold(skin: skin, title: "اللغة", value: Words.lang.name) { Language(m: m, skin: skin) } }
+            Card(skin: skin) { Fold(skin: skin, title: "تعديل المواقيت") {
+                Text(verbatim: Words.t("قدّم أو أخّر وقت الأذان نفسه عشان يطابق مسجدك")).font(.subheadline).foregroundColor(skin.soft.color).fixedSize(horizontal: false, vertical: true)
+                ForEach(t.of(day), id: \.index) { a in
+                    HStack {
+                        VStack(alignment: .leading, spacing: 3) { Text(verbatim: Words.t(Times.names[a.index])).font(.body.weight(.semibold)).foregroundColor(.white); Text(verbatim: t.clock(a.at, half: true)).font(.footnote).foregroundColor(skin.soft.color) }; Spacer()
+                        Steps(skin: skin, name: Words.t(Times.names[a.index]), value: signed(m.store.shift(a.index)), lit: m.store.shift(a.index) != 0) { d in m.change { m.store.shift(a.index, m.store.shift(a.index) + d) } }
+                    }
+                }
+            } }
+            Card(skin: skin) { About(m: m, skin: skin) }
+        }
+    }
+}
+
+// HOW A WIDGET GETS ON THE SCREEN: iOS lets no app put it there by itself
+struct Adding: View {
     @ObservedObject var m: Model; let skin: Skin
     private func sample<V: View>(_ w: CGFloat, _ h: CGFloat, _ name: String, _ v: V) -> some View {
-        VStack(spacing: 8) { v.frame(width: w, height: h).background(skin.back).clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous)).overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(.white.opacity(0.14))).words(); Text(verbatim: Words.t(name)).font(.footnote).foregroundColor(skin.soft.color) }.allowsHitTesting(false)
+        VStack(spacing: 8) { v.frame(width: w, height: h).background(Back(skin: skin)).clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous)).overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(.white.opacity(0.14))).words(); Text(verbatim: Words.t(name)).font(.footnote).foregroundColor(skin.soft.color) }.allowsHitTesting(false)
     }
+    private func step(_ n: Int, _ s: String) -> some View { HStack(alignment: .top, spacing: 12) { Text(verbatim: "\(n)").font(.subheadline.bold()).foregroundColor(skin.onMain.color).frame(width: 28, height: 28).background(Circle().fill(skin.main.color)); Text(verbatim: Words.t(s)).font(.body).foregroundColor(.white).fixedSize(horizontal: false, vertical: true).padding(.top, 3) } }
     var body: some View {
         let t = m.store.times(), f = Face(t: t, n: t.now(Demo.now), skin: skin, place: m.store.place)
-        Page(skin: skin, title: Words.t("الشكل"), about: [Words.t("لونك للتطبيق والودجت")]) {
-            Styles(m: m, skin: skin); Hues(m: m, skin: skin)
-            Card(skin: skin, title: "الودجت", about: "اضغط مطوّل على الشاشة الرئيسية، ثم «تعديل»، ثم «إضافة ودجت»، وابحث عن مواقيت الصلاة. ولشاشة القفل: اضغط عليها مطوّل، ثم «تخصيص».") {
-                ScrollView(.horizontal, showsIndicators: false) { HStack(alignment: .top, spacing: 14) {
-                    sample(338, 158, "كلاسيك", Classic(f: f, family: .systemMedium)); sample(158, 158, "التسبيح", ZStack(alignment: .bottomTrailing) { Tally(count: m.store.count, sure: false, skin: skin); ZeroButton(sure: false, skin: skin) }); sample(158, 158, "زهرة", Flower(f: f)); sample(338, 158, "قوس اليوم", ArcFace(f: f, family: .systemMedium)); sample(158, 158, "كلاسيك", Classic(f: f, family: .systemSmall)); sample(158, 158, "قوس اليوم", ArcFace(f: f, family: .systemSmall))
-                } }.padding(.horizontal, -20).padding(.leading, 0)
-                Text(verbatim: Words.t(Store.group == nil ? "متجرك ما ربط الودجت بالتطبيق. لتغيير المدينة أو اللون: اضغط الودجت مطوّل، ثم «تعديل الودجت»." : "الودجت يتبع مدينتك ولونك. ولو تبي ودجت لمدينة ثانية: اضغطه مطوّل، ثم «تعديل الودجت».")).font(.footnote).foregroundColor(skin.soft.color).fixedSize(horizontal: false, vertical: true)
-            }
+        Page(skin: skin, title: Words.t("أضف ودجت")) {
+            ScrollView(.horizontal, showsIndicators: false) { HStack(alignment: .top, spacing: 14) {
+                sample(338, 158, "كلاسيك", Classic(f: f, family: .systemMedium)); sample(158, 158, "التاريخ", DateFace(f: f, family: .systemSmall)); sample(158, 158, "التسبيح", ZStack(alignment: .bottomTrailing) { Tally(count: m.store.count, sure: false, skin: skin); ZeroButton(sure: false, skin: skin) }); sample(338, 158, "قوس اليوم", ArcFace(f: f, family: .systemMedium)); sample(158, 158, "زهرة", Flower(f: f)); sample(338, 158, "التاريخ", DateFace(f: f, family: .systemMedium))
+            }.padding(.horizontal, 16) }.padding(.horizontal, -16)
+            Card(skin: skin, title: "الشاشة الرئيسية") { step(1, "اضغط مطوّل على مكان فاضي في الشاشة"); step(2, "اضغط «تعديل» فوق، ثم «إضافة أداة»"); step(3, "ابحث عن «أقم»، واختر الشكل والحجم") }
+            Card(skin: skin, title: "شاشة القفل") { step(1, "اضغط مطوّل على شاشة القفل، ثم «تخصيص»"); step(2, "اضغط المكان اللي تحت الساعة، واختر «أقم»") }
+            Text(verbatim: Words.t(Link.needed && !m.store.linked && m.widgets > 0 ? "متجرك ما ربط الودجت بالتطبيق. إذا ما تغيرت مدينته لحالها: اضغطه مطوّل، ثم «تعديل الأداة»." : "الودجت يتبع مدينتك ولونك. ولو تبي واحد لمدينة ثانية: اضغطه مطوّل، ثم «تعديل الأداة».")).font(.footnote).foregroundColor(skin.soft.color).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 8)
+            Chip(skin: skin, text: Words.t("إغلاق"), on: true) { m.adding = false }
         }
     }
 }

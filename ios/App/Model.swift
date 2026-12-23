@@ -27,8 +27,18 @@ import WidgetKit
     /// After each choice. The alerts and widgets follow when the person is done tapping.
     func change(_ f: () -> Void) {
         objectWillChange.send(); f(); work?.cancel()
-        work = Task { try? await Task.sleep(nanoseconds: 500_000_000); if Task.isCancelled { return }; WidgetCenter.shared.reloadAllTimelines(); await self.plan() }
+        work = Task { try? await Task.sleep(nanoseconds: 500_000_000); if Task.isCancelled { return }; self.share(); await self.plan() }
     }
+    /// How many widgets of the app the person has put on the screens.
+    @Published var widgets = 0
+    @Published var adding = false
+    /// The widgets draw what was chosen. Where the store left them without a common group they get it over the Link, and answer when they have it.
+    func share() {
+        Link.send(store); WidgetCenter.shared.reloadAllTimelines(); count()
+        guard Link.needed else { return }
+        Task { for _ in 0..<8 { try? await Task.sleep(nanoseconds: 1_500_000_000); if Link.answered(store) { if !store.linked { objectWillChange.send(); store.linked = true }; return } } }
+    }
+    func count() { WidgetCenter.shared.getCurrentConfigurations { r in let n = (try? r.get().count) ?? 0; Task { @MainActor in if self.widgets != n { self.widgets = n } } } }
     func say(_ s: String) { word = Words.t(s); let w = word; Task { try? await Task.sleep(nanoseconds: 3_500_000_000); if self.word == w { self.word = nil } } }
 
     // ALERTS

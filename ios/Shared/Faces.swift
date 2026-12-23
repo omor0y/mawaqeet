@@ -118,6 +118,26 @@ struct Classic: View {
     }
 }
 
+// THE DATE, with the next prayer under it
+struct DateFace: View {
+    let f: Face, family: WidgetFamily
+    private var date: some View {
+        let d = f.t.day(of: f.n.now), h = Times.hijri(d)
+        return VStack(alignment: .leading, spacing: 0) {
+            Line(Words.day(Times.weekday(d)), 14, f.accent, .semibold).widgetAccentable()
+            Line("\(h.day) " + Words.hijri(h.month), 24, .white, .bold).padding(.top, 2)
+            Line(Times.gregorianText(d), 12, f.soft).padding(.top, 2)
+            Spacer(minLength: 6)
+            VStack(alignment: .leading, spacing: 1) {
+                HStack { Line(f.n.next.name, 14, .white, .semibold); Spacer(minLength: 4); Line(f.t.clock(f.n.next.at), 14, .white, .bold) }
+                Left(f: f, size: 19, color: f.accent)
+            }.padding(.horizontal, 10).padding(.vertical, 7).background(RoundedRectangle(cornerRadius: 13, style: .continuous).fill(f.second))
+            Line(f.place, 11, f.soft).padding(.top, 6)
+        }
+    }
+    var body: some View { if family == .systemSmall { date.padding(14) } else { HStack(spacing: 14) { date.frame(maxWidth: .infinity); Rows(f: f).frame(width: 140) }.padding(14) } }
+}
+
 // THE DAY AS AN ARC: the sun goes from Fajr to Isha
 struct Arc: View {
     let f: Face
@@ -190,7 +210,36 @@ struct ZeroButton: View {
     }
 }
 
+// NO CITY YET: no times, as those of another city would be wrong
+struct Placeless: View {
+    let family: WidgetFamily, skin: Skin
+    var body: some View {
+        switch family {
+        case .accessoryInline, .accessoryCircular, .accessoryRectangular: Text(verbatim: Words.t("اختر مدينتك")).font(.system(size: 14, weight: .semibold)).multilineTextAlignment(.center).minimumScaleFactor(0.6)
+        default: VStack(spacing: 7) { Image(systemName: "location.circle.fill").font(.system(size: 30)).foregroundColor(skin.accent.color); Text(verbatim: Words.t("اختر مدينتك")).font(.system(size: 16, weight: .bold)).foregroundColor(.white); Text(verbatim: Words.t("افتح التطبيق وحدد مدينتك، أو اضغط هنا مطوّل ثم «تعديل الأداة»")).font(.system(size: 12)).foregroundColor(skin.soft.color).multilineTextAlignment(.center).minimumScaleFactor(0.7) }.padding(12)
+        }
+    }
+}
+
 // LOCK SCREEN
+/// The prayer that was, the next one, and the one after it.
+struct LockThree: View {
+    let f: Face
+    var body: some View {
+        let d = f.t.day(of: f.n.now), l = (-1...2).flatMap { f.t.of(d + $0) }, k = max(1, l.firstIndex(of: f.n.next) ?? 1)
+        VStack(spacing: 1) { ForEach(l[(k - 1)...min(l.count - 1, k + 1)].map { $0 }, id: \.at) { a in
+            let next = a == f.n.next
+            HStack(spacing: 6) { Image(systemName: next ? "circle.fill" : "circle").font(.system(size: 8)); Line(a.name, 15, .white, next ? .bold : .regular); Spacer(minLength: 4); Line(f.t.clock(a.at), 15, .white, next ? .bold : .regular) }.opacity(next ? 1 : 0.65).widgetAccentable(next)
+        } }
+    }
+}
+struct LockDate: View {
+    let f: Face
+    var body: some View {
+        let d = f.t.day(of: f.n.now)
+        VStack(alignment: .leading, spacing: 1) { Line(Times.hijriText(d), 15, .white, .semibold).widgetAccentable(); Line(f.n.next.name + "  " + f.t.clock(f.n.next.at, half: true), 15, .white.opacity(0.85)); Left(f: f, size: 19, color: .white) }.frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
 struct Lock: View {
     let f: Face, family: WidgetFamily
     var body: some View {

@@ -1,3 +1,3 @@
-CFBundleDisplayName = "नमाज़ का समय";
+CFBundleDisplayName = "अक़िम";
 NSLocationWhenInUseUsageDescription = "नमाज़ के समय और जगह के नाम के लिए आपकी लोकेशन लेता है। यह सिर्फ़ आपके फ़ोन में रहती है।";
 NSAlarmKitUsageDescription = "ताकि अज़ान वक़्त पर बजे, चाहे फ़ोन ख़ामोश हो।";

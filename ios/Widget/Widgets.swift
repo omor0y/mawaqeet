@@ -6,25 +6,26 @@ import ActivityKit
 import AlarmKit
 #endif
 
-struct Entry: TimelineEntry { let date: Date; var city: Int?; var hue: Double? }
+struct Entry: TimelineEntry { let date: Date; var city: Int?, color: Int?, sample = false }
 
-/// A picture for now and for each adhan to come, and for the sun on its arc one every twenty minutes. The numbers run by themselves.
-func entries(_ city: Int?, _ hue: Double?, sun: Bool, _ now: Date = Date()) -> [Entry] {
-    let t = Store.shared.times(city: city), end = now.addingTimeInterval(sun ? 14 * 3600 : 40 * 3600)
+/// A picture for now, for each adhan to come and for each new day, and for the sun on its arc one every twenty minutes. The numbers run by themselves.
+func entries(_ city: Int?, _ color: Int?, sun: Bool, _ now: Date = Date()) -> [Entry] {
+    let t = Store.shared.times(city: city), end = now.addingTimeInterval(sun ? 14 * 3600 : 40 * 3600), today = t.day(of: now)
     var d = sun ? stride(from: now, to: end, by: 1200).map { $0 } : [now]
-    let today = t.day(of: now); d += (0...2).flatMap { t.of(today + $0) }.map { $0.at.addingTimeInterval(1) }.filter { $0 > now && $0 < end }
-    return d.sorted().map { Entry(date: $0, city: city, hue: hue) }
+    d += ((0...2).flatMap { t.of(today + $0) }.map { $0.at.addingTimeInterval(1) } + (1...2).map { Date(timeIntervalSince1970: Double(today + $0) * 86400 - Double(t.zone.secondsFromGMT(for: now)) + 1) }).filter { $0 > now && $0 < end }
+    return d.sorted().map { Entry(date: $0, city: city, color: color) }
 }
 func face(_ e: Entry, flat: Bool) -> Face {
-    let s = Store.shared; Words.lang = s.lang; let t = s.times(city: e.city)
-    return Face(t: t, n: t.now(e.date), skin: Skin(style: s.style, hue: e.hue ?? s.hue), place: s.name(e.city ?? s.city), flat: flat)
+    let s = Store.shared, city = e.city ?? (e.sample && !s.placed ? 1 : nil), c = e.color.map { Skin.swatches[$0] }
+    Words.lang = s.lang; let t = s.times(city: city)
+    return Face(t: t, n: t.now(e.date), skin: Skin(style: s.style, hue: c?.hue ?? s.hue, k: c?.k ?? s.strength, black: s.black, ornament: s.ornament), place: s.name(city ?? s.city), flat: flat)
 }
 
 struct Plain: TimelineProvider {
     let sun: Bool
-    func placeholder(in c: Context) -> Entry { Entry(date: Date()) }
-    func getSnapshot(in c: Context, completion: @escaping (Entry) -> Void) { completion(Entry(date: Date())) }
-    func getTimeline(in c: Context, completion: @escaping (Timeline<Entry>) -> Void) { completion(Timeline(entries: entries(nil, nil, sun: sun), policy: .atEnd)) }
+    func placeholder(in c: Context) -> Entry { Entry(date: Date(), sample: true) }
+    func getSnapshot(in c: Context, completion: @escaping (Entry) -> Void) { Link.take(.shared); completion(Entry(date: Date(), sample: c.isPreview)) }
+    func getTimeline(in c: Context, completion: @escaping (Timeline<Entry>) -> Void) { Link.take(.shared); completion(Timeline(entries: entries(nil, nil, sun: sun), policy: .atEnd)) }
 }
 
 // THE WIDGET'S OWN CHOICES, for iOS 17 and later: hold the widget, then "Edit Widget"
@@ -45,11 +46,10 @@ struct ColorChoice: AppEntity {
     static var typeDisplayRepresentation: TypeDisplayRepresentation = "Color"
     static var defaultQuery = ColorQuery()
     let id: Int
-    static let names = ["بنفسجي", "وردي", "أزرق", "سماوي", "تركوازي", "أخضر", "ذهبي", "برتقالي", "أحمر", "فضي"]
-    var displayRepresentation: DisplayRepresentation { _ = Store.shared; return DisplayRepresentation(title: "\(Words.t(id < 0 ? "مثل التطبيق" : ColorChoice.names[id]))") }
+    var displayRepresentation: DisplayRepresentation { _ = Store.shared; return DisplayRepresentation(title: "\(Words.t(id < 0 ? "مثل التطبيق" : Skin.swatches[id].name))") }
     struct ColorQuery: EntityQuery {
         func entities(for ids: [Int]) async throws -> [ColorChoice] { ids.map(ColorChoice.init) }
-        func suggestedEntities() async throws -> [ColorChoice] { (-1..<Skin.hues.count).map(ColorChoice.init) }
+        func suggestedEntities() async throws -> [ColorChoice] { (-1..<Skin.swatches.count).map(ColorChoice.init) }
         func defaultResult() async -> ColorChoice? { ColorChoice(id: -1) }
     }
 }
@@ -62,10 +62,10 @@ struct Choices: WidgetConfigurationIntent {
 @available(iOS 17.0, *)
 struct Chosen: AppIntentTimelineProvider {
     let sun: Bool
-    private func own(_ c: Choices) -> (Int?, Double?) { (c.city.flatMap { $0.id < 0 ? nil : $0.id }, c.color.flatMap { $0.id < 0 ? nil : Skin.hues[$0.id] }) }
-    func placeholder(in c: Context) -> Entry { Entry(date: Date()) }
-    func snapshot(for c: Choices, in x: Context) async -> Entry { let o = own(c); return Entry(date: Date(), city: o.0, hue: o.1) }
-    func timeline(for c: Choices, in x: Context) async -> Timeline<Entry> { let o = own(c); return Timeline(entries: entries(o.0, o.1, sun: sun), policy: .atEnd) }
+    private func own(_ c: Choices) -> (Int?, Int?) { (c.city.flatMap { Store.cities.indices.contains($0.id) ? $0.id : nil }, c.color.flatMap { Skin.swatches.indices.contains($0.id) ? $0.id : nil }) }
+    func placeholder(in c: Context) -> Entry { Entry(date: Date(), sample: true) }
+    func snapshot(for c: Choices, in x: Context) async -> Entry { Link.take(.shared); let o = own(c); return Entry(date: Date(), city: o.0, color: o.1, sample: x.isPreview) }
+    func timeline(for c: Choices, in x: Context) async -> Timeline<Entry> { Link.take(.shared); let o = own(c); return Timeline(entries: entries(o.0, o.1, sun: sun), policy: .atEnd) }
 }
 
 struct FaceView: View {
@@ -74,12 +74,15 @@ struct FaceView: View {
     let kind: String, e: Entry
     var body: some View {
         let f = face(e, flat: mode != .fullColor)
-        Group { switch kind {
+        Group { if e.city == nil && !e.sample && !Store.shared.placed { Placeless(family: family, skin: f.skin) } else { switch kind {
             case "arc": ArcFace(f: f, family: family)
             case "flower": Flower(f: f)
+            case "date": DateFace(f: f, family: family)
             case "lock": Lock(f: f, family: family)
+            case "lock3": LockThree(f: f)
+            case "lockdate": LockDate(f: f)
             default: Classic(f: f, family: family)
-        } }.frame(maxWidth: .infinity, maxHeight: .infinity).words().ground(f.skin.back).widgetURL(URL(string: "mawaqeet://today"))
+        } } }.frame(maxWidth: .infinity, maxHeight: .infinity).words().ground(Back(skin: f.skin)).widgetURL(URL(string: "mawaqeet://today"))
     }
 }
 func make(_ kind: String, _ name: String, _ about: String, _ sizes: [WidgetFamily]) -> some WidgetConfiguration {
@@ -93,8 +96,12 @@ func make(_ kind: String, _ name: String, _ about: String, _ sizes: [WidgetFamil
 
 struct ClassicWidget: Widget { var body: some WidgetConfiguration { make("classic", "كلاسيك", "العدادات والصلوات الخمس", [.systemSmall, .systemMedium, .systemLarge]) } }
 struct ArcWidget: Widget { var body: some WidgetConfiguration { make("arc", "قوس اليوم", "الشمس على طريق اليوم", [.systemSmall, .systemMedium, .systemLarge]) } }
+struct DateWidget: Widget { var body: some WidgetConfiguration { make("date", "التاريخ", "الهجري والميلادي مع الصلاة الجاية", [.systemSmall, .systemMedium]) } }
 struct FlowerWidget: Widget { var body: some WidgetConfiguration { make("flower", "زهرة", "شكل متموج وسطه العداد", [.systemSmall]) } }
 struct LockWidget: Widget { var body: some WidgetConfiguration { make("lock", "شاشة القفل", "الصلاة الجاية وكم باقي عليها", [.accessoryRectangular, .accessoryCircular, .accessoryInline]) } }
+
+struct LockThreeWidget: Widget { var body: some WidgetConfiguration { make("lock3", "ثلاث صلوات", "اللي راحت والجاية واللي بعدها", [.accessoryRectangular]) } }
+struct LockDateWidget: Widget { var body: some WidgetConfiguration { make("lockdate", "التاريخ والصلاة", "الهجري مع الصلاة الجاية", [.accessoryRectangular]) } }
 
 // TASBIH: the whole widget counts, and the small button in the corner starts again
 @available(iOS 17.0, *) struct Count: AppIntent {
@@ -109,7 +116,7 @@ struct LockWidget: Widget { var body: some WidgetConfiguration { make("lock", "�
 }
 struct Beads: TimelineEntry { let date: Date, count: Int, sure: Bool }
 @available(iOS 17.0, *) struct BeadsProvider: TimelineProvider {
-    private var now: Beads { let s = Store.shared; return Beads(date: Date(), count: s.count, sure: s.sure(Date())) }
+    private var now: Beads { let s = Store.shared; Link.take(s); return Beads(date: Date(), count: s.count, sure: s.sure(Date())) }
     func placeholder(in c: Context) -> Beads { Beads(date: Date(), count: 33, sure: false) }
     func getSnapshot(in c: Context, completion: @escaping (Beads) -> Void) { completion(c.isPreview ? placeholder(in: c) : now) }
     func getTimeline(in c: Context, completion: @escaping (Timeline<Beads>) -> Void) {
@@ -125,7 +132,7 @@ struct Beads: TimelineEntry { let date: Date, count: Int, sure: Bool }
         ZStack(alignment: .bottomTrailing) {
             Button(intent: Count()) { Tally(count: e.count, sure: e.sure, skin: skin, flat: flat).contentShape(Rectangle()) }.buttonStyle(.plain)
             Button(intent: Zero()) { ZeroButton(sure: e.sure, skin: skin, flat: flat) }.buttonStyle(.plain).accessibilityLabel(Words.t(e.sure ? "اضغط مرة ثانية" : "تصفير العدد"))
-        }.words().ground(skin.back)
+        }.words().ground(Back(skin: skin))
     }
 }
 @available(iOS 17.0, *) struct TasbihWidget: Widget {
@@ -156,7 +163,7 @@ struct Beads: TimelineEntry { let date: Date, count: Int, sure: Bool }
 
 @main struct Widgets: WidgetBundle {
     var body: some Widget {
-        ClassicWidget(); ArcWidget(); FlowerWidget(); LockWidget()
+        ClassicWidget(); DateWidget(); ArcWidget(); FlowerWidget(); LockWidget(); LockThreeWidget(); LockDateWidget()
         if #available(iOSApplicationExtension 17.0, *) { TasbihWidget() }
         #if canImport(AlarmKit)
         if #available(iOSApplicationExtension 26.0, *) { RingingWidget() }

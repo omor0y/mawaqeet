@@ -23,28 +23,28 @@ final class Pictures: XCTestCase {
         // The adhan as an alarm
         find(a.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'الأذان مثل المنبّه' AND value != nil")).firstMatch, a).tap(); sleep(2); shot("alarm_question")
         let allow = home.alerts.buttons.element(boundBy: 1); if allow.waitForExistence(timeout: 5) { allow.tap() }; sleep(2); shot("alarm_on")
-        find(a.buttons["نغمة الآيفون"], a, down: true).tap(); sleep(3)   // the phone's own sound: a simulator's Home Screen falls over when an alarm plays a sound of the app
-        find(a.buttons["جرّب التنبيه كامل"], a, down: true).tap(); XCUIDevice.shared.press(.home)
+        find(a.buttons.matching(NSPredicate(format: "label BEGINSWITH 'الصوت'")).firstMatch, a, down: true).tap(); sleep(1); shot("sounds"); find(a.buttons["نغمة الآيفون"], a).tap(); sleep(3)   // the phone's own sound: a simulator's Home Screen falls over when an alarm plays a sound of the app
+        find(a.buttons["جرّب التنبيه كامل"], a).tap(); XCUIDevice.shared.press(.home)
         for i in 0..<14 { sleep(2); shot("alarm_rings_\(i)") }   // pictures only: to ask the Home Screen for its buttons during an alarm may bring it down
         // Nothing changes at a new opening: no alarm is set again
         for _ in 0..<3 { a.activate(); sleep(3); XCUIDevice.shared.press(.home); sleep(1) }
     }
-    func test4More() { for (n, more) in [("news", ["-news", "1", "-lang", "0"]), ("off1", ["-off", "1", "-lang", "1"]), ("off2", ["-off", "2", "-lang", "0"]), ("step1", ["-first", "1", "-lang", "1"]), ("step2", ["-first", "2", "-lang", "3"])] { _ = start(["-demo"] + more); sleep(3); shot(n) } }
+    func test4More() { for (n, more) in [("news", ["-news", "1", "-lang", "0"]), ("off1", ["-off", "1", "-lang", "1"]), ("off2", ["-off", "2", "-lang", "0"]), ("step1", ["-first", "1", "-lang", "1"]), ("step2", ["-first", "2", "-lang", "3"]), ("step3", ["-first", "3", "-lang", "0"]), ("adding_ar", ["-adding", "1", "-lang", "0"]), ("adding_en", ["-adding", "1", "-lang", "1", "-orn", "4"])] { _ = start(["-demo"] + more); sleep(3); shot(n) } }
     private func find(_ e: XCUIElement, _ a: XCUIApplication, down: Bool = false) -> XCUIElement {
         for i in 0..<14 where !e.exists || !e.isHittable || e.frame.maxY > a.frame.maxY - 100 || e.frame.minY < 90 { (i < 7) == down ? a.swipeDown(velocity: .slow) : a.swipeUp(velocity: .slow) }
         return e
     }
     /// The real widget on the Home Screen, added as a person does.
     func test3Widget() {
-        _ = start(["-demo", "-lang", "1", "-hue", "290"]); sleep(12)   // the gallery knows only widgets of apps that were opened
+        _ = start(["-demo", "-lang", "1", "-city", "4", "-hue", "168", "-k", "0.9", "-orn", "4"]); sleep(12)   // the gallery knows only widgets of apps that were opened
         XCUIDevice.shared.press(.home); sleep(1); XCUIDevice.shared.press(.home); sleep(1)
         home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.72)).press(forDuration: 2.5); sleep(1); shot("widget_1")
         let edit = home.buttons["Edit"]; if edit.waitForExistence(timeout: 5) { edit.tap(); sleep(1) }
         let add = home.buttons["Add Widget"]; if add.waitForExistence(timeout: 5) { add.tap(); sleep(3) }; shot("widget_2")
-        let look = home.searchFields.firstMatch, apps = home.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Prayer Times'"))
-        if look.waitForExistence(timeout: 8) { look.tap(); for _ in 0..<6 { look.typeText("Prayer"); sleep(5); if !home.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'No Results'")).firstMatch.exists { break }; look.buttons.firstMatch.tap(); sleep(8) }; shot("widget_3") }
+        let look = home.searchFields.firstMatch, apps = home.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Aqim'"))
+        if look.waitForExistence(timeout: 8) { look.tap(); for _ in 0..<6 { look.typeText("Aqim"); sleep(5); if !home.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'No Results'")).firstMatch.exists { break }; look.buttons.firstMatch.tap(); sleep(8) }; shot("widget_3") }
         tree("widget_3"); for i in 0..<apps.count where apps.element(boundBy: i).isHittable { apps.element(boundBy: i).tap(); break }; sleep(3); shot("widget_4"); tree("widget_4")
-        for i in 0..<12 { sleep(7); shot("gallery_\(i)"); if home.staticTexts["Tasbih"].exists && home.staticTexts["Tasbih"].isHittable { break }; home.swipeLeft() }; shot("widget_5")
+        for i in 0..<14 { sleep(7); shot("gallery_\(i)"); if home.staticTexts["Tasbih"].exists && home.staticTexts["Tasbih"].isHittable { break }; home.swipeLeft() }; shot("widget_5")
         let put = home.buttons.matching(NSPredicate(format: "label CONTAINS 'Add Widget'")).firstMatch; if put.waitForExistence(timeout: 5) { put.tap(); sleep(3) }
         let done = home.buttons["Done"]; if done.waitForExistence(timeout: 5) { done.tap(); sleep(3) }; shot("widget_6"); tree("widget_6")
         // It counts, and starts again only at the second press
@@ -56,7 +56,10 @@ final class Pictures: XCTestCase {
         press(z.midX, z.midY); usleep(1_200_000); press(z.midX, z.midY); sleep(2); shot("tasbih_zero"); XCTAssertTrue(count(0), "two presses start again")
     }
     func test2Pages() {
-        for (n, more, system) in [("ar", ["-lang", "0"], "ar"), ("en", ["-lang", "1", "-hue", "155"], "en"), ("ur", ["-lang", "2", "-style", "1", "-hue", "255"], "en"), ("hi", ["-lang", "3", "-style", "2", "-hue", "25"], "en"), ("fil", ["-lang", "4", "-hue", "-1"], "en"), ("arsys", ["-lang", "1"], "ar")] {
+        // The folds, opened
+        let f = start(["-demo", "-tab", "1", "-lang", "0", "-orn", "4"], "ar"); sleep(2); for (n, w) in [("each", "كل صلاة لحالها"), ("sound", "الصوت")] { let b = f.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", w)).firstMatch; find(b, f).tap(); sleep(1); shot("fold_" + n) }
+        f.buttons["الإقامة"].firstMatch.tap(); sleep(1); f.swipeDown(); shot("late"); let g = start(["-demo", "-tab", "2", "-lang", "0", "-orn", "7"], "ar"); sleep(2); find(g.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "لون من اختيارك")).firstMatch, g).tap(); sleep(1); shot("fold_color")
+        for (n, more, system) in [("ar", ["-lang", "0"], "ar"), ("en", ["-lang", "1", "-hue", "150", "-k", "1", "-orn", "3"], "en"), ("ur", ["-lang", "2", "-black", "1", "-hue", "90", "-k", "1", "-orn", "5"], "en"), ("hi", ["-lang", "3", "-style", "2", "-hue", "26", "-k", "1", "-orn", "8"], "en"), ("fil", ["-lang", "4", "-style", "2", "-black", "1", "-hue", "300", "-k", "1", "-orn", "6"], "en"), ("arsys", ["-lang", "1", "-k", "0", "-orn", "0"], "ar")] {
             for tab in 0..<3 where tab < 1 || !["fil", "arsys"].contains(n) {
                 let a = start(["-demo", "-tab", "\(tab)"] + more, system); sleep(2); shot("\(n)_\(tab)_a"); a.swipeUp(); sleep(1); shot("\(n)_\(tab)_b"); a.swipeUp(); sleep(1); shot("\(n)_\(tab)_c")
             }

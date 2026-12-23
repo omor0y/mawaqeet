@@ -56,9 +56,7 @@
 ما قدرت أقرأ الملف، جرّب ملف ثاني | The file could not be read. Try another | فائل پڑھی نہیں جا سکی، دوسری آزمائیں | फ़ाइल पढ़ी नहीं जा सकी, दूसरी आज़माएँ | Hindi mabasa ang file. Subukan ang iba
 اليوم | Today | آج | आज | Ngayon
 الودجت | Widgets | ویجیٹ | विजेट | Widgets
-الشكل | Look | انداز | रूप | Itsura
 التنبيهات | Alerts | اطلاعات | सूचनाएँ | Alerto
-قبل الأذان والإقامة، وعندهم | Before and at the adhan and the iqamah | اذان اور اقامت سے پہلے اور ان کے وقت | अज़ान और इक़ामत से पहले और उनके वक़्त | Bago at sa mismong adhan at iqamah
 المدينة | City | شہر | शहर | Lungsod
 إغلاق | Close | بند کریں | बंद करें | Isara
 تغيير | Change | تبدیل کریں | बदलें | Palitan
@@ -76,12 +74,9 @@
 العدادات والصلوات الخمس | Countdowns and the five prayers | کاؤنٹ ڈاؤن اور پانچ نمازیں | काउंटडाउन और पाँच नमाज़ें | Countdown at limang dasal
 شكل متموج وسطه العداد | A wavy shape around the countdown | لہر دار شکل میں کاؤنٹ ڈاؤن | लहरदार आकार में काउंटडाउन | Maalong hugis na may countdown
 الشمس على طريق اليوم | The sun on its way through the day | دن کے راستے پر سورج | दिन के रास्ते पर सूरज | Ang araw sa landas nito
-الطابع | Style | انداز | अंदाज़ | Istilo
 زجاجي | Glass | شیشہ | काँच | Salamin
-أسود OLED | OLED | OLED | OLED | OLED
 ملوّن | Colored | رنگین | रंगीन | Makulay
 اللون | Color | رنگ | रंग | Kulay
-لون %d | Color %d | رنگ %d | रंग %d | Kulay %d
 فضي | Silver | چاندی | चाँदी | Pilak
 مواقيت الصلاة | Prayer Times | اوقاتِ نماز | नमाज़ का समय | Oras ng Dasal
 ابدأ | Start | شروع کریں | शुरू करें | Magsimula
@@ -127,7 +122,6 @@
 وردي | Pink | گلابی | गुलाबी | Rosas
 أزرق | Blue | نیلا | नीला | Asul
 سماوي | Sky blue | آسمانی | आसमानी | Asul-langit
-تركوازي | Turquoise | فیروزی | फ़िरोज़ी | Turkesa
 أخضر | Green | سبز | हरा | Berde
 ذهبي | Gold | سنہرا | सुनहरा | Ginto
 برتقالي | Orange | نارنجی | नारंगी | Kahel
@@ -150,9 +144,6 @@
 التنبيهات جاهزة إلى %s | Alerts are ready until %s | اطلاعات %s تک تیار ہیں | सूचनाएँ %s तक तैयार हैं | Handa ang mga alerto hanggang %s
 الآيفون يحفظ عدد محدود من التنبيهات. افتح التطبيق مرة كل كم يوم وتتجدد لحالها. | An iPhone keeps a limited number of alerts. Open the app every few days and they renew by themselves. | آئی فون محدود اطلاعات رکھتا ہے۔ ہر چند دن بعد ایپ کھولیں، یہ خود تازہ ہو جائیں گی۔ | आईफ़ोन सीमित सूचनाएँ रखता है। हर कुछ दिन में ऐप खोलें, वे अपने आप नई हो जाएँगी। | Limitado ang alertong natatandaan ng iPhone. Buksan ang app kada ilang araw at kusang mare-renew.
 لونك للتطبيق والودجت | Your color, for the app and the widgets | آپ کا رنگ، ایپ اور ویجیٹ کے لیے | आपका रंग, ऐप और विजेट के लिए | Kulay mo para sa app at widget
-اضغط مطوّل على الشاشة الرئيسية، ثم «تعديل»، ثم «إضافة ودجت»، وابحث عن مواقيت الصلاة. ولشاشة القفل: اضغط عليها مطوّل، ثم «تخصيص». | Hold the Home Screen, tap Edit, then Add Widget, and look for Prayer Times. For the Lock Screen, hold it, then tap Customize. | ہوم اسکرین کو دیر تک دبائیں، Edit، پھر Add Widget، اور اوقاتِ نماز تلاش کریں۔ لاک اسکرین کے لیے اسے دیر تک دبائیں، پھر Customize۔ | होम स्क्रीन को देर तक दबाएँ, Edit, फिर Add Widget, और नमाज़ का समय खोजें। लॉक स्क्रीन के लिए उसे देर तक दबाएँ, फिर Customize। | Pindutin nang matagal ang Home Screen, Edit, Add Widget, at hanapin ang Oras ng Dasal. Sa Lock Screen, pindutin nang matagal, tapos Customize.
-متجرك ما ربط الودجت بالتطبيق. لتغيير المدينة أو اللون: اضغط الودجت مطوّل، ثم «تعديل الودجت». | Your store did not link the widget to the app. To change its city or color, hold the widget, then tap Edit Widget. | آپ کے اسٹور نے ویجیٹ کو ایپ سے نہیں جوڑا۔ شہر یا رنگ بدلنے کے لیے ویجیٹ کو دیر تک دبائیں، پھر Edit Widget۔ | आपके स्टोर ने विजेट को ऐप से नहीं जोड़ा। शहर या रंग बदलने के लिए विजेट को देर तक दबाएँ, फिर Edit Widget। | Hindi ikinonekta ng store mo ang widget sa app. Para baguhin ang lungsod o kulay, pindutin nang matagal ang widget, tapos Edit Widget.
-الودجت يتبع مدينتك ولونك. ولو تبي ودجت لمدينة ثانية: اضغطه مطوّل، ثم «تعديل الودجت». | The widget follows your city and color. For another city, hold it, then tap Edit Widget. | ویجیٹ آپ کے شہر اور رنگ کے مطابق چلتا ہے۔ دوسرے شہر کے لیے اسے دیر تک دبائیں، پھر Edit Widget۔ | विजेट आपके शहर और रंग के साथ चलता है। दूसरे शहर के लिए उसे देर तक दबाएँ, फिर Edit Widget। | Sumusunod ang widget sa lungsod at kulay mo. Para sa ibang lungsod, pindutin nang matagal, tapos Edit Widget.
 يحدد مكانك عشان يحسب المواقيت ويعرف اسمه. ما ينحفظ إلا في جوالك. | Finds your place, to work out the prayer times and its name. It is kept only on your iPhone. | نماز کے اوقات اور جگہ کے نام کے لیے آپ کا مقام معلوم کرتا ہے۔ یہ صرف آپ کے فون میں محفوظ رہتا ہے۔ | नमाज़ के समय और जगह के नाम के लिए आपकी लोकेशन लेता है। यह सिर्फ़ आपके फ़ोन में रहती है। | Hinahanap ang lokasyon mo para sa oras ng dasal at pangalan ng lugar. Sa iPhone mo lang ito nakatago.
 عشان يطلع الأذان بوقته حتى لو الجوال صامت. | So that the adhan sounds on time, even when your iPhone is silent. | تاکہ اذان وقت پر بجے، چاہے فون خاموش ہو۔ | ताकि अज़ान वक़्त पर बजे, चाहे फ़ोन ख़ामोश हो। | Para tumunog ang adhan sa oras, kahit naka-silent ang iPhone.
 قبل %s | %s before | %s پہلے | %s पहले | %s bago
@@ -171,7 +162,6 @@
 كل التطبيق والتنبيهات تصير بلغتك | The app and its alerts will speak it | ایپ اور اطلاعات اسی زبان میں ہوں گی | ऐप और सूचनाएँ इसी भाषा में होंगी | Ito ang magiging wika ng app at mga alerto
 عشان نحسب المواقيت لمكانك | So that the times are right for your place | تاکہ اوقات آپ کی جگہ کے مطابق ہوں | ताकि समय आपकी जगह के मुताबिक़ हों | Para tama ang oras sa lugar mo
 تقدر تغيّرها أو توقفها أي وقت | You can change or stop them at any time | آپ کبھی بھی بدل یا بند کر سکتے ہیں | आप कभी भी बदल या बंद कर सकते हैं | Puwede mong baguhin o itigil anumang oras
-اللون والطابع للتطبيق والودجت | Color and style, for the app and the widgets | رنگ اور انداز، ایپ اور ویجیٹ کے لیے | रंग और अंदाज़, ऐप और विजेट के लिए | Kulay at istilo para sa app at widget
 اختر مدينتك أول، أو استخدم موقعك | First choose your city, or use your location | پہلے اپنا شہر چنیں، یا مقام استعمال کریں | पहले अपना शहर चुनें, या लोकेशन लें | Pumili muna ng lungsod, o gamitin ang lokasyon mo
 قبله بعشر دقائق | Ten minutes before | دس منٹ پہلے | दस मिनट पहले | Sampung minuto bago
 وقت الأذان بالضبط | Right at the adhan | عین اذان کے وقت | ठीक अज़ान के वक़्त | Sa mismong adhan
@@ -193,3 +183,62 @@
 لا تذكرني | Do not remind me | مجھے یاد نہ دلائیں | मुझे याद न दिलाएँ | Huwag nang ipaalala
 تبي التطبيق يذكرك بالصلاة؟ | Shall the app remind you of prayers? | کیا ایپ آپ کو نماز یاد دلائے؟ | क्या ऐप आपको नमाज़ याद दिलाए? | Gusto mo bang ipaalala ng app ang dasal?
 ينبهك قبل الأذان ووقته وقبل الإقامة، وهذي أهم فايدة فيه. | It alerts you before the adhan, at the adhan, and before the iqamah. That is what it is for. | یہ اذان سے پہلے، اذان کے وقت اور اقامت سے پہلے اطلاع دیتی ہے، اور یہی اس کا اصل فائدہ ہے۔ | यह अज़ान से पहले, अज़ान के वक़्त और इक़ामत से पहले बताता है, यही इसका असली काम है। | Nag-aalerto ito bago ang adhan, sa adhan, at bago ang iqamah. Iyon ang silbi nito.
+أقم | Aqim | اقم | अक़िम | Aqim
+الإعدادات | Settings | ترتیبات | सेटिंग | Settings
+أضف ودجت | Add widget | وجیٹ لگائیں | विजेट जोड़ें | Magdagdag ng widget
+المواقيت والعداد على شاشتك | Times and countdown on your screen | اوقات اور گنتی آپ کی اسکرین پر | वक़्त और गिनती आपकी स्क्रीन पर | Oras at countdown sa iyong screen
+الشاشة الرئيسية | Home Screen | ہوم اسکرین | होम स्क्रीन | Home Screen
+اضغط مطوّل على مكان فاضي في الشاشة | Hold an empty spot on the screen | اسکرین کی خالی جگہ دبا کر رکھیں | स्क्रीन की ख़ाली जगह दबाकर रखें | Pindutin nang matagal ang bakanteng bahagi ng screen
+اضغط «تعديل» فوق، ثم «إضافة أداة» | Tap Edit at the top, then Add Widget | اوپر «ترمیم» دبائیں، پھر «وجیٹ شامل کریں» | ऊपर «संपादित करें», फिर «विजेट जोड़ें» दबाएँ | I-tap ang Edit sa itaas, saka Add Widget
+ابحث عن «أقم»، واختر الشكل والحجم | Search for Aqim, then pick a design and size | «اقم» تلاش کریں، پھر شکل اور سائز چنیں | «अक़िम» खोजें, फिर डिज़ाइन और आकार चुनें | Hanapin ang Aqim, saka pumili ng disenyo at laki
+اضغط مطوّل على شاشة القفل، ثم «تخصيص» | Hold the Lock Screen, then tap Customize | لاک اسکرین دبا کر رکھیں، پھر «حسبِ منشا» دبائیں | लॉक स्क्रीन दबाकर रखें, फिर «कस्टमाइज़ करें» | Pindutin nang matagal ang Lock Screen, saka Customize
+اضغط المكان اللي تحت الساعة، واختر «أقم» | Tap the area under the clock and pick Aqim | گھڑی کے نیچے والی جگہ دبائیں اور «اقم» چنیں | घड़ी के नीचे की जगह दबाएँ और «अक़िम» चुनें | I-tap ang ilalim ng orasan at piliin ang Aqim
+متجرك ما ربط الودجت بالتطبيق. إذا ما تغيرت مدينته لحالها: اضغطه مطوّل، ثم «تعديل الأداة». | Your store did not link the widget to the app. If its city does not change by itself, hold it, then tap Edit Widget. | آپ کے اسٹور نے وجیٹ کو ایپ سے نہیں جوڑا۔ شہر خود نہ بدلے تو اسے دبا کر رکھیں، پھر «وجیٹ میں ترمیم» دبائیں۔ | आपके स्टोर ने विजेट को ऐप से नहीं जोड़ा। शहर ख़ुद न बदले तो उसे दबाकर रखें, फिर «विजेट संपादित करें»। | Hindi ikinabit ng store ang widget sa app. Kung hindi kusang magbago ang lungsod, pindutin ito nang matagal, saka Edit Widget.
+الودجت يتبع مدينتك ولونك. ولو تبي واحد لمدينة ثانية: اضغطه مطوّل، ثم «تعديل الأداة». | The widget follows your city and color. For another city, hold it, then tap Edit Widget. | وجیٹ آپ کے شہر اور رنگ کے مطابق رہتا ہے۔ دوسرے شہر کے لیے اسے دبا کر رکھیں، پھر «وجیٹ میں ترمیم» دبائیں۔ | विजेट आपके शहर और रंग के साथ चलता है। दूसरे शहर के लिए उसे दबाकर रखें, फिर «विजेट संपादित करें»। | Sumusunod ang widget sa iyong lungsod at kulay. Para sa ibang lungsod, pindutin ito nang matagal, saka Edit Widget.
+افتح التطبيق وحدد مدينتك، أو اضغط هنا مطوّل ثم «تعديل الأداة» | Open the app and choose your city, or hold here and tap Edit Widget | ایپ کھول کر اپنا شہر چنیں، یا یہاں دبا کر «وجیٹ میں ترمیم» دبائیں | ऐप खोलकर अपना शहर चुनें, या यहाँ दबाकर «विजेट संपादित करें» | Buksan ang app at piliin ang lungsod, o pindutin ito nang matagal at i-tap ang Edit Widget
+التاريخ | Date | تاریخ | तारीख़ | Petsa
+الهجري والميلادي مع الصلاة الجاية | Hijri and Gregorian, with the next prayer | ہجری اور عیسوی، اگلی نماز کے ساتھ | हिजरी और ईसवी, अगली नमाज़ के साथ | Hijri at Gregorian, kasama ang susunod na dasal
+ثلاث صلوات | Three prayers | تین نمازیں | तीन नमाज़ें | Tatlong dasal
+اللي راحت والجاية واللي بعدها | The last one, the next, and the one after | پچھلی، اگلی اور اس کے بعد والی | पिछली, अगली और उसके बाद वाली | Ang nakaraan, ang susunod, at ang kasunod nito
+التاريخ والصلاة | Date and prayer | تاریخ اور نماز | तारीख़ और नमाज़ | Petsa at dasal
+الهجري مع الصلاة الجاية | Hijri date with the next prayer | ہجری تاریخ اور اگلی نماز | हिजरी तारीख़ और अगली नमाज़ | Hijri na petsa at susunod na dasal
+وقت الإقامة بالضبط | Right at the iqamah | عین اقامت کے وقت | ठीक इक़ामत के वक़्त | Sa mismong iqamah
+تذكير قبل الأذان بشوي | A reminder shortly before the adhan | اذان سے کچھ پہلے یاد دہانی | अज़ान से थोड़ा पहले याद | Paalala bago ang adhan
+تذكير قبل الإقامة بشوي | A reminder shortly before the iqamah | اقامت سے کچھ پہلے یاد دہانی | इक़ामत से थोड़ा पहले याद | Paalala bago ang iqamah
+قبلها بكم؟ | How long before? | کتنی دیر پہلے؟ | कितनी देर पहले? | Gaano kaaga?
+متفرقة | Mixed | مختلف | अलग-अलग | Iba-iba
+وقت الإقامة بعد الأذان | Iqamah time after the adhan | اذان کے بعد اقامت کا وقت | अज़ान के बाद इक़ामत का वक़्त | Oras ng iqamah pagkatapos ng adhan
+الصوت | Sound | آواز | आवाज़ | Tunog
+كل صلاة لحالها | Each prayer by itself | ہر نماز الگ | हर नमाज़ अलग | Bawat dasal
+لون من اختيارك | Your own color | اپنی پسند کا رنگ | अपनी पसंद का रंग | Sariling kulay
+قوة اللون | Color strength | رنگ کی شدت | रंग की तीव्रता | Tindi ng kulay
+هادي | Calm | ہلکا | हल्का | Banayad
+قوي | Strong | تیز | गहरा | Matingkad
+خلفية سوداء | Black background | سیاہ پس منظر | काली पृष्ठभूमि | Itim na background
+أسود كامل لشاشات AMOLED، مع أي لون تختاره | Pure black for AMOLED screens, with any color | AMOLED اسکرینوں کے لیے مکمل سیاہ، ہر رنگ کے ساتھ | AMOLED स्क्रीन के लिए पूरा काला, किसी भी रंग के साथ | Purong itim para sa AMOLED, sa kahit anong kulay
+الزينة | Ornament | سجاوٹ | सजावट | Palamuti
+بدون | None | کوئی نہیں | कोई नहीं | Wala
+هلال | Crescent | ہلال | हिलाल | Gasuklay
+نجوم | Stars | ستارے | सितारे | Mga bituin
+هندسي | Geometric | جیومیٹری | ज्यामितीय | Heometriko
+ورود | Flowers | پھول | फूल | Mga bulaklak
+فوانيس | Lanterns | فانوس | फ़ानूस | Mga parol
+نخيل | Palms | کھجور | खजूर | Mga palma
+أقواس | Arches | محرابیں | मेहराबें | Mga arko
+سدو | Sadu | سدو | सदू | Sadu
+أمواج | Waves | لہریں | लहरें | Mga alon
+أزرق هادي | Calm blue | ہلکا نیلا | हल्का नीला | Banayad na asul
+كحلي | Navy | گہرا نیلا | नेवी | Navy
+فيروزي | Turquoise | فیروزی | फ़िरोज़ी | Turkesa
+زمردي | Emerald | زمردی | पन्ना | Esmeralda
+نعناعي | Mint | پودینہ | पुदीना | Mint
+زيتي | Olive | زیتونی | जैतूनी | Oliba
+ليموني | Lime | لیموں | नींबू | Dayap
+رملي | Sand | ریتلا | रेतीला | Buhangin
+عسلي | Honey | شہد | शहद | Pulot
+بني | Brown | بھورا | भूरा | Kayumanggi
+مرجاني | Coral | مرجان | मूंगा | Koral
+عنابي | Maroon | عنابی | मैरून | Maroon
+فوشي | Fuchsia | فوشیا | फ़ूशिया | Fuchsia
+لافندر | Lavender | لیونڈر | लैवेंडर | Lavender
+نيلي | Indigo | نیل | नील | Indigo

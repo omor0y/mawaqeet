@@ -31,37 +31,37 @@ struct Tone: Equatable {
 
 /// The colors of one look.
 struct Skin {
-    enum Style: Int, CaseIterable { case glass, black, colored
-        var name: String { ["زجاجي", "أسود OLED", "ملوّن"][rawValue] }
+    enum Style: Int, CaseIterable { case glass = 0, colored = 2   // these numbers are what is saved
+        var name: String { self == .glass ? "زجاجي" : "ملوّن" }
     }
-    static let violet = 292.0, silver = -1.0
-    static let hues: [Double] = [292, 322, 255, 225, 185, 155, 92, 52, 25, silver]
+    /// The first is what everybody starts with. New ones at the end: the widget saves the place in this list.
+    static let swatches: [(name: String, hue: Double, k: Double)] = [
+        ("أزرق هادي", 250, 0.72), ("أزرق", 258, 1), ("كحلي", 264, 0.42), ("سماوي", 230, 0.8), ("فيروزي", 200, 0.9), ("زمردي", 168, 0.9),
+        ("أخضر", 150, 1), ("نعناعي", 172, 0.45), ("زيتي", 118, 0.6), ("ليموني", 125, 1), ("ذهبي", 90, 1), ("رملي", 82, 0.4),
+        ("عسلي", 70, 0.9), ("برتقالي", 52, 1), ("بني", 52, 0.42), ("مرجاني", 34, 0.75), ("أحمر", 26, 1), ("عنابي", 14, 0.55),
+        ("وردي", 352, 0.75), ("فوشي", 332, 1), ("بنفسجي", 300, 1), ("لافندر", 294, 0.5), ("نيلي", 278, 1), ("فضي", 255, 0)]
 
-    let style: Style, hue: Double, k: Double
+    let style: Style, hue: Double, k: Double, black: Bool, ornament: Int
     /// Behind everything, from top to bottom.
     let ground: [Tone]
     let main, onMain, softMain, second, pill, ink, soft, accent, track, card, chip, rim: Tone
 
-    init(_ s: Store = .shared) { self.init(style: s.style, hue: s.hue) }
-    init(style: Style, hue: Double) {
-        let h = hue < 0 ? 270 : hue, k = hue < 0 ? 0.0 : 1.0, deep = Tone.deep(0.23 * k, h)
-        self.style = style; self.hue = h; self.k = k
+    init(_ s: Store = .shared) { self.init(style: s.style, hue: s.hue, k: s.strength, black: s.black, ornament: s.ornament) }
+    init(style: Style, hue h: Double, k: Double, black: Bool = false, ornament: Int = 0) {
+        let deep = Tone.deep(0.23 * k, h)
+        self.style = style; self.hue = h; self.k = k; self.black = black; self.ornament = ornament
         ink = .white; onMain = style == .colored ? Tone(0.25, 0.10 * k, h) : .white
         switch style {
         case .glass:
-            ground = [Tone(0.27, 0.085 * k, h), Tone(0.19, 0.06 * k, h - 12), Tone(0.13, 0.035 * k, h - 24)]
-            main = deep; softMain = Tone.white.alpha(0.86); second = Tone.white.alpha(0.11); pill = deep.alpha(0.72); soft = Tone(0.86, 0.03 * k, h)
-            accent = Tone(0.83, 0.115 * k, h); track = Tone.white.alpha(0.24); card = Tone.white.alpha(0.08); chip = Tone.white.alpha(0.12); rim = Tone.white.alpha(0.28)
-        case .black:
-            ground = [.black, .black]
-            main = deep; softMain = Tone.white.alpha(0.86); second = Tone(0.20, 0.035 * k, h); pill = Tone(0.34, 0.10 * k, h); soft = Tone(0.79, 0.035 * k, h)
-            accent = Tone(0.83, 0.115 * k, h); track = Tone(0.34, 0.05 * k, h); card = Tone(0.18, 0.014 * k, h); chip = Tone(0.27, 0.03 * k, h); rim = Tone.white.alpha(0)
+            ground = black ? [.black, .black, .black] : [Tone(0.27, 0.085 * k, h), Tone(0.19, 0.06 * k, h - 12), Tone(0.13, 0.035 * k, h - 24)]
+            main = deep; softMain = Tone.white.alpha(0.86); second = black ? Tone(0.21, 0.04 * k, h) : Tone.white.alpha(0.11); pill = black ? Tone(0.36, 0.12 * k, h) : deep.alpha(0.72); soft = Tone(0.84, 0.035 * k, h)
+            accent = Tone(0.83, 0.115 * k, h); track = black ? Tone(0.34, 0.05 * k, h) : Tone.white.alpha(0.24); card = Tone.white.alpha(0.08); chip = Tone.white.alpha(0.12); rim = Tone.white.alpha(0.28)
         case .colored:
-            ground = [Tone(0.30, 0.115 * k, h), Tone(0.23, 0.095 * k, h)]
-            main = Tone(0.86, 0.085 * k, h); softMain = Tone(0.36, 0.10 * k, h); second = Tone(0.38, 0.13 * k, h); pill = main; soft = Tone(0.88, 0.05 * k, h)
-            accent = main; track = Tone(0.47, 0.12 * k, h); card = Tone(0.33, 0.115 * k, h); chip = Tone(0.43, 0.13 * k, h); rim = Tone.white.alpha(0)
+            ground = black ? [.black, .black] : [Tone(0.30, 0.115 * k, h), Tone(0.23, 0.095 * k, h)]
+            main = Tone(0.86, 0.085 * k, h); softMain = Tone(0.36, 0.10 * k, h); second = Tone(black ? 0.30 : 0.38, 0.13 * k, h); pill = main; soft = Tone(0.88, 0.05 * k, h)
+            accent = main; track = Tone(0.47, 0.12 * k, h); card = Tone(black ? 0.25 : 0.33, 0.115 * k, h); chip = Tone(black ? 0.36 : 0.43, 0.13 * k, h); rim = Tone.white.alpha(0)
         }
     }
-    static func sample(_ hue: Double) -> Color { hue < 0 ? Tone(0.80, 0, 0).color : Tone(0.62, 0.20, hue).color }
+    static func sample(_ hue: Double, _ k: Double) -> Color { Tone(0.80 - 0.18 * min(1, k * 1.6), 0.20 * k, hue).color }
     var back: LinearGradient { LinearGradient(colors: ground.map(\.color), startPoint: .topLeading, endPoint: .bottomTrailing) }
 }

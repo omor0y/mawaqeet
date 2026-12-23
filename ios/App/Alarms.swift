@@ -42,7 +42,7 @@ enum Alarms {
     static let trial = UUID(uuidString: "4D415741-5145-4554-8000-545249414C00")!
     /// The same alarm always has the same name, and one that rings or looks different has another.
     @MainActor static func name(_ a: Alert, _ s: Store) -> UUID {
-        let b = Array(SHA256.hash(data: Data("\(a.id) \(a.at.timeIntervalSince1970) \(a.title) \(Sounds.fileName(s.sound(a.kind), a.kind, a.adhan) ?? "") \(Words.t("وقّف")) \(s.hue) \(s.style)".utf8)))
+        let b = Array(SHA256.hash(data: Data("\(a.id) \(a.at.timeIntervalSince1970) \(a.title) \(Sounds.fileName(s.sound(a.kind), a.kind, a.adhan) ?? "") \(Words.t("وقّف")) \(s.hue) \(s.strength) \(s.style)".utf8)))
         return UUID(uuid: (b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7], b[8], b[9], b[10], b[11], b[12], b[13], b[14], b[15]))
     }
     /// The alarm of this adhan in five seconds. False where the phone allows no alarms.

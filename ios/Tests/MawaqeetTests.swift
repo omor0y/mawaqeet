@@ -33,11 +33,12 @@ final class MawaqeetTests: XCTestCase {
         Words.lang = .en; XCTAssertEqual(Words.count(5), "5 min"); XCTAssertEqual(Words.t("اقترب وقت صلاة %s", "Isha"), "Isha prayer is near")
     }
     func testColorsHoldTheirWords() {
-        for s in Skin.Style.allCases { for h in Skin.hues {
-            let k = Skin(style: s, hue: h)
+        for s in Skin.Style.allCases { for c in Skin.swatches.map({ ($0.hue, $0.k) }) + stride(from: 0.0, to: 360, by: 24).flatMap({ [($0, 0.5), ($0, 1.0)] }) { for black in [false, true] {
+            let h = "\(c) \(black)", k = Skin(style: s, hue: c.0, k: c.1, black: black)
+            XCTAssertGreaterThan(Tone.contrast(.white, k.card.a < 1 ? k.ground[0] : k.card), 6, "\(s) \(h)"); if black { XCTAssertTrue(k.ground.allSatisfy { $0 == .black }) }
             XCTAssertGreaterThan(Tone.contrast(k.onMain, k.main), 4.5, "\(s) \(h)")
             for g in k.ground { XCTAssertGreaterThan(Tone.contrast(.white, g), 7, "\(s) \(h)"); XCTAssertGreaterThan(Tone.contrast(k.soft, g), 4.5, "\(s) \(h)"); XCTAssertGreaterThan(Tone.contrast(k.accent, g), 4.5, "\(s) \(h)") }
-        } }
+        } } }
     }
     func testAlertsAreOnFromTheStart() {
         let s = store(); XCTAssertTrue(s.runs(.before)); XCTAssertTrue(s.runs(.adhan)); XCTAssertTrue(s.runs(.near)); XCTAssertFalse(s.runs(.iqama))
@@ -61,6 +62,24 @@ final class MawaqeetTests: XCTestCase {
         let s = store(), t = s.times(), l = Alert.plan(s, t, Date()).filter { $0.kind == .adhan }, a = l.map { Alarms.name($0, s) }
         XCTAssertEqual(Set(a).count, l.count); XCTAssertEqual(a, Alert.plan(s, t, Date()).filter { $0.kind == .adhan }.prefix(l.count).map { Alarms.name($0, s) }); s.sound(.adhan, "adhan_makkah"); XCTAssertNotEqual(a[0], Alarms.name(l[0], s))
     }
+    /// What the app sends arrives in the widget as it was, whatever was chosen.
+    func testTheWidgetGetsWhatWasChosen() {
+        let u = "widget"; UserDefaults().removePersistentDomain(forName: u); let w = Store(UserDefaults(suiteName: u)!)
+        for i in 0..<Skin.swatches.count {
+            let s = store(); s.lang = Words.Lang(rawValue: i % 5)!; s.style = i % 2 == 0 ? .glass : .colored; s.black = i % 3 == 0; s.color(Skin.swatches[i].hue, Skin.swatches[i].k); s.ornament = i % (Ornament.all.count + 1)
+            for p in 0..<5 { s.shift(p, p * 13 - 30 + i % 3) }; if i % 4 == 0 { s.here(23.52 - Double(i) * 3, 46.85 - Double(i) * 7) } else { s.city = i % Store.cities.count }
+            Link.read(Link.looks(s), Link.places(s), into: w)
+            XCTAssertEqual(Link.looks(w), Link.looks(s)); XCTAssertEqual(w.city, s.city); XCTAssertEqual(w.lang, s.lang); XCTAssertEqual(w.style, s.style); XCTAssertEqual(w.black, s.black); XCTAssertEqual(w.hue, s.hue); XCTAssertEqual(w.strength, s.strength, accuracy: 0.026); XCTAssertEqual(w.ornament, s.ornament)
+            XCTAssertEqual((0..<5).map(w.shift), (0..<5).map(s.shift)); XCTAssertEqual(w.spot.lat, s.spot.lat, accuracy: 0.0001); XCTAssertEqual(w.spot.lng, s.spot.lng, accuracy: 0.0001)
+        }
+        Words.lang = .ar
+    }
+    /// The black style of the first versions is glass on black now, and silver is a color without strength.
+    func testOldChoicesStay() {
+        let s = store(); s.p.set(1, forKey: "mawaqeet.style"); s.p.set(-1.0, forKey: "mawaqeet.hue"); XCTAssertEqual(s.style, .glass); XCTAssertTrue(s.black); XCTAssertEqual(s.strength, 0); s.style = .colored; XCTAssertTrue(s.black)
+        s.p.set(155.0, forKey: "mawaqeet.hue"); XCTAssertEqual(s.hue, 155); XCTAssertEqual(s.strength, 1); let n = store(); XCTAssertEqual(n.hue, Skin.swatches[0].hue); XCTAssertEqual(n.strength, Skin.swatches[0].k); XCTAssertFalse(n.black)
+    }
+    func testOrnaments() { for (o, p) in zip(Ornament.all, Ornament.paths) { let b = p.fill.boundingRect.union(p.line.boundingRect); XCTAssertGreaterThan(b.width, o.w * 0.5, o.name); XCTAssertGreaterThan(b.height, o.h * 0.5, o.name); XCTAssertLessThan(b.width, o.w * 1.8, o.name); XCTAssertTrue(Words.knows(o.name), o.name) }; for c in Skin.swatches { XCTAssertTrue(Words.knows(c.name), c.name) } }
     /// Nobody is put into a city that they did not choose.
     func testNoCityUntilOneIsChosen() {
         let n = "test2"; UserDefaults().removePersistentDomain(forName: n); let s = Store(UserDefaults(suiteName: n)!); s.lang = .ar
