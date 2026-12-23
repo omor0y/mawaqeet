@@ -289,7 +289,7 @@ struct Leaf: View {
                 if x.voice != nil { Button { m.hear(x) } label: { Image(systemName: on ? "stop.fill" : "play.fill").font(.headline).foregroundColor(skin.ink.color).frame(width: 46, height: 46).background(Circle().fill(skin.chip.color)).contentShape(Circle()) }.buttonStyle(.plain).accessibilityLabel(Words.t(on ? "وقّف" : "استمع")) }
                 Text(verbatim: x.source).font(.caption).foregroundColor(skin.soft.color).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true); Spacer(minLength: 0)
             }
-        }.padding(16).frame(maxWidth: .infinity, maxHeight: .infinity).background(Flash(r: r, i: i)).contentShape(Rectangle()).onTapGesture { if i == r.at { r.press() } }.pane(skin, 26)
+        }.padding(16).frame(maxWidth: .infinity, maxHeight: .infinity).background(Flash(r: r, i: i, skin: skin)).contentShape(Rectangle()).onTapGesture { if i == r.at { r.press() } }.pane(skin, 26)
     }
     private func note(_ x: Adhkar.Item) -> some View { Text(verbatim: Words.t(x.note)).font(.footnote.weight(.semibold)).foregroundColor(skin.accent.color).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true) }
     private var edges: some View { VStack(spacing: 0) { LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: 10); Color.black; LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 18) } }
@@ -305,12 +305,12 @@ struct Leaf: View {
         }.padding(20).frame(maxWidth: .infinity, maxHeight: .infinity).pane(skin, 26)
     }
     var body: some View {
-        Group { if i < r.items.count { card(r.items[i]) } else { end } }.padding(.horizontal, 16).padding(.vertical, 2).environment(\.layoutDirection, Words.rtl ? .rightToLeft : .leftToRight).environment(\.colorScheme, .dark)
+        Group { if i < r.items.count { card(r.items[i]) } else { end } }.padding(.horizontal, 16).padding(.vertical, 2).environment(\.layoutDirection, Words.rtl ? .rightToLeft : .leftToRight).environment(\.colorScheme, skin.day ? .light : .dark)
     }
 }
 /// The number, large for a moment behind the words.
 struct Flash: View {
-    @ObservedObject var r: Reading; let i: Int
+    @ObservedObject var r: Reading; let i: Int, skin: Skin
     @State private var shown = 0.0
     var body: some View {
         Text(verbatim: "\(i < r.items.count ? r.count(i) : 0)").font(.system(size: 230, weight: .bold, design: .rounded)).minimumScaleFactor(0.4).lineLimit(1).foregroundColor(skin.ink.color).opacity(shown * 0.2).scaleEffect(1.12 - 0.12 * shown).accessibilityHidden(true)
