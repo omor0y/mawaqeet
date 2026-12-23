@@ -1,7 +1,7 @@
 import Foundation
 
 /// All that the person chose, for the app, the widgets and the alerts alike.
-/// App and widget share it through an app group. Some stores sign the app without one: then Link carries the choices over.
+/// App and widget share it through an app group. Some stores sign the app without one: then Bridge carries the choices over.
 final class Store {
     static let cities: [(name: String, lat: Double, lng: Double)] = [
         ("حوطة بني تميم", 23.496, 46.878),

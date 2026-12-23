@@ -26,8 +26,8 @@ func face(_ e: Entry, flat: Bool) -> Face {
 struct Plain: TimelineProvider {
     let sun: Bool
     func placeholder(in c: Context) -> Entry { Entry(date: Date(), sample: true) }
-    func getSnapshot(in c: Context, completion: @escaping (Entry) -> Void) { Link.take(.shared); completion(Entry(date: Date(), sample: c.isPreview)) }
-    func getTimeline(in c: Context, completion: @escaping (Timeline<Entry>) -> Void) { Link.take(.shared); completion(Timeline(entries: entries(nil, nil, sun: sun), policy: .atEnd)) }
+    func getSnapshot(in c: Context, completion: @escaping (Entry) -> Void) { Bridge.take(.shared); completion(Entry(date: Date(), sample: c.isPreview)) }
+    func getTimeline(in c: Context, completion: @escaping (Timeline<Entry>) -> Void) { Bridge.take(.shared); completion(Timeline(entries: entries(nil, nil, sun: sun), policy: .atEnd)) }
 }
 
 // THE WIDGET'S OWN CHOICES, for iOS 17 and later: hold the widget, then "Edit Widget"
@@ -66,8 +66,8 @@ struct Chosen: AppIntentTimelineProvider {
     let sun: Bool
     private func own(_ c: Choices) -> (Int?, Int?) { (c.city.flatMap { Store.cities.indices.contains($0.id) ? $0.id : nil }, c.color.flatMap { Skin.swatches.indices.contains($0.id) ? $0.id : nil }) }
     func placeholder(in c: Context) -> Entry { Entry(date: Date(), sample: true) }
-    func snapshot(for c: Choices, in x: Context) async -> Entry { Link.take(.shared); let o = own(c); return Entry(date: Date(), city: o.0, color: o.1, sample: x.isPreview) }
-    func timeline(for c: Choices, in x: Context) async -> Timeline<Entry> { Link.take(.shared); let o = own(c); return Timeline(entries: entries(o.0, o.1, sun: sun), policy: .atEnd) }
+    func snapshot(for c: Choices, in x: Context) async -> Entry { Bridge.take(.shared); let o = own(c); return Entry(date: Date(), city: o.0, color: o.1, sample: x.isPreview) }
+    func timeline(for c: Choices, in x: Context) async -> Timeline<Entry> { Bridge.take(.shared); let o = own(c); return Timeline(entries: entries(o.0, o.1, sun: sun), policy: .atEnd) }
 }
 
 struct FaceView: View {
@@ -118,7 +118,7 @@ struct LockDateWidget: Widget { var body: some WidgetConfiguration { make("lockd
 }
 struct Beads: TimelineEntry { let date: Date, count: Int, sure: Bool }
 @available(iOS 17.0, *) struct BeadsProvider: TimelineProvider {
-    private var now: Beads { let s = Store.shared; Link.take(s); return Beads(date: Date(), count: s.count, sure: s.sure(Date())) }
+    private var now: Beads { let s = Store.shared; Bridge.take(s); return Beads(date: Date(), count: s.count, sure: s.sure(Date())) }
     func placeholder(in c: Context) -> Beads { Beads(date: Date(), count: 33, sure: false) }
     func getSnapshot(in c: Context, completion: @escaping (Beads) -> Void) { completion(c.isPreview ? placeholder(in: c) : now) }
     func getTimeline(in c: Context, completion: @escaping (Timeline<Beads>) -> Void) {

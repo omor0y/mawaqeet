@@ -68,8 +68,8 @@ final class MawaqeetTests: XCTestCase {
         for i in 0..<Skin.swatches.count {
             let s = store(); s.lang = Words.Lang(rawValue: i % 5)!; s.style = i % 2 == 0 ? .glass : .colored; s.black = i % 3 == 0; s.color(Skin.swatches[i].hue, Skin.swatches[i].k); s.ornament = i % (Ornament.all.count + 1)
             for p in 0..<5 { s.shift(p, p * 13 - 30 + i % 3) }; if i % 4 == 0 { s.here(23.52 - Double(i) * 3, 46.85 - Double(i) * 7) } else { s.city = i % Store.cities.count }
-            Link.read(Link.looks(s), Link.places(s), into: w)
-            XCTAssertEqual(Link.looks(w), Link.looks(s)); XCTAssertEqual(w.city, s.city); XCTAssertEqual(w.lang, s.lang); XCTAssertEqual(w.style, s.style); XCTAssertEqual(w.black, s.black); XCTAssertEqual(w.hue, s.hue); XCTAssertEqual(w.strength, s.strength, accuracy: 0.026); XCTAssertEqual(w.ornament, s.ornament)
+            Bridge.read(Bridge.looks(s), Bridge.places(s), into: w)
+            XCTAssertEqual(Bridge.looks(w), Bridge.looks(s)); XCTAssertEqual(w.city, s.city); XCTAssertEqual(w.lang, s.lang); XCTAssertEqual(w.style, s.style); XCTAssertEqual(w.black, s.black); XCTAssertEqual(w.hue, s.hue); XCTAssertEqual(w.strength, s.strength, accuracy: 0.026); XCTAssertEqual(w.ornament, s.ornament)
             XCTAssertEqual((0..<5).map(w.shift), (0..<5).map(s.shift)); XCTAssertEqual(w.spot.lat, s.spot.lat, accuracy: 0.0001); XCTAssertEqual(w.spot.lng, s.spot.lng, accuracy: 0.0001)
         }
         Words.lang = .ar

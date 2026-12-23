@@ -5,7 +5,7 @@ import Security
 /// The way from the app to its widgets where the signing store left the two without a common group.
 /// Two ways at once, as neither is sure: numbers that the phone keeps beside the name of a notice, which work while the app is alive,
 /// and an entry in the keychain, which most stores sign as common to both. The widget keeps what it took.
-enum Link {
+enum Bridge {
     static let look = "com.mawaqeet.app.link.look", place = "com.mawaqeet.app.link.place", seen = "com.mawaqeet.app.link.seen"
     static var needed: Bool { Store.group == nil }
 

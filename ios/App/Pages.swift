@@ -167,7 +167,9 @@ struct About: View {
 // ALERTS: the adhan and the iqama, each with its own time and a little before it. What few people change lies in the folds.
 struct Alerts: View {
     @ObservedObject var m: Model; let skin: Skin
-    @State private var late = false, early = false, picking = false
+    @State private var late = false
+    @State private var early = false
+    @State private var picking = false
     private var s: Store { m.store }
     private var main: Alert.Kind { late ? .iqama : .adhan }
     private var before: Alert.Kind { late ? .near : .before }
@@ -301,7 +303,7 @@ struct Adding: View {
             }.padding(.horizontal, 16) }.padding(.horizontal, -16)
             Card(skin: skin, title: "الشاشة الرئيسية") { step(1, "اضغط مطوّل على مكان فاضي في الشاشة"); step(2, "اضغط «تعديل» فوق، ثم «إضافة أداة»"); step(3, "ابحث عن «أقم»، واختر الشكل والحجم") }
             Card(skin: skin, title: "شاشة القفل") { step(1, "اضغط مطوّل على شاشة القفل، ثم «تخصيص»"); step(2, "اضغط المكان اللي تحت الساعة، واختر «أقم»") }
-            Text(verbatim: Words.t(Link.needed && !m.store.linked && m.widgets > 0 ? "متجرك ما ربط الودجت بالتطبيق. إذا ما تغيرت مدينته لحالها: اضغطه مطوّل، ثم «تعديل الأداة»." : "الودجت يتبع مدينتك ولونك. ولو تبي واحد لمدينة ثانية: اضغطه مطوّل، ثم «تعديل الأداة».")).font(.footnote).foregroundColor(skin.soft.color).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 8)
+            Text(verbatim: Words.t(Bridge.needed && !m.store.linked && m.widgets > 0 ? "متجرك ما ربط الودجت بالتطبيق. إذا ما تغيرت مدينته لحالها: اضغطه مطوّل، ثم «تعديل الأداة»." : "الودجت يتبع مدينتك ولونك. ولو تبي واحد لمدينة ثانية: اضغطه مطوّل، ثم «تعديل الأداة».")).font(.footnote).foregroundColor(skin.soft.color).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 8)
             Chip(skin: skin, text: Words.t("إغلاق"), on: true) { m.adding = false }
         }
     }

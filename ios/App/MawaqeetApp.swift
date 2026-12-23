@@ -23,6 +23,6 @@ final class Delegate: NSObject, UIApplicationDelegate {
                 .task { m.known(); if Demo.on { await Demo.run(m) } else { m.store.opens += 1; await m.ask(); m.offer(); m.remind(); await m.look(false); await m.name() } }
                 .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in Task { await m.plan() } }
         }
-        .onChange(of: phase) { p in if p == .active, !Demo.on { if Link.needed { m.share() } else { m.count() }; Task { await m.plan(); m.offer(); await m.look(false); await m.name() } } else if p == .background { Model.wake() } }
+        .onChange(of: phase) { p in if p == .active, !Demo.on { if Bridge.needed { m.share() } else { m.count() }; Task { await m.plan(); m.offer(); await m.look(false); await m.name() } } else if p == .background { Model.wake() } }
     }
 }
