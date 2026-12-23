@@ -29,7 +29,7 @@ final class Pictures: XCTestCase {
         // Nothing changes at a new opening: no alarm is set again
         for _ in 0..<3 { a.activate(); sleep(3); XCUIDevice.shared.press(.home); sleep(1) }
     }
-    func test4More() { for (n, more) in [("news", ["-news", "1", "-lang", "0"]), ("off1", ["-off", "1", "-lang", "1"]), ("off2", ["-off", "2", "-lang", "0"]), ("step1", ["-first", "1", "-lang", "1"]), ("step2", ["-first", "2", "-lang", "3"]), ("step3", ["-first", "3", "-lang", "0"]), ("adding_ar", ["-adding", "1", "-lang", "0"]), ("adding_en", ["-adding", "1", "-lang", "1", "-orn", "4"])] { _ = start(["-demo"] + more); sleep(3); shot(n) } }
+    func test4More() { for (n, more) in [("news", ["-news", "1", "-lang", "0"]), ("off1", ["-off", "1", "-lang", "1"]), ("off2", ["-off", "2", "-lang", "0"]), ("step1", ["-first", "1", "-lang", "1"]), ("step2", ["-first", "2", "-lang", "3"]), ("step3", ["-first", "3", "-lang", "0"]), ("adding_ar", ["-adding", "1", "-lang", "0"]), ("palms", ["-orn", "6", "-lang", "0"]), ("sadu", ["-orn", "8", "-lang", "0", "-hue", "52", "-k", "0.42"]), ("adding_en", ["-adding", "1", "-lang", "1", "-orn", "4"])] { _ = start(["-demo"] + more); sleep(3); shot(n) } }
     private func find(_ e: XCUIElement, _ a: XCUIApplication, down: Bool = false) -> XCUIElement {
         for i in 0..<14 where !e.exists || !e.isHittable || e.frame.maxY > a.frame.maxY - 100 || e.frame.minY < 90 { (i < 7) == down ? a.swipeDown(velocity: .slow) : a.swipeUp(velocity: .slow) }
         return e

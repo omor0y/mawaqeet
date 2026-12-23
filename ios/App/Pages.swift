@@ -294,6 +294,7 @@ struct Adding: View {
     private func sample<V: View>(_ w: CGFloat, _ h: CGFloat, _ name: String, _ v: V) -> some View {
         VStack(spacing: 8) { v.frame(width: w, height: h).background(Back(skin: skin)).clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous)).overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(.white.opacity(0.14))).words(); Text(verbatim: Words.t(name)).font(.footnote).foregroundColor(skin.soft.color) }.allowsHitTesting(false)
     }
+    private func lock<V: View>(_ v: V) -> some View { v.frame(width: 160, height: 66).padding(10).background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.black.opacity(0.55))).words().allowsHitTesting(false) }
     private func step(_ n: Int, _ s: String) -> some View { HStack(alignment: .top, spacing: 12) { Text(verbatim: "\(n)").font(.subheadline.bold()).foregroundColor(skin.onMain.color).frame(width: 28, height: 28).background(Circle().fill(skin.main.color)); Text(verbatim: Words.t(s)).font(.body).foregroundColor(.white).fixedSize(horizontal: false, vertical: true).padding(.top, 3) } }
     var body: some View {
         let t = m.store.times(), f = Face(t: t, n: t.now(Demo.now), skin: skin, place: m.store.place)
@@ -302,7 +303,9 @@ struct Adding: View {
                 sample(338, 158, "كلاسيك", Classic(f: f, family: .systemMedium)); sample(158, 158, "التاريخ", DateFace(f: f, family: .systemSmall)); sample(158, 158, "التسبيح", ZStack(alignment: .bottomTrailing) { Tally(count: m.store.count, sure: false, skin: skin); ZeroButton(sure: false, skin: skin) }); sample(338, 158, "قوس اليوم", ArcFace(f: f, family: .systemMedium)); sample(158, 158, "زهرة", Flower(f: f)); sample(338, 158, "التاريخ", DateFace(f: f, family: .systemMedium))
             }.padding(.horizontal, 16) }.padding(.horizontal, -16)
             Card(skin: skin, title: "الشاشة الرئيسية") { step(1, "اضغط مطوّل على مكان فاضي في الشاشة"); step(2, "اضغط «تعديل» فوق، ثم «إضافة أداة»"); step(3, "ابحث عن «أقم»، واختر الشكل والحجم") }
-            Card(skin: skin, title: "شاشة القفل") { step(1, "اضغط مطوّل على شاشة القفل، ثم «تخصيص»"); step(2, "اضغط المكان اللي تحت الساعة، واختر «أقم»") }
+            Card(skin: skin, title: "شاشة القفل") { step(1, "اضغط مطوّل على شاشة القفل، ثم «تخصيص»"); step(2, "اضغط المكان اللي تحت الساعة، واختر «أقم»")
+                ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: 10) { lock(LockThree(f: f)); lock(LockDate(f: f)); lock(Lock(f: f, family: .accessoryRectangular)) }.padding(.horizontal, 20) }.padding(.horizontal, -20)
+            }
             Text(verbatim: Words.t(Bridge.needed && !m.store.linked && m.widgets > 0 ? "متجرك ما ربط الودجت بالتطبيق. إذا ما تغيرت مدينته لحالها: اضغطه مطوّل، ثم «تعديل الأداة»." : "الودجت يتبع مدينتك ولونك. ولو تبي واحد لمدينة ثانية: اضغطه مطوّل، ثم «تعديل الأداة».")).font(.footnote).foregroundColor(skin.soft.color).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 8)
             Chip(skin: skin, text: Words.t("إغلاق"), on: true) { m.adding = false }
         }
