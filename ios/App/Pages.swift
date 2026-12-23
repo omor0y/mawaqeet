@@ -48,10 +48,12 @@ struct First: View {
     @ObservedObject var m: Model; let skin: Skin
     static let titles = ["اختر لغتك", "وين أنت؟", "وش التنبيهات اللي تبيها؟", "اختر شكلك", "وش يسوي لك أوان؟"], why = ["كل التطبيق والتنبيهات تصير بلغتك", "عشان نحسب المواقيت لمكانك", "تقدر تغيّرها أو توقفها أي وقت", "لونك للتطبيق والودجت", "أهم المزايا في صفحة وحدة"]
     @State private var heard: Alert.Kind?
+    /// The alert whose list of sounds is open.
+    @State private var open: Alert.Kind?
     private var s: Store { m.store }
     private func to(_ n: Int) {
         if n == 2 && !s.placed { m.say("اختر مدينتك أول، أو استخدم موقعك"); return }
-        m.quiet(); if n == First.titles.count { m.change { s.asked = true }; m.tab = 0; m.offer() } else { withAnimation(.easeOut(duration: 0.2)) { m.step = max(0, n) } }
+        m.quiet(); if n == First.titles.count { m.change { s.asked = true }; m.tab = 0; m.offer() } else { open = nil; withAnimation(.easeOut(duration: 0.2)) { m.step = max(0, n) } }
     }
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -66,10 +68,15 @@ struct First: View {
                         let id = s.sound(k), name = Words.t(Sounds.find(id).name), on = heard == k && m.playing == id
                         VStack(spacing: 10) {
                             Toggle(isOn: Binding(get: { s.runs(k) }, set: { v in m.quiet(); m.change { s.runs(k, v) } })) { VStack(alignment: .leading, spacing: 4) { Text(verbatim: Words.t(k.name)).font(.body.weight(.semibold)).foregroundColor(.white); Text(verbatim: Words.t(w)).font(.footnote).foregroundColor(skin.soft.color) } }.toggleStyle(Switch(skin: skin))
-                            if s.runs(k) { Chip(skin: skin, text: (on ? "■  " : "▶  ") + name) { if on { m.quiet() } else { m.quiet(); heard = k; m.hear(id, k) } }.fixedSize(horizontal: false, vertical: true).accessibilityLabel(Words.t(on ? "وقّف" : "استمع") + ": " + name) }
+                            if s.runs(k) {
+                                HStack(spacing: 8) {
+                                    Chip(skin: skin, text: (on ? "■  " : "▶  ") + name) { if on { m.quiet() } else { m.quiet(); heard = k; m.hear(id, k) } }.accessibilityLabel(Words.t(on ? "وقّف" : "استمع") + ": " + name)
+                                    Chip(skin: skin, text: Words.t(open == k ? "تم" : "غيّر الصوت"), on: open == k, wide: false) { m.quiet(); withAnimation(.easeOut(duration: 0.2)) { open = open == k ? nil : k } }.accessibilityLabel(Words.t(open == k ? "تم" : "غيّر الصوت") + ": " + Words.t(k.name))
+                                }.fixedSize(horizontal: false, vertical: true)
+                                if open == k { SoundList(m: m, skin: skin, k: k) { heard = k }.frame(maxWidth: .infinity, alignment: .leading).padding(.top, 4) }   // the whole list, right where it is asked for
+                            }
                         }
                     } }
-                    Card(skin: skin, title: "صوت الأذان", about: "اضغط الصوت تسمعه. وباقي الأصوات والأوقات من صفحة «التنبيهات».") { Cells(least: 130) { ForEach([Sounds.one, "adhan_makkah", Sounds.say, Sounds.first], id: \.self) { id in Chip(skin: skin, text: Words.t(Sounds.find(id).name), on: s.sound(.adhan) == id) { if s.sound(.adhan) != id { m.change { s.sound(.adhan, id) } }; heard = .adhan; m.hear(id, .adhan) } } } }
                 case 3: Colors(m: m, skin: skin); Ornaments(m: m, skin: skin)
                 default: Card(skin: skin) { Features(m: m, skin: skin) }
                 }
@@ -203,12 +210,38 @@ struct About: View {
     }
 }
 
+// THE SOUNDS that an alert can have. A press chooses one and plays it, a second press stops it.
+struct SoundList: View {
+    @ObservedObject var m: Model; let skin: Skin, k: Alert.Kind; var chosen: () -> Void = {}
+    @State private var picking = false
+    private var s: Store { m.store }
+    private func press(_ x: Sounds.Sound) {
+        chosen()
+        if x.id == Sounds.file && (s.sound(k) == x.id || s.ownName(k) == nil) { m.quiet(); picking = true; return }
+        if s.sound(k) != x.id { m.change { s.sound(k, x.id) } }
+        m.hear(x.id, k)
+    }
+    private func about(_ g: Sounds.Group) -> String? { g == .adhan || g == .iqama ? "الآيفون يشغّل نص دقيقة بالكثير. اضغط الإشعار ويكمل كامل داخل التطبيق." : g == .voice ? "أصوات مصنوعة بالكمبيوتر، مو تسجيل شخص." : g == .own && s.sound(k) == Sounds.system ? "هي النغمة المختارة في إعدادات الآيفون، من «الأصوات والاهتزازات»." : nil }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(verbatim: Words.t("اضغط الصوت تسمعه، واضغطه مرة ثانية يوقف.")).font(.footnote).foregroundColor(skin.soft.color)
+            ForEach(Sounds.Group.order, id: \.rawValue) { g in
+                let l = Sounds.of(g, k, now: s.sound(k))
+                if !l.isEmpty { VStack(alignment: .leading, spacing: 9) {
+                    Text(verbatim: Words.t(g.name)).font(.subheadline.weight(.semibold)).foregroundColor(skin.soft.color)
+                    Cells(least: g == .voice || g == .own ? 200 : g == .tones ? 84 : 98) { ForEach(l) { x in Chip(skin: skin, text: (m.playing == x.id ? "■ " : "") + (x.id == Sounds.file ? s.ownName(k) ?? Words.t(x.name) : Words.t(x.name)), on: s.sound(k) == x.id) { press(x) } } }
+                    if let w = about(g) { Text(verbatim: Words.t(w)).font(.footnote).foregroundColor(skin.soft.color).fixedSize(horizontal: false, vertical: true) }
+                } }
+            }
+        }.fileImporter(isPresented: $picking, allowedContentTypes: [.audio]) { r in if case .success(let u) = r { m.keep(u, k) } }
+    }
+}
+
 // ALERTS: the adhan and the iqama, each with its own time and a little before it. What few people change lies in the folds.
 struct Alerts: View {
     @ObservedObject var m: Model; let skin: Skin
     @State private var late = false
     @State private var early = false
-    @State private var picking = false
     private var s: Store { m.store }
     private var main: Alert.Kind { late ? .iqama : .adhan }
     private var before: Alert.Kind { late ? .near : .before }
@@ -233,21 +266,6 @@ struct Alerts: View {
         }
         if minutes && !s.plain(k) { Chip(skin: skin, text: Words.t("رجّع الأوقات الأصلية")) { m.change { for i in 0..<5 { s.gap(k, i, Store.first(k, i)) } } }.fixedSize(horizontal: false, vertical: true) } }
     }
-    @ViewBuilder private var sounds: some View {
-        Text(verbatim: Words.t("اضغط الصوت تسمعه، واضغطه مرة ثانية يوقف.")).font(.footnote).foregroundColor(skin.soft.color)
-        ForEach(Sounds.Group.allCases, id: \.rawValue) { g in
-            let l = Sounds.of(g, k)
-            if !l.isEmpty { VStack(alignment: .leading, spacing: 9) {
-                Text(verbatim: Words.t(g.name)).font(.subheadline.weight(.semibold)).foregroundColor(skin.soft.color)
-                Cells(least: g == .voice ? 200 : 98) { ForEach(l) { x in Chip(skin: skin, text: (m.playing == x.id ? "■ " : "") + (x.id == Sounds.file ? s.ownName(k) ?? Words.t(x.name) : Words.t(x.name)), on: s.sound(k) == x.id) {
-                    if x.id == Sounds.file && (s.sound(k) == x.id || s.ownName(k) == nil) { m.quiet(); picking = true; return }
-                    if s.sound(k) != x.id { m.change { s.sound(k, x.id) } }
-                    m.hear(x.id, k)
-                } } }
-                if g == .adhan || g == .iqama { Text(verbatim: Words.t("الآيفون يشغّل نص دقيقة بالكثير. اضغط الإشعار ويكمل كامل داخل التطبيق.")).font(.footnote).foregroundColor(skin.soft.color).fixedSize(horizontal: false, vertical: true) }
-            } }
-        }
-    }
     var body: some View {
         let gaps = Set((0..<5).map { s.gap(before, $0) }), id = s.sound(k)
         Page(skin: skin, title: Words.t("التنبيهات")) {
@@ -260,7 +278,7 @@ struct Alerts: View {
             }
             if late { Card(skin: skin) { Fold(skin: skin, title: "وقت الإقامة بعد الأذان") { rows(.iqama, minutes: true, switches: false) } } }
             if s.runs(main) || s.runs(before) {
-                Card(skin: skin) { Fold(skin: skin, title: "الصوت", value: id == Sounds.file ? s.ownName(k) ?? "" : Words.t(Sounds.find(id).name)) { which; sounds } }
+                Card(skin: skin) { Fold(skin: skin, title: "الصوت", value: id == Sounds.file ? s.ownName(k) ?? "" : Words.t(Sounds.find(id).name)) { which; SoundList(m: m, skin: skin, k: k) } }
                 Card(skin: skin) { Fold(skin: skin, title: "كل صلاة لحالها") { which; rows(k, minutes: k != .iqama, switches: true) } }
                 Chip(skin: skin, text: Words.t("جرّب التنبيه كامل")) { Task { await m.attempt(k) } }.fixedSize(horizontal: false, vertical: true).pane(skin, 18)
             }
@@ -275,7 +293,6 @@ struct Alerts: View {
                 VStack(alignment: .leading, spacing: 4) { Text(verbatim: Words.t("التنبيهات جاهزة إلى %s", Words.day(Times.weekday(d)) + " " + Times.gregorianText(d))).font(.footnote.weight(.semibold)).foregroundColor(.white); Text(verbatim: Words.t("الآيفون يحفظ عدد محدود من التنبيهات. افتح التطبيق مرة كل كم يوم وتتجدد لحالها.")).font(.footnote).foregroundColor(skin.soft.color).fixedSize(horizontal: false, vertical: true) }.padding(.horizontal, 8)
             }
         }
-        .fileImporter(isPresented: $picking, allowedContentTypes: [.audio]) { r in if case .success(let u) = r { m.keep(u, k) } }
         .onDisappear { if m.playing != "full" { m.quiet() } }
     }
 }

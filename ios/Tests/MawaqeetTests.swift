@@ -80,7 +80,7 @@ final class MawaqeetTests: XCTestCase {
     }
     func testAlertsAreOnFromTheStart() {
         let s = store(); XCTAssertTrue(s.runs(.before)); XCTAssertTrue(s.runs(.adhan)); XCTAssertTrue(s.runs(.near)); XCTAssertFalse(s.runs(.iqama))
-        XCTAssertEqual(s.at(.before, 0), -10); XCTAssertEqual(s.at(.near, 0), 20); XCTAssertEqual(s.at(.iqama, 3), 10); XCTAssertEqual(s.sound(.adhan), "adhan_makkah_one"); XCTAssertEqual(s.sound(.near), "say"); XCTAssertEqual(s.sound(.before), "tone_simple"); XCTAssertEqual(s.sound(.iqama), "tone_simple"); s.asked = true; XCTAssertEqual(s.sound(.adhan), "adhan_makkah_one", "and it stays so")
+        XCTAssertEqual(s.at(.before, 0), -10); XCTAssertEqual(s.at(.near, 0), 20); XCTAssertEqual(s.at(.iqama, 3), 10); for k in Alert.Kind.allCases { XCTAssertEqual(s.sound(k), Sounds.system, "the iPhone's own sound until someone chooses") }; s.asked = true; for k in Alert.Kind.allCases { XCTAssertEqual(s.sound(k), Sounds.system, "and it stays so") }
         let n = "old"; UserDefaults().removePersistentDomain(forName: n); let u = UserDefaults(suiteName: n)!; u.set(true, forKey: "mawaqeet.asked"); for k in Alert.Kind.allCases { XCTAssertEqual(Store(u).sound(k), "tone_simple", "who had the app before keeps his sound") }
     }
     /// Never more than the phone keeps, nothing missing in the next day, and the adhan itself for most of a week.
@@ -145,13 +145,15 @@ final class MawaqeetTests: XCTestCase {
     /// Every sound is there for every prayer and language, and short enough: the system plays its own sound for one of thirty seconds.
     func testSounds() throws {
         let t = store().times(), day = t.of(20811) + [t.of(20812)[1]]
-        for l in Words.Lang.allCases { Words.lang = l; for k in Alert.Kind.allCases { for g in Sounds.Group.allCases where g != .own { for s in Sounds.of(g, k) { for a in day {
+        for l in Words.Lang.allCases { Words.lang = l; for k in Alert.Kind.allCases { for g in Sounds.Group.order where g != .own { for s in Sounds.of(g, k) { for a in day {
             let n = Sounds.name(s.id, k, a); let u = try XCTUnwrap(Sounds.url(n), n), f = try AVAudioFile(forReading: u); let long = Double(f.length) / f.fileFormat.sampleRate
             XCTAssertLessThan(long, 29.5, n); XCTAssertGreaterThan(long, 0.3, n)
         } } } } }
         Words.lang = .ar
         for id in ["adhan_makkah", "adhan_madinah"] { for i in [0, 1] { let n = try XCTUnwrap(Sounds.full(id, .adhan, day[i])); XCTAssertGreaterThan(try AVAudioPlayer(contentsOf: Sounds.url(n, "m4a")!).duration, 120) } }
         XCTAssertNil(Sounds.full("tone_simple", .adhan, day[1]))
+        XCTAssertEqual(Sounds.of(.voice, .near).map(\.id), ["say", "say2", "say3"]); XCTAssertFalse(Sounds.of(.tones, .near).contains { $0.old }); XCTAssertTrue(Sounds.of(.tones, .near, now: "tone_calm").contains { $0.id == "tone_calm" }, "who chose an old one still finds it")
+        Words.lang = .ur; XCTAssertEqual(Sounds.of(.voice, .near).map(\.id), ["say"]); XCTAssertEqual(Sounds.name("say2", .near, day[1]), "say_ur_near_\(day[1].index)", "a voice that lacks the language gives way to one that has it"); Words.lang = .ar
     }
     @MainActor func testNews() {
         let d = Data(#"{"code":9,"ios":{"code":2,"name":"1.1","url":"https://github.com/omor0y/mawaqeet/raw/main/a.ipa","about":{"en":"New","ar":"جديد"}}}"#.utf8); Words.lang = .ar
