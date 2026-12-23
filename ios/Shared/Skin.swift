@@ -51,7 +51,9 @@ struct Skin {
     /// light: whether the phone itself is in its light look now.
     init(_ s: Store = .shared, light: Bool = false) { self.init(style: s.style, hue: s.hue, k: s.strength, black: s.black, ornament: s.ornament, day: s.day(light)) }
     init(style: Style, hue h: Double, k: Double, black: Bool = false, ornament: Int = 0, day: Bool = false) {
-        if day { self.init(day: style, h, k, ornament); return }
+        if day { self.init(day: style, h, k, ornament) } else { self.init(night: style, h, k, black, ornament) }
+    }
+    private init(night style: Style, _ h: Double, _ k: Double, _ black: Bool, _ ornament: Int) {
         let deep = Tone.deep(0.23 * k, h)
         self.style = style; self.hue = h; self.k = k; self.black = black; self.ornament = ornament; self.day = false; sheet = Tone(0.26, 0.05 * k, h); bar = .white; red = Tone(r: 0.957, g: 0.451, b: 0.431)
         ink = .white; onMain = style == .colored ? Tone(0.25, 0.10 * k, h) : .white
