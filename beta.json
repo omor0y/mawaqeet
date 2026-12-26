@@ -1,14 +1,14 @@
 {
-  "code": 20,
-  "name": "1.5 Beta 15",
+  "code": 22,
+  "name": "1.5 Beta 17",
   "url": "https://github.com/omor0y/mawaqeet/raw/6857822e7804ec6665a764b48d1176babf948152/beta/Awan-Android.apk",
-  "sha256": "d95c3afefe2ab74b90b6f7e7969b25af94a489e53478ef312708ab7344857320",
+  "sha256": "d228fed0994c6cbfdd83ce041a51a5cbef7c9ea5cd87852b19277de3175826d1",
   "about": {
-    "ar": "هذي النسخة لازم تثبّتها من جديد مرة وحدة: احذف التطبيق، ثم نزّله من المتصفح وثبّته، واختر مدينتك وإعداداتك. زر «حدّث» ما يركّبها فوق القديمة. وبعدها التحديثات ترجع من داخل التطبيق مثل أول.",
-    "en": "This version has to be installed anew, once: delete the app, then download it in the browser, install it, and choose your city and settings. The update button cannot put it over the old one. After that, updates work inside the app as before.",
-    "ur": "یہ ورژن ایک بار نئے سرے سے انسٹال کرنا ہوگا: ایپ حذف کریں، پھر براؤزر سے ڈاؤن لوڈ کر کے انسٹال کریں، اور اپنا شہر اور ترتیبات چنیں۔ اپ ڈیٹ کا بٹن اسے پرانے ورژن پر نہیں لگا سکتا۔ اس کے بعد اپ ڈیٹس پہلے کی طرح ایپ کے اندر سے آئیں گی۔",
-    "hi": "यह संस्करण एक बार नए सिरे से इंस्टॉल करना होगा: ऐप हटाएँ, फिर ब्राउज़र से डाउनलोड करके इंस्टॉल करें, और अपना शहर और सेटिंग्स चुनें। अपडेट बटन इसे पुराने संस्करण पर नहीं लगा सकता। इसके बाद अपडेट पहले की तरह ऐप के अंदर से मिलेंगे।",
-    "fil": "Kailangang i-install muli ang bersyong ito nang isang beses: burahin ang app, i-download ito sa browser, i-install, at piliin ang lungsod at settings mo. Hindi ito mailalagay ng update button sa ibabaw ng luma. Pagkatapos nito, sa loob na ulit ng app ang mga update."
+    "ar": "جديد: عداد تسبيح بمسبحة في أول صفحة، وصورة زجاجية لكل قائمة أذكار، وكل الأذكار صارت مسموعة، وزر يسمّعك القائمة كاملة. والتنبيه الصوتي صار بدون نغمة قبله. وإذا عندك بيتا 14 أو أقدم: احذف التطبيق ونزّله من المتصفح مرة وحدة.",
+    "en": "New: a tasbih counter with prayer beads on the first page, a glass picture for each list of adhkar, a recording for every dhikr, and a button that plays a whole list. Spoken alerts no longer start with a chime. If you have Beta 14 or older: delete the app and install it from the browser, once.",
+    "ur": "نیا: پہلے صفحے پر تسبیح کے دانوں والا کاؤنٹر، اذکار کی ہر فہرست کے لیے شیشے جیسی تصویر، ہر ذکر کی آواز، اور پوری فہرست سنانے والا بٹن۔ بولنے والے الرٹ سے پہلے اب گھنٹی نہیں بجتی۔ اگر آپ کے پاس Beta 14 یا اس سے پرانا ہے: ایک بار ایپ حذف کر کے براؤزر سے انسٹال کریں۔",
+    "hi": "नया: पहले पेज पर दानों वाला तस्बीह काउंटर, अज़कार की हर सूची के लिए काँच जैसी तस्वीर, हर ज़िक्र की आवाज़, और पूरी सूची सुनाने वाला बटन। बोलने वाले अलर्ट से पहले अब घंटी नहीं बजती। अगर आपके पास Beta 14 या उससे पुराना है: एक बार ऐप हटाकर ब्राउज़र से इंस्टॉल करें।",
+    "fil": "Bago: tasbih counter na may butil sa unang page, larawang salamin sa bawat listahan ng adhkar, may boses na ang lahat ng dhikr, at button na nagpapatugtog ng buong listahan. Wala nang tunog bago ang nagsasalitang alerto. Kung Beta 14 o mas luma ang nasa iyo: burahin ang app at i-install mula sa browser, isang beses."
   },
   "ios": {
     "code": 7,
