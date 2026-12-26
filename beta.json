@@ -1,14 +1,14 @@
 {
-  "code": 22,
-  "name": "1.5 Beta 17",
+  "code": 23,
+  "name": "1.5 Beta 18",
   "url": "https://github.com/omor0y/mawaqeet/raw/11a919c40dc9a49d0fdd2e183eb2894d1c61d1f2/beta/Awan-Android.apk",
-  "sha256": "d228fed0994c6cbfdd83ce041a51a5cbef7c9ea5cd87852b19277de3175826d1",
+  "sha256": "3cfe4116f93823363d29317359d3530d979a5b7dfbe356c883f1b0ae068a3894",
   "about": {
-    "ar": "جديد: عداد تسبيح بمسبحة في أول صفحة، وصورة زجاجية لكل قائمة أذكار، وكل الأذكار صارت مسموعة، وزر يسمّعك القائمة كاملة. والتنبيه الصوتي صار بدون نغمة قبله. وإذا عندك بيتا 14 أو أقدم: احذف التطبيق ونزّله من المتصفح مرة وحدة.",
-    "en": "New: a tasbih counter with prayer beads on the first page, a glass picture for each list of adhkar, a recording for every dhikr, and a button that plays a whole list. Spoken alerts no longer start with a chime. If you have Beta 14 or older: delete the app and install it from the browser, once.",
-    "ur": "نیا: پہلے صفحے پر تسبیح کے دانوں والا کاؤنٹر، اذکار کی ہر فہرست کے لیے شیشے جیسی تصویر، ہر ذکر کی آواز، اور پوری فہرست سنانے والا بٹن۔ بولنے والے الرٹ سے پہلے اب گھنٹی نہیں بجتی۔ اگر آپ کے پاس Beta 14 یا اس سے پرانا ہے: ایک بار ایپ حذف کر کے براؤزر سے انسٹال کریں۔",
-    "hi": "नया: पहले पेज पर दानों वाला तस्बीह काउंटर, अज़कार की हर सूची के लिए काँच जैसी तस्वीर, हर ज़िक्र की आवाज़, और पूरी सूची सुनाने वाला बटन। बोलने वाले अलर्ट से पहले अब घंटी नहीं बजती। अगर आपके पास Beta 14 या उससे पुराना है: एक बार ऐप हटाकर ब्राउज़र से इंस्टॉल करें।",
-    "fil": "Bago: tasbih counter na may butil sa unang page, larawang salamin sa bawat listahan ng adhkar, may boses na ang lahat ng dhikr, at button na nagpapatugtog ng buong listahan. Wala nang tunog bago ang nagsasalitang alerto. Kung Beta 14 o mas luma ang nasa iyo: burahin ang app at i-install mula sa browser, isang beses."
+    "ar": "الإخلاص والفلق والناس صارت كل سورة في صفحة لحالها، بعددها وصوتها، وكذلك أذكار ثانية كانت مجموعة. ومع اكتمال العدد ينتقل التطبيق للصفحة الثانية لحاله، حتى والصوت شغال. وإذا عندك بيتا 14 أو أقدم: احذف التطبيق ونزّله من المتصفح مرة وحدة.",
+    "en": "Al-Ikhlas, al-Falaq and an-Nas each have their own page now, with their own count and recording, and so do a few other adhkar that stood together. When the count is complete the app turns the page by itself, also while the recording plays. If you have Beta 14 or older: delete the app and install it from the browser, once.",
+    "ur": "سورۃ الاخلاص، الفلق اور الناس اب الگ الگ صفحے پر ہیں، ہر ایک کی اپنی گنتی اور آواز کے ساتھ، اور چند دوسرے اذکار بھی جو اکٹھے تھے۔ گنتی پوری ہوتے ہی اگلا صفحہ خود کھل جاتا ہے، آواز چل رہی ہو تب بھی۔ اگر آپ کے پاس Beta 14 یا اس سے پرانا ہے: ایک بار ایپ حذف کر کے براؤزر سے انسٹال کریں۔",
+    "hi": "सूरह इख़लास, फ़लक़ और नास अब अलग-अलग पेज पर हैं, हर एक की अपनी गिनती और आवाज़ के साथ, और कुछ दूसरे अज़कार भी जो साथ थे। गिनती पूरी होते ही अगला पेज ख़ुद खुल जाता है, आवाज़ चल रही हो तब भी। अगर आपके पास Beta 14 या उससे पुराना है: एक बार ऐप हटाकर ब्राउज़र से इंस्टॉल करें।",
+    "fil": "May sariling pahina na ang al-Ikhlas, al-Falaq at an-Nas, na may sariling bilang at boses, pati ang ilang ibang dhikr na magkakasama dati. Kapag buo na ang bilang, kusang lilipat sa susunod na pahina, kahit tumutugtog pa ang boses. Kung Beta 14 o mas luma ang nasa iyo: burahin ang app at i-install mula sa browser, isang beses."
   },
   "ios": {
     "code": 7,
